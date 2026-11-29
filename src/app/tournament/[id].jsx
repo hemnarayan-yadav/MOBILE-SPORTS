@@ -117,7 +117,7 @@ function Fixtures({ tournamentId }) {
   );
 }
 
-function Standings({ tournamentId }) {
+function Standings({ tournamentId, championId }) {
   const { t } = useTranslation();
   const params = { tournament_id: tournamentId };
   const query = useQuery({
@@ -130,7 +130,7 @@ function Standings({ tournamentId }) {
       isEmpty={(d) => d.rows.length === 0}
       emptyTitle={t('standings.empty')}
     >
-      {(data) => <StandingsTable rows={data.rows} />}
+      {(data) => <StandingsTable rows={data.rows} championId={championId} />}
     </QueryBlock>
   );
 }
@@ -287,7 +287,12 @@ export default function TournamentScreen() {
             />
             {tab === 'overview' ? <Overview tournament={tournament} /> : null}
             {tab === 'fixtures' ? <Fixtures tournamentId={id} /> : null}
-            {tab === 'standings' ? <Standings tournamentId={id} /> : null}
+            {tab === 'standings' ? (
+              <Standings
+                tournamentId={id}
+                championId={tournament.status === 'completed' ? tournament.champion?.id : null}
+              />
+            ) : null}
             {tab === 'teams' ? <Teams tournamentId={id} /> : null}
             {tab === 'leaders' ? <Leaders tournamentId={id} /> : null}
           </>

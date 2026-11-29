@@ -22,9 +22,9 @@ import {
   RaidFeed,
   Squads,
   TeamStatsCompare,
-  TeamScorers,
 } from '../../components/match/MatchSections.jsx';
 import ScoreBoard from '../../components/match/ScoreBoard.jsx';
+import PlayerBoard from '../../components/match/PlayerBoard.jsx';
 import { useMatchSocket } from '../../hooks/useMatchSocket.js';
 import { getSportUI } from '../../sports/index.js';
 import { SPACING } from '../../theme/tokens.js';
@@ -67,13 +67,13 @@ function MatchView({ match, connected }) {
       {tab === 'stats' ? (
         <>
           <TeamStatsCompare match={match} />
-          <TeamScorers match={match} directory={directory} />
+          <PlayerBoard match={match} directory={directory} />
         </>
       ) : null}
       {tab === 'summary' ? (
         <>
           <MvpCard match={match} />
-          <TeamScorers match={match} directory={directory} />
+          <PlayerBoard match={match} directory={directory} />
           <RaidFeed
             match={match}
             timeline={timeline}

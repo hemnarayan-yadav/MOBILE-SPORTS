@@ -217,40 +217,6 @@ export function Squads({ match }) {
 
 // Both teams in full — see matchScorers: everybody who was named for the match
 // is here, whether they scored or not.
-export function TeamScorers({ match, directory }) {
-  const { t } = useTranslation();
-  const sport = getSportUI(match.sport);
-  return SIDES.map((side) => {
-    const rows = sport.matchScorers(match, side);
-    return (
-      <Card key={side}>
-        <View style={styles.teamTitle}>
-          <TeamCrest team={teamOf(match, side)} size="xs" />
-          <AppText weight="bold">{directory.teamName(side)}</AppText>
-        </View>
-        {rows.length === 0 ? (
-          <AppText tone="muted">{t('match.noPointsYet')}</AppText>
-        ) : (
-          rows.map(({ playerId, stats: s }) => (
-            <PlayerLink key={playerId} id={playerId} style={styles.lineupRow}>
-              <Avatar name={directory.playerName(playerId)} size="sm" />
-              <View style={styles.flex}>
-                <AppText weight="semibold" numberOfLines={1}>
-                  {directory.playerName(playerId)}
-                </AppText>
-                <AppText variant="small" tone="muted">
-                  {sport.playerStatLine(s, t)}
-                </AppText>
-              </View>
-              <AppText variant="score">{s.totalPoints}</AppText>
-            </PlayerLink>
-          ))
-        )}
-      </Card>
-    );
-  });
-}
-
 // Each team's share of a statistic, as two bars meeting in the middle.
 export function TeamStatsCompare({ match }) {
   const { t } = useTranslation();

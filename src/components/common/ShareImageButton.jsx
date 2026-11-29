@@ -31,9 +31,11 @@ const CARD_ASPECT = 1350 / 1080;
 export const shareCardUrl = (kind, id, language) =>
   `${String(env.API_URL).replace(/\/+$/, '')}/cards/share/${kind}/${id}.jpg?lang=${language === 'hi' ? 'hi' : 'en'}`;
 
-export default function ShareImageButton({ kind, id, name }) {
+// `look="roundInk"` is the dark round toolbar button of the design v2 screens.
+export default function ShareImageButton({ kind, id, name, look = 'plain' }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const inked = look === 'roundInk';
   const card = useRef(null);
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -64,9 +66,13 @@ export default function ShareImageButton({ kind, id, name }) {
         accessibilityRole="button"
         accessibilityLabel={label}
         hitSlop={8}
-        style={({ pressed }) => [styles.icon, { backgroundColor: colors.surface2, opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [
+          styles.icon,
+          inked && styles.round,
+          { backgroundColor: inked ? colors.ink : colors.surface2, opacity: pressed ? 0.85 : 1 },
+        ]}
       >
-        <Ionicons name="image-outline" size={20} color={colors.text} />
+        <Ionicons name="image-outline" size={20} color={inked ? colors.onInk : colors.text} />
       </Pressable>
       <Sheet open={open} onClose={close} title={label}>
         <View style={styles.body}>
@@ -107,6 +113,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.md,
   },
   body: { alignItems: 'center', gap: SPACING.md },
+  round: { borderRadius: RADII.full },
   card: { borderRadius: RADII.md, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
 });

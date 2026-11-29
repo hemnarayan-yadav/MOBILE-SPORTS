@@ -75,6 +75,15 @@ export function describeEvent(event, { t, playerName, teamName }) {
       return t('commentary.raidCancelled');
     case 'next_raid_override':
       return t('commentary.nextRaidOverride', { team });
+    // The controller adds time to the half, or takes some back; the event
+    // carries what was actually applied, negative for a cut.
+    case 'half_extended':
+      return (event.seconds ?? 0) < 0
+        ? t('commentary.halfShortened', { count: -event.seconds })
+        : t('commentary.halfExtended', { count: event.seconds ?? 0 });
+    // Village matches finish on one last raid the referee calls for.
+    case 'last_raid_allowed':
+      return t('commentary.lastRaidAllowed');
     // The tie-breaker's own two events. `team` is the side that raids first on
     // the way in and the side that goes through on the way out; the score is
     // the tie-breaker's, never the match's.
@@ -156,6 +165,34 @@ export function matchScorers(match, side) {
   }
   rows.sort((a, b) => b.stats.totalPoints - a.stats.totalPoints || a.jersey - b.jersey);
   return rows;
+}
+
+// Each raid one player made, in the order they made them, as a viewer reads
+// it: successful, unsuccessful (tackled, or stepped out of play) or empty.
+const RAID_RESULT = Object.freeze({
+  successful: 'successful',
+  tackled: 'unsuccessful',
+  self_out: 'unsuccessful',
+  empty: 'empty',
+});
+
+export function raidSequence(live, playerId) {
+  return (live?.raids ?? [])
+    .filter((raid) => raid.raider === playerId)
+    .sort((a, b) => a.raidNumber - b.raidNumber)
+    .map((raid) => RAID_RESULT[raid.outcome] ?? 'empty');
+}
+
+// One side's players for the match board, each with their numbers
+// (matchScorers) and their lineup entry: the starting seven, then everybody
+// else — substitutes, and anyone who scored without being listed.
+export function sidePlayers(match, side) {
+  const lineup = new Map((match?.lineups ?? []).map((entry) => [entry.player.id, entry]));
+  const rows = matchScorers(match, side).map((row) => ({ ...row, entry: lineup.get(row.playerId) ?? null }));
+  return {
+    starters: rows.filter((row) => row.entry?.isStartingSeven),
+    others: rows.filter((row) => !row.entry?.isStartingSeven),
+  };
 }
 
 export function matchDirectory(match) {

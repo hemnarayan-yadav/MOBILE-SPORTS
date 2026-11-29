@@ -13,6 +13,7 @@ function format(value, options) {
 export const formatDate = (value) => format(value, { dateStyle: 'medium' });
 export const formatDateTime = (value) => format(value, { dateStyle: 'medium', timeStyle: 'short' });
 export const formatTime = (value) => format(value, { timeStyle: 'short' });
+export const formatDay = (value) => format(value, { weekday: 'short', day: 'numeric', month: 'short' });
 
 export const formatNumber = (value) => new Intl.NumberFormat(locale()).format(value ?? 0);
 export const formatPercent = (ratio) => `${Math.round((ratio ?? 0) * 100)}%`;
