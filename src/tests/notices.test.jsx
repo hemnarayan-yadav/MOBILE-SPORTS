@@ -29,8 +29,9 @@ import i18n from '../i18n/index.js';
 import { createQueryClient } from '../lib/queryClient.js';
 import { AUTH_STATUS, useAuthStore } from '../store/authStore.js';
 
-// The poster this was designed from: one-day night tournament, four prizes,
-// a village ground, all in Hindi.
+// The poster this was designed from: a one-day night tournament at a village
+// ground, all in Hindi. It still carries the longer form's prizes, fee and
+// rules, as an older notice once did; the screens show none of them.
 const NOTICE = {
   id: 'n1',
   title: 'एक दिवसीय रात्रिकालीन कबड्डी प्रतियोगिता',
@@ -155,13 +156,15 @@ describe('a news card', () => {
 });
 
 describe('one tournament in full', () => {
-  it('shows what a reader needs to turn up: when, where, cost and prizes', async () => {
+  // A notice is its poster, its name, its day and its place (owner,
+  // 2026-11-29): what an older notice carried beside them is not shown.
+  it('shows when and where — and nothing an older notice carried beside them', async () => {
     await renderScreen(<NoticeDetail />);
 
-    expect(await screen.findByText('ग्राम ठठिया (दारगाँव), Durg')).toBeTruthy();
-    expect(screen.getByText('₹300')).toBeTruthy();
-    expect(screen.getByText('₹7000')).toBeTruthy();
-    expect(screen.getByText('एक गांव एक क्लब')).toBeTruthy();
+    expect(await screen.findByText('ग्राम ठठिया (दारगाँव), Durg, Chhattisgarh')).toBeTruthy();
+    expect(screen.queryByText('₹300')).toBeNull();
+    expect(screen.queryByText('₹7000')).toBeNull();
+    expect(screen.queryByText('एक गांव एक क्लब')).toBeNull();
   });
 
   // A poster travels by WhatsApp: the link opens the notice's page, whose
@@ -169,7 +172,7 @@ describe('one tournament in full', () => {
   it('shares the notice by its link, with the name and the date', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
     await renderScreen(<NoticeDetail />);
-    await screen.findByText('₹300');
+    await screen.findByText('ग्राम ठठिया (दारगाँव), Durg, Chhattisgarh');
 
     fireEvent.press(screen.getByRole('button', { name: 'Share' }));
 
@@ -183,7 +186,7 @@ describe('one tournament in full', () => {
 
   it('offers reporting to a signed-in reader and nobody else', async () => {
     await renderScreen(<NoticeDetail />);
-    await screen.findByText('₹300');
+    await screen.findByText('ग्राम ठठिया (दारगाँव), Durg, Chhattisgarh');
     expect(screen.queryByRole('button', { name: 'Report' })).toBeNull();
 
     useAuthStore.setState({ status: AUTH_STATUS.AUTHENTICATED, user: { id: 'u1' } });

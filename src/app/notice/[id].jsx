@@ -1,12 +1,12 @@
-// One announced tournament, in full. The poster carries most of it; the fields
-// below are what a reader needs to act on — where, when, what it costs and who
-// to call.
+// One announced tournament, in full: the poster, which carries most of it,
+// then the day and the place (owner, 2026-11-29: a notice is those and its
+// name — whatever an older notice once carried beside them is not shown).
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { noticesApi } from '../../api/notices.api.js';
 import { qk } from '../../api/queryKeys.js';
 import AppText from '../../components/common/AppText.jsx';
@@ -23,6 +23,7 @@ import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { apiErrorText } from '../../utils/apiErrors.js';
 import { formatDate } from '../../utils/format.js';
+import { stateName } from '../../utils/india.js';
 
 // The reasons the API accepts. `other` has to say what is wrong.
 const REASONS = Object.freeze(['not_real', 'wrong_details', 'offensive', 'spam', 'other']);
@@ -70,15 +71,9 @@ export default function NoticeDetail() {
   });
 
   const notice = query.data;
-  const place = [notice?.venue, notice?.location?.district].filter(Boolean).join(', ');
-  // `contacts` is what the API answers now; `contactPhone` is what it answered
-  // when this screen was written, and still answers for a notice submitted
-  // before the list existed.
-  const contacts = notice?.contacts?.length
-    ? notice.contacts
-    : notice?.contactPhone
-      ? [{ name: null, phone: notice.contactPhone }]
-      : [];
+  const place = [notice?.venue, notice?.location?.district, stateName(notice?.location?.state)]
+    .filter(Boolean)
+    .join(', ');
   const needsNote = reason === 'other' && !note.trim();
 
   return (
@@ -110,61 +105,12 @@ export default function NoticeDetail() {
           <Detail
             icon="calendar-outline"
             label={t('notices.dateLabel')}
-            value={`${formatDate(notice.startDate)}${notice.startTime ? ` · ${notice.startTime}` : ''}`}
+            value={formatDate(notice.startDate)}
           />
           <Detail icon="location-outline" label={t('notices.venueLabel')} value={place} />
-          <Detail icon="cash-outline" label={t('notices.entryFeeLabel')} value={notice.entryFee} />
-          <Detail icon="person-outline" label={t('notices.organiserLabel')} value={notice.organiserName} />
-          <Detail icon="document-text-outline" label={t('notices.rulesLabel')} value={notice.rules} />
-
-          {/* Won by one player rather than by placing — बेस्ट रेडर, मैन ऑफ द सीरीज —
-              and announced before the tournament, which is half of why players
-              turn up. */}
-          {notice.awards?.length ? (
-            <View style={styles.block}>
-              <AppText variant="small" tone="muted">
-                {t('notices.awardsLabel')}
-              </AppText>
-              {notice.awards.map((award) => (
-                <View key={award.title} style={styles.prizeRow}>
-                  <AppText tone="muted">{award.title}</AppText>
-                  <AppText weight="semibold">{award.prize}</AppText>
-                </View>
-              ))}
-            </View>
-          ) : null}
-
-          {notice.prizes?.length ? (
-            <View style={styles.block}>
-              <AppText variant="small" tone="muted">
-                {t('notices.prizesLabel')}
-              </AppText>
-              {notice.prizes.map((prize) => (
-                <View key={prize.position} style={styles.prizeRow}>
-                  <AppText tone="muted">{t('notices.positionPrize', { position: prize.position })}</AppText>
-                  <AppText weight="semibold">{prize.prize}</AppText>
-                </View>
-              ))}
-            </View>
-          ) : null}
-
-          {notice.description ? <AppText>{notice.description}</AppText> : null}
-
-          {/* A poster prints two or three numbers because one of them will not
-              pick up, and the name matters as much as the number: it is who a
-              captain asks for. */}
-          {contacts.map((contact) => (
-            <Button
-              key={contact.phone}
-              onPress={() => Linking.openURL(`tel:${contact.phone}`).catch(() => {})}
-            >
-              {contact.name ? `${contact.name} · ${contact.phone}` : contact.phone}
-            </Button>
-          ))}
-
           {/* Anyone signed in may flag a notice. Play's user-generated content
-              policy wants reporting as well as moderation, and an approved
-              notice can still turn out to be fake or stale. */}
+              policy wants reporting, and with no approval step a report is how
+              a fake or stale notice reaches a manager. */}
           {signedIn ? (
             <Button variant="secondary" onPress={() => setReporting(true)}>
               {t('notices.report')}
@@ -205,5 +151,4 @@ const styles = StyleSheet.create({
   detail: { flexDirection: 'row', gap: SPACING.sm, alignItems: 'flex-start' },
   detailText: { flex: 1 },
   block: { gap: SPACING.sm },
-  prizeRow: { flexDirection: 'row', justifyContent: 'space-between' },
 });
