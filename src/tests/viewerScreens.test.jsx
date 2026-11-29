@@ -172,24 +172,35 @@ describe('Team', () => {
       playingRole: role,
       isPlayingSeven: seven,
     });
-    api = fakeApi(() =>
-      ok({
-        ...team(1),
-        status: 'active',
-        squadCount: 2,
-        squad: [member(4, 'raider', true), member(9, 'defender', false)],
-      }),
+    api = fakeApi(({ url }) =>
+      url === '/teams/t1/stats'
+        ? ok({
+            totals: { played: 3, won: 2, lost: 1, tied: 0, pointsFor: 90, pointsAgainst: 70, allOutsInflicted: 2 },
+            recentForm: ['win', 'loss', 'win'],
+            recentMatches: [],
+            topPlayers: [],
+          })
+        : ok({
+            ...team(1),
+            status: 'active',
+            squadCount: 2,
+            squad: [member(4, 'raider', true), member(9, 'defender', false)],
+          }),
     );
     await renderWithQuery(<TeamScreen />);
     expect(await screen.findByText('Player 4')).toBeTruthy();
     expect(screen.getByText('Raiders (1)')).toBeTruthy();
     expect(screen.getByText('Defenders (1)')).toBeTruthy();
     expect(screen.getByText('1 / 7')).toBeTruthy();
+    // The hero reads the team's record; the recent form is under the Stats tab.
+    expect(await screen.findByText('Played')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Stats'));
+    expect(await screen.findByText('Recent form')).toBeTruthy();
   });
 });
 
 describe('Player', () => {
-  it('shows career numbers and the recent-form bars', async () => {
+  it('shows career numbers and the recent form', async () => {
     useLocalSearchParams.mockReturnValue({ id: 'p4' });
     api = fakeApi(({ url }) => {
       if (url === '/players/p4') {
@@ -232,9 +243,10 @@ describe('Player', () => {
       });
     });
     await renderWithQuery(<PlayerScreen />);
-    expect(await screen.findByText('Raid and tackle points, last 2 matches')).toBeTruthy();
+    expect(await screen.findByText('Last 2 matches')).toBeTruthy();
     expect(screen.getByText('13')).toBeTruthy();
-    expect(screen.getByText('50%')).toBeTruthy();
+    expect(screen.getByText('6.5')).toBeTruthy();
+    expect(screen.getByLabelText('Raid success 50%')).toBeTruthy();
   });
 });
 

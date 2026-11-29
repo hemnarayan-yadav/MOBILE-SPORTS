@@ -24,9 +24,11 @@ import AppText from './AppText.jsx';
  */
 // `showLabel` writes the word beside the icon, for a page where sharing is the
 // main thing to do with it (a tournament poster) rather than a corner action.
-export default function ShareButton({ path, title, label, showLabel = false }) {
+// `look="round"` is the round toolbar button of the design v2 screens.
+export default function ShareButton({ path, title, label, showLabel = false, look = 'plain' }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const round = look === 'round';
   const url = `${env.SITE_URL}${path}`;
 
   const share = () => {
@@ -59,8 +61,8 @@ export default function ShareButton({ path, title, label, showLabel = false }) {
           paddingHorizontal: showLabel ? SPACING.lg : 0,
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: RADII.md,
-          backgroundColor: colors.surface2,
+          borderRadius: round ? RADII.full : RADII.md,
+          backgroundColor: round ? colors.surface : colors.surface2,
           opacity: pressed ? 0.85 : 1,
         },
       ]}

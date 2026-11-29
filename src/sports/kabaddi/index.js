@@ -10,6 +10,8 @@ import {
   matchDirectory,
   matchScorers,
   raidPointsBySide,
+  raidSequence,
+  sidePlayers,
 } from './commentary.js';
 
 // Rows of the head-to-head team statistics (keys of `live.teamStats` and of
@@ -24,11 +26,6 @@ const TEAM_STAT_ROWS = Object.freeze([
   'superTackles',
 ]);
 
-// The short breakdown shown next to a player's total.
-function playerStatLine(stats, t) {
-  return `${t('stats.raidShort', { value: stats.raidPoints })} · ${t('stats.tackleShort', { value: stats.tacklePoints })}`;
-}
-
 export const kabaddiUI = Object.freeze({
   LivePanel,
   buildTimeline,
@@ -37,6 +34,7 @@ export const kabaddiUI = Object.freeze({
   matchDirectory,
   matchScorers,
   raidPointsBySide,
-  playerStatLine,
+  raidSequence,
+  sidePlayers,
   teamStatRows: TEAM_STAT_ROWS,
 });
