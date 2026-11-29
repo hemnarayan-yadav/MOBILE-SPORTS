@@ -183,6 +183,16 @@
       "court": "pick the court"
     },
     "mvp": "Player of the match",
+    "raidsTotal": "Total raids {{count}}",
+    "tacklesTotal": "Total tackles {{count}}",
+    "raidSequence": "Raid sequence",
+    "playerProfile": "Player profile",
+    "teamPlayers": "Players of {{team}}",
+    "raidResult": {
+      "successful": "Successful",
+      "unsuccessful": "Unsuccessful",
+      "empty": "Empty"
+    },
     "mvpLine": "Total {{total}} · Raid {{raid}} · Tackle {{tackle}}",
     "noPointsYet": "No points scored yet",
     "startingSeven": "Starting 7",
@@ -658,7 +668,6 @@
       "thisYear": "This year"
     },
     "points": "Points",
-    "recentPoints": "Raid and tackle points, last {{count}} matches",
     "prefPush": "On this phone",
     "prefPushHint": "Match alerts and results as notifications on this device",
     "pushPrimeTitle": "Get told when it matters?",
@@ -713,6 +722,11 @@
     "raidDelayPoint_other": "Raid delay — {{count}} technical points to {{team}}.",
     "raidCancelled": "Last raid cancelled by controller.",
     "nextRaidOverride": "The controller gave the next raid to {{team}}.",
+    "halfExtended_one": "{{count}} second added to the half.",
+    "halfExtended_other": "{{count}} seconds added to the half.",
+    "halfShortened_one": "{{count}} second taken off the half.",
+    "halfShortened_other": "{{count}} seconds taken off the half.",
+    "lastRaidAllowed": "Time is up — one last raid allowed.",
     "tieBreakerStarted": "Scores level — {{count}} raids each. {{team}} raid first.",
     "tieBreakerDecided": "{{team}} win the five raids {{won}}–{{lost}}."
   },
@@ -734,12 +748,18 @@
     "allOuts": "All outs",
     "raidSuccessRate": "Raid success",
     "tackleSuccessRate": "Tackle success",
-    "raidShort": "R {{value}}",
-    "tackleShort": "T {{value}}",
     "pointsFor": "Points scored",
     "againstValue": "{{value}} conceded",
     "allOutsInflicted": "All outs inflicted",
-    "concededValue": "{{value}} conceded"
+    "concededValue": "{{value}} conceded",
+    "touchPoints": "Touch points",
+    "bonusPoints": "Bonus points",
+    "successfulRaids": "Successful raids",
+    "unsuccessfulRaids": "Unsuccessful raids",
+    "emptyRaids": "Empty raids",
+    "doOrDieRaids": "Do-or-die raids",
+    "successfulTackles": "Successful tackles",
+    "timesTouchedOut": "Times out"
   },
   "standings": {
     "team": "Team",
@@ -751,7 +771,8 @@
     "points": "Pts",
     "form": "Form",
     "formLabel": "Latest results, newest first: {{results}}",
-    "empty": "The points table appears after the first completed match."
+    "empty": "The points table appears after the first completed match.",
+    "winner": "Winner"
   },
   "rankings": {
     "pageTitle": "Rankings",
@@ -987,7 +1008,7 @@
       "hometown": "Hometown"
     },
     "career": "Career stats",
-    "recentForm": "Recent matches",
+    "recentForm": "Recent form",
     "noMatches": "No completed matches yet.",
     "history": "Team history",
     "present": "Present",
@@ -996,7 +1017,23 @@
     "delete": "Delete player",
     "deleteConfirm": "Delete {{name}}? The profile will be hidden and released from any squad.",
     "deleted": "Player deleted",
-    "shareLabel": "Share {{name}}'s profile"
+    "shareLabel": "Share {{name}}'s profile",
+    "recentMatches": "Recent matches",
+    "pointsPerMatch": "Pts / match",
+    "superTen": "Super 10",
+    "openMatch": "Open match",
+    "defence": "Defence",
+    "versus": "vs {{team}}",
+    "lastMatches_one": "Last {{count}} match",
+    "lastMatches_other": "Last {{count}} matches",
+    "formAverage": "Avg {{value}}",
+    "formChartLabel": "Points in the latest matches: {{points}}. Average {{average}}.",
+    "formNoteAbove_one": "{{date}}: {{count}} point · {{diff}} above average",
+    "formNoteAbove_other": "{{date}}: {{count}} points · {{diff}} above average",
+    "formNoteBelow_one": "{{date}}: {{count}} point · {{diff}} below average",
+    "formNoteBelow_other": "{{date}}: {{count}} points · {{diff}} below average",
+    "formNoteEqual_one": "{{date}}: {{count}} point · right on average",
+    "formNoteEqual_other": "{{date}}: {{count}} points · right on average"
   },
   "jerseys": {
     "title": "Tournament jersey numbers",
@@ -1109,7 +1146,9 @@
       "raid_cancelled": "Raid cancelled",
       "next_raid_override": "Next raid changed",
       "tie_breaker_started": "Tie-breaker",
-      "tie_breaker_decided": "Tie-breaker decided"
+      "tie_breaker_decided": "Tie-breaker decided",
+      "half_extended": "Time changed",
+      "last_raid_allowed": "Last raid"
     }
   },
   "legal": {

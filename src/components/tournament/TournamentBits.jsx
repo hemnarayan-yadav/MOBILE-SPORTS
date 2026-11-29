@@ -1,5 +1,6 @@
 // Adapted from frontend/src/components/tournament/TournamentBits.jsx and
 // components/ranking/LeaderboardList.jsx.
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -163,7 +164,9 @@ const formDescription = (t, form) =>
 // Points table: # · team (with its form under the name) · P W L · points (ties
 // and score difference are in each row's accessible description, as the web
 // hides them on phones).
-export function StandingsTable({ rows }) {
+// The champion of a completed tournament (`championId`) wears a WINNER badge
+// under its name — the final decides it, so it need not be the table's first.
+export function StandingsTable({ rows, championId }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -201,7 +204,7 @@ export function StandingsTable({ rows }) {
           key={row.team.id}
           onPress={() => router.push(`/team/${row.team.id}`)}
           accessibilityRole="button"
-          accessibilityLabel={`${row.rank}. ${row.team.name}: ${t('standings.played')} ${row.played}, ${t('standings.won')} ${row.won}, ${t('standings.lost')} ${row.lost}, ${t('standings.tied')} ${row.tied}, ${t('standings.scoreDiff')} ${row.scoreDiff}, ${t('stats.points')} ${row.points}${formDescription(t, row.form)}`}
+          accessibilityLabel={`${row.rank}. ${row.team.name}: ${t('standings.played')} ${row.played}, ${t('standings.won')} ${row.won}, ${t('standings.lost')} ${row.lost}, ${t('standings.tied')} ${row.tied}, ${t('standings.scoreDiff')} ${row.scoreDiff}, ${t('stats.points')} ${row.points}${row.team.id === championId ? `, ${t('standings.winner')}` : ''}${formDescription(t, row.form)}`}
           style={[
             styles.tr,
             { borderTopColor: colors.border, backgroundColor: rankTone(row.rank, colors).row },
@@ -226,6 +229,14 @@ export function StandingsTable({ rows }) {
               <AppText weight="bold" numberOfLines={1}>
                 {row.team.shortName ?? row.team.name}
               </AppText>
+              {row.team.id === championId ? (
+                <View style={[styles.winner, { backgroundColor: colors.brandBtn }]}>
+                  <Ionicons name="trophy" size={12} color={colors.onBrand} />
+                  <AppText variant="label" weight="bold" style={{ color: colors.onBrand }}>
+                    {t('standings.winner')}
+                  </AppText>
+                </View>
+              ) : null}
               <FormChips form={row.form} />
             </View>
           </View>
@@ -341,6 +352,16 @@ const styles = StyleSheet.create({
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth },
   rankCol: { width: 34 },
   teamCell: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  winner: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+    borderRadius: RADII.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 1,
+    marginVertical: 2,
+  },
   num: { width: 24, textAlign: 'center' },
   pts: { width: 44, textAlign: 'right' },
   form: { flexDirection: 'row', gap: 3, marginTop: 4 },

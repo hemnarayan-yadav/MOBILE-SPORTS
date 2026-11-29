@@ -183,6 +183,16 @@
       "court": "कोर्ट"
     },
     "mvp": "प्लेयर ऑफ़ द मैच",
+    "raidsTotal": "कुल रेड {{count}}",
+    "tacklesTotal": "कुल टैकल {{count}}",
+    "raidSequence": "रेड का क्रम",
+    "playerProfile": "खिलाड़ी की प्रोफ़ाइल",
+    "teamPlayers": "{{team}} के खिलाड़ी",
+    "raidResult": {
+      "successful": "सफल",
+      "unsuccessful": "असफल",
+      "empty": "खाली"
+    },
     "mvpLine": "कुल {{total}} · रेड {{raid}} · टैकल {{tackle}}",
     "noPointsYet": "अभी तक कोई पॉइंट नहीं",
     "startingSeven": "शुरुआती 7",
@@ -658,7 +668,6 @@
       "thisYear": "इस साल"
     },
     "points": "पॉइंट्स",
-    "recentPoints": "रेड और टैकल पॉइंट्स, पिछले {{count}} मैच",
     "prefPush": "इस फ़ोन पर",
     "prefPushHint": "इस फ़ोन पर मैच अलर्ट और नतीजे नोटिफिकेशन के तौर पर",
     "pushPrimeTitle": "ज़रूरी खबर चाहिए?",
@@ -713,6 +722,11 @@
     "raidDelayPoint_other": "रेड में देरी — {{team}} को {{count}} टेक्निकल पॉइंट।",
     "raidCancelled": "कंट्रोलर ने पिछली रेड रद्द कर दी।",
     "nextRaidOverride": "कंट्रोलर ने अगली रेड {{team}} को दी।",
+    "halfExtended_one": "हाफ़ में {{count}} सेकंड जोड़ा गया।",
+    "halfExtended_other": "हाफ़ में {{count}} सेकंड जोड़े गए।",
+    "halfShortened_one": "हाफ़ से {{count}} सेकंड घटाया गया।",
+    "halfShortened_other": "हाफ़ से {{count}} सेकंड घटाए गए।",
+    "lastRaidAllowed": "समय पूरा — एक आख़िरी रेड की इजाज़त।",
     "tieBreakerStarted": "स्कोर बराबर — दोनों टीमें {{count}} रेड लेंगी। पहली रेड {{team}} की।",
     "tieBreakerDecided": "{{team}} ने पाँच रेड {{won}}–{{lost}} से जीतीं।"
   },
@@ -734,12 +748,18 @@
     "allOuts": "ऑल आउट",
     "raidSuccessRate": "रेड सफलता",
     "tackleSuccessRate": "टैकल सफलता",
-    "raidShort": "रे {{value}}",
-    "tackleShort": "टै {{value}}",
     "pointsFor": "बनाए पॉइंट",
     "againstValue": "{{value}} खाए",
     "allOutsInflicted": "किए गए ऑल आउट",
-    "concededValue": "{{value}} खाए"
+    "concededValue": "{{value}} खाए",
+    "touchPoints": "टच पॉइंट",
+    "bonusPoints": "बोनस पॉइंट",
+    "successfulRaids": "सफल रेड",
+    "unsuccessfulRaids": "असफल रेड",
+    "emptyRaids": "खाली रेड",
+    "doOrDieRaids": "डू-ऑर-डाई रेड",
+    "successfulTackles": "सफल टैकल",
+    "timesTouchedOut": "कितनी बार आउट"
   },
   "standings": {
     "team": "टीम",
@@ -751,7 +771,8 @@
     "points": "पॉइंट",
     "form": "फ़ॉर्म",
     "formLabel": "पिछले नतीजे, सबसे नया पहले: {{results}}",
-    "empty": "पहला मैच पूरा होने के बाद पॉइंट्स टेबल दिखेगी।"
+    "empty": "पहला मैच पूरा होने के बाद पॉइंट्स टेबल दिखेगी।",
+    "winner": "विजेता"
   },
   "rankings": {
     "pageTitle": "रैंकिंग",
@@ -987,7 +1008,7 @@
       "hometown": "गृह नगर"
     },
     "career": "करियर आंकड़े",
-    "recentForm": "हाल के मैच",
+    "recentForm": "हाल का फ़ॉर्म",
     "noMatches": "अभी तक कोई मैच पूरा नहीं।",
     "history": "टीमों का सफ़र",
     "present": "अभी तक",
@@ -996,7 +1017,23 @@
     "delete": "खिलाड़ी हटाएं",
     "deleteConfirm": "{{name}} को हटाएं? प्रोफ़ाइल छिप जाएगी और स्क्वॉड से रिलीज़ होगी।",
     "deleted": "खिलाड़ी हटा दिया गया",
-    "shareLabel": "{{name}} की प्रोफ़ाइल शेयर करें"
+    "shareLabel": "{{name}} की प्रोफ़ाइल शेयर करें",
+    "recentMatches": "हाल के मैच",
+    "pointsPerMatch": "पॉइंट / मैच",
+    "superTen": "सुपर 10",
+    "openMatch": "मैच देखें",
+    "defence": "डिफ़ेंस",
+    "versus": "बनाम {{team}}",
+    "lastMatches_one": "पिछला {{count}} मैच",
+    "lastMatches_other": "पिछले {{count}} मैच",
+    "formAverage": "औसत {{value}}",
+    "formChartLabel": "पिछले मैचों में पॉइंट: {{points}}। औसत {{average}}।",
+    "formNoteAbove_one": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} ज़्यादा",
+    "formNoteAbove_other": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} ज़्यादा",
+    "formNoteBelow_one": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} कम",
+    "formNoteBelow_other": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} कम",
+    "formNoteEqual_one": "{{date}}: {{count}} पॉइंट · ठीक औसत पर",
+    "formNoteEqual_other": "{{date}}: {{count}} पॉइंट · ठीक औसत पर"
   },
   "jerseys": {
     "title": "टूर्नामेंट जर्सी नंबर",
@@ -1109,7 +1146,9 @@
       "raid_cancelled": "रेड रद्द",
       "next_raid_override": "अगली रेड बदली",
       "tie_breaker_started": "टाई-ब्रेकर",
-      "tie_breaker_decided": "टाई-ब्रेकर तय हुआ"
+      "tie_breaker_decided": "टाई-ब्रेकर तय हुआ",
+      "half_extended": "समय बदला",
+      "last_raid_allowed": "आख़िरी रेड"
     }
   },
   "legal": {
