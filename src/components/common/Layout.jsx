@@ -2,10 +2,10 @@
 // tile, a card, a back header for stack screens, and a horizontal tab strip.
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import { MIN_TOUCH, RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import AppText from './AppText.jsx';
+import { BackHomeButtons } from './NavButtons.jsx';
 
 export function Card({ children, style }) {
   const { colors } = useTheme();
@@ -77,36 +77,9 @@ export function TileGrid({ children }) {
 // be — so the way out is one tap, and it empties the stack rather than
 // stacking home on top of it.
 export function BackHeader({ title }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const goHome = () => {
-    if (router.canDismiss?.()) router.dismissAll();
-    router.navigate('/');
-  };
   return (
     <View style={styles.backHeader}>
-      <View style={styles.headerRow}>
-        <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          style={styles.back}
-        >
-          <AppText weight="semibold" tone="muted">
-            {`‹ ${t('common.back')}`}
-          </AppText>
-        </Pressable>
-        <Pressable
-          onPress={goHome}
-          accessibilityRole="button"
-          accessibilityLabel={t('nav.home')}
-          style={styles.back}
-        >
-          <AppText weight="semibold" tone="muted">
-            {t('nav.home')}
-          </AppText>
-        </Pressable>
-      </View>
+      <BackHomeButtons />
       {title ? (
         <AppText variant="heading" accessibilityRole="header">
           {title}
@@ -165,11 +138,9 @@ const styles = StyleSheet.create({
   tile: { flexBasis: '47%', flexGrow: 1, padding: SPACING.md, gap: SPACING.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   backHeader: { gap: SPACING.xs },
-  back: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   // The gap keeps Back and Home apart when the header sits in a row of its own
   // (a detail screen's top bar beside its share buttons), where it shrinks to
   // its content and `space-between` has no room to work.
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACING.lg },
   tabs: { gap: SPACING.sm, paddingVertical: SPACING.xs },
   tab: {
     minHeight: MIN_TOUCH - 4,

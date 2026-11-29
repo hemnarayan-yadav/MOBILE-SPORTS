@@ -10,18 +10,16 @@
 // Motion is two native-driver loops — the glow's opacity and the ring's
 // rotation — so nothing re-renders while they run, and neither starts for
 // someone who has asked their phone for less motion.
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { fontFamily } from '../../theme/fonts.js';
-import { MIN_TOUCH, RADII, SPACING } from '../../theme/tokens.js';
+import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { accentColors } from '../../utils/accentPalette.js';
 import AppText from '../common/AppText.jsx';
 import Avatar from '../common/Avatar.jsx';
+import { BackHomeButtons } from '../common/NavButtons.jsx';
 import PhotoZoom from '../common/PhotoZoom.jsx';
 
 const HERO_RADIUS = 28;
@@ -63,37 +61,11 @@ function useLoop(duration) {
   return value;
 }
 
-function RoundButton({ icon, label, onPress }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={8}
-      style={({ pressed }) => [styles.round, { backgroundColor: colors.surface, opacity: pressed ? 0.85 : 1 }]}
-    >
-      <Ionicons name={icon} size={20} color={colors.text} />
-    </Pressable>
-  );
-}
-
 /** Back and Home on the left, the screen's own actions on the right. */
 export function V2Toolbar({ actions }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const goHome = () => {
-    if (router.canDismiss?.()) router.dismissAll();
-    router.navigate('/');
-  };
   return (
     <View style={styles.toolbar}>
-      <RoundButton
-        icon="chevron-back"
-        label={t('common.back')}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      />
-      <RoundButton icon="home-outline" label={t('nav.home')} onPress={goHome} />
+      <BackHomeButtons />
       <View style={styles.flex} />
       {actions}
     </View>
@@ -312,13 +284,6 @@ export function FactLine({ label, value }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  round: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    borderRadius: RADII.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   heroShape: { borderRadius: HERO_RADIUS },
   hero: {
     overflow: 'hidden',

@@ -18,26 +18,6 @@ const POSTER_RATIO = 3 / 4;
 // out of sight.
 const THUMB_WIDTH = 72;
 
-// `₹7000` reads as a prize at a glance; the position is the quiet part.
-function PrizeRow({ prizes }) {
-  const { colors } = useTheme();
-  if (!prizes?.length) return null;
-  return (
-    <View style={styles.prizes}>
-      {prizes.slice(0, 3).map((prize) => (
-        <View
-          key={prize.position}
-          style={[styles.prizeChip, { backgroundColor: colors.brandSoft }]}
-        >
-          <AppText variant="small" weight="semibold" style={{ color: colors.brandStrong }}>
-            {prize.prize}
-          </AppText>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function MetaRow({ icon, children }) {
   const { colors } = useTheme();
   if (!children) return null;
@@ -53,9 +33,9 @@ function MetaRow({ icon, children }) {
 
 /**
  * An announced tournament. The poster is the announcement — village Kabaddi is
- * advertised as a graphic — but it is a thumbnail here so the date, the ground
- * and the prize money are all readable without opening anything. The full
- * poster, uncropped, is on the detail screen.
+ * advertised as a graphic — but it is a thumbnail here so the name, the date
+ * and the ground are all readable without opening anything. The full poster,
+ * uncropped, is on the detail screen.
  */
 export function NoticeCard({ notice }) {
   const { colors } = useTheme();
@@ -80,8 +60,8 @@ export function NoticeCard({ notice }) {
           <Image
             source={{ uri: notice.posterUrl }}
             style={[styles.thumb, { borderColor: colors.border }]}
-            // A poster is a designed graphic; cropping it cuts off the dates
-            // and prizes it exists to announce.
+            // A poster is a designed graphic; cropping it cuts off what it
+            // exists to announce.
             resizeMode="contain"
             accessibilityIgnoresInvertColors
           />
@@ -95,11 +75,8 @@ export function NoticeCard({ notice }) {
           <AppText weight="semibold" numberOfLines={2}>
             {notice.title}
           </AppText>
-          <MetaRow icon="calendar-outline">
-            {`${formatDate(notice.startDate)}${notice.startTime ? ` · ${notice.startTime}` : ''}`}
-          </MetaRow>
+          <MetaRow icon="calendar-outline">{formatDate(notice.startDate)}</MetaRow>
           <MetaRow icon="location-outline">{place}</MetaRow>
-          <PrizeRow prizes={notice.prizes} />
         </View>
       </View>
     </Pressable>
@@ -228,10 +205,4 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   metaText: { flexShrink: 1 },
   badge: { paddingHorizontal: SPACING.sm, paddingVertical: 1, borderRadius: RADII.full },
-  prizes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs, marginTop: SPACING.xs },
-  prizeChip: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 2,
-    borderRadius: RADII.full,
-  },
 });
