@@ -70,10 +70,9 @@ export async function permissionStatus() {
 }
 
 /**
- * Asks for permission if it has never been asked, and resolves with whether
- * notifications may be shown. Android only prompts once: after a refusal the
- * system answers immediately, which is why the app asks at a moment that
- * explains itself (the first follow) rather than at launch.
+ * Asks for permission if the system would still show its question, and resolves
+ * with whether notifications may be shown. After a refusal or two the system
+ * answers by itself, and only its settings can change that.
  */
 export async function requestPermission() {
   const existing = await permissionStatus();

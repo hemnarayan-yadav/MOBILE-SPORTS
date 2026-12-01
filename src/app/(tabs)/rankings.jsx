@@ -4,19 +4,20 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { rankingsApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
 import { tournamentsApi } from '../../api/tournaments.api.js';
 import AppText from '../../components/common/AppText.jsx';
-import Button from '../../components/common/Button.jsx';
-import { TabStrip } from '../../components/common/Layout.jsx';
+import FilterBar, { locationChips } from '../../components/common/FilterBar.jsx';
+import { ListHeader, TabStrip } from '../../components/common/Layout.jsx';
+import SelectSheetField from '../../components/common/SelectSheetField.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States.jsx';
 import StateDistrictFields from '../../components/common/StateDistrictFields.jsx';
 import { LeaderboardList, StandingsTable } from '../../components/tournament/TournamentBits.jsx';
-import { useAuthStore } from '../../store/authStore.js';
-import { SPACING } from '../../theme/tokens.js';
+import { useTabVisit } from '../../hooks/useTabVisit.js';
+import { MIN_TOUCH, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { LEADERBOARD_CATEGORIES } from '../../utils/constants.js';
 import { formatDateTime } from '../../utils/format.js';
@@ -24,6 +25,7 @@ import { formatDateTime } from '../../utils/format.js';
 const LIMIT = 50;
 const TEAMS = 'teams';
 const ALL_TIME = '';
+const ANYWHERE = Object.freeze({ state: '', district: '' });
 
 function Result({ query, isEmpty, emptyTitle, emptyHint, children }) {
   const { t } = useTranslation();
@@ -42,20 +44,21 @@ function Result({ query, isEmpty, emptyTitle, emptyHint, children }) {
   );
 }
 
+// Leaving the tab forgets the board, the scope and the place (useTabVisit).
 export default function Rankings() {
+  const visit = useTabVisit();
+  return <RankingBoards key={visit} />;
+}
+
+function RankingBoards() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const [tab, setTab] = useState(LEADERBOARD_CATEGORIES[0]);
   const [tournamentId, setTournamentId] = useState(ALL_TIME);
-  // A national table says who the best raider in India is; a district table
-  // says who the best raider somebody has heard of is. The reader's own
-  // district is where it starts, and they can look anywhere.
-  const area = useAuthStore((s) => s.user?.area ?? null);
-  const [location, setLocation] = useState(() => ({
-    state: area?.state ?? '',
-    district: area?.district ?? '',
-  }));
+  // Every state until the reader picks one (owner, 2026-11-30); it used to open
+  // on their own district.
+  const [location, setLocation] = useState(ANYWHERE);
   const tournaments = useQuery({
     queryKey: qk.tournaments.list({ limit: LIMIT }),
     queryFn: () => tournamentsApi.list({ limit: LIMIT }),
@@ -78,10 +81,8 @@ export default function Rankings() {
     enabled: tab === TEAMS,
   });
 
-  const scopes = [
-    { id: ALL_TIME, label: t('rankings.allTime') },
-    ...(tournaments.data?.items ?? []).map((item) => ({ id: item.id, label: item.name })),
-  ];
+  const scopes = (tournaments.data?.items ?? []).map((item) => ({ value: item.id, label: item.name }));
+  const scopeName = scopes.find(({ value }) => value === tournamentId)?.label ?? t('rankings.scope');
   const tabs = [
     ...LEADERBOARD_CATEGORIES.map((id) => ({ id, label: t(`rankings.category.${id}`) })),
     { id: TEAMS, label: t('rankings.teamStandings') },
@@ -90,34 +91,45 @@ export default function Rankings() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <AppText variant="heading" accessibilityRole="header">
-          {t('rankings.pageTitle')}
-        </AppText>
+        <ListHeader title={t('rankings.pageTitle')} subtitle={t('rankings.pageSubtitle')} />
         {/* Which matches these tables are built from — the obvious next
             question, so the answer is one tap from the rankings. */}
-        <Button variant="secondary" onPress={() => router.push('/ranked-matches')}>
-          {t('rankedMatches.linkLabel')}
-        </Button>
-        <View style={styles.block}>
-          <AppText variant="label" tone="muted">
-            {t('rankings.scope')}
-          </AppText>
-          <TabStrip
-            tabs={scopes}
+        <Pressable
+          onPress={() => router.push('/ranked-matches')}
+          accessibilityRole="button"
+          style={styles.link}
+        >
+          <AppText weight="semibold" tone="brandStrong">{`${t('rankedMatches.linkLabel')} ›`}</AppText>
+        </Pressable>
+        <FilterBar
+          leading={<TabStrip tabs={tabs} value={tab} onChange={setTab} label={t('rankings.pageTitle')} />}
+          chips={[
+            ...(tournamentId
+              ? [{ key: 'scope', label: scopeName, onRemove: () => setTournamentId(ALL_TIME) }]
+              : []),
+            ...locationChips(location, setLocation),
+          ]}
+          onClear={() => {
+            setTournamentId(ALL_TIME);
+            setLocation(ANYWHERE);
+          }}
+        >
+          <SelectSheetField
+            label={t('rankings.scope')}
+            placeholder={t('rankings.allTime')}
             value={tournamentId}
             onChange={setTournamentId}
-            label={t('rankings.scope')}
+            options={scopes}
           />
-        </View>
-        {/* Ranks inside a district are that district's own: a player who is
-            41st in India and 2nd in Durg reads as 2nd here. */}
-        <StateDistrictFields
-          variant="filter"
-          state={location.state}
-          district={location.district}
-          onChange={setLocation}
-        />
-        <TabStrip tabs={tabs} value={tab} onChange={setTab} label={t('rankings.pageTitle')} />
+          {/* Ranks inside a district are that district's own: a player who is
+              41st in India and 2nd in Durg reads as 2nd here. */}
+          <StateDistrictFields
+            variant="filter"
+            state={location.state}
+            district={location.district}
+            onChange={setLocation}
+          />
+        </FilterBar>
         {tab === TEAMS ? (
           <Result
             query={teams}
@@ -144,5 +156,5 @@ export default function Rankings() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
-  block: { gap: SPACING.xs },
+  link: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
 });

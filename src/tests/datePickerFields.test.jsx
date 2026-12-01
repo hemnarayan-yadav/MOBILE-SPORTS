@@ -6,8 +6,11 @@ import { formatDate } from '../utils/format.js';
 import { isoYearsAgo, todayISO } from '../utils/dates.js';
 import { fakeApi, ok, renderWithQuery, resetSession } from './helpers.jsx';
 
+const mockTabs = { addListener: () => () => {}, getState: () => ({ index: 0, routes: [{ key: 'matches' }] }) };
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  // A tab that is never left (hooks/useTabVisit).
+  useNavigation: () => mockTabs,
   useLocalSearchParams: () => ({}),
   Redirect: () => null,
   Link: ({ children }) => children,
@@ -60,6 +63,7 @@ describe('the completed-match date bounds', () => {
 
   const openCompleted = async () => {
     fireEvent.press(screen.getByRole('tab', { name: 'Completed' }));
+    fireEvent.press(await screen.findByLabelText(/^Filters/));
     await waitFor(() => expect(screen.getByLabelText('From')).toBeTruthy());
   };
 

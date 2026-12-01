@@ -38,7 +38,10 @@ export default function Button({
       ]}
     >
       {loading ? <ActivityIndicator color={colors[fg]} /> : null}
-      <AppText weight="semibold" tone={fg}>
+      {/* The label takes the button's whole width: Android measures some Hindi
+          labels a hair too narrow, and one fitted to its text lost its last
+          word ("टीम बनाएं" read "टीम"). Beside the spinner it stays its own size. */}
+      <AppText weight="semibold" tone={fg} style={[styles.label, !loading && styles.fill]}>
         {children}
       </AppText>
     </Pressable>
@@ -46,6 +49,8 @@ export default function Button({
 }
 
 const styles = StyleSheet.create({
+  label: { flexShrink: 1, textAlign: 'center' },
+  fill: { flexGrow: 1 },
   button: {
     minHeight: MIN_TOUCH + 4,
     flexDirection: 'row',

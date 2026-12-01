@@ -26,8 +26,8 @@ const match = (n, scheduledAt, extra = {}) => ({
   ...extra,
 });
 
-const league = { id: 'tr1', name: 'Bhilai League', season: '2026', status: 'ongoing', bannerUrl: null };
-const cup = { id: 'tr2', name: 'Durg Cup', season: null, status: 'completed', bannerUrl: null };
+const league = { id: 'tr1', name: 'Bhilai League', season: '2026', status: 'ongoing' };
+const cup = { id: 'tr2', name: 'Durg Cup', season: null, status: 'completed' };
 
 const groups = [
   { tournament: cup, matchCount: 1, matches: [match(4, '2026-02-01T14:00:00.000Z')] },

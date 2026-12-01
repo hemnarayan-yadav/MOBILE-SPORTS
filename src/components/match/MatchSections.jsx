@@ -20,6 +20,7 @@ import { LoadingState } from '../common/States.jsx';
 import { PlayingRoleBadge } from '../player/PlayerBits.jsx';
 import TeamCrest from '../team/TeamCrest.jsx';
 import MatchCard from './MatchCard.jsx';
+import MatchFog from './MatchFog.jsx';
 
 const SIDES = ['A', 'B'];
 const teamOf = (match, side) => (side === 'A' ? match.teamA : match.teamB);
@@ -311,15 +312,16 @@ export function HeadToHead({ match }) {
   const { played, winsA, winsB, ties, matches } = query.data;
   const wins = (teamId) => (teamId === match.teamA.id ? winsA : winsB);
   const tiles = [
-    [match.teamA.shortName, wins(match.teamA.id)],
-    [t('match.ties'), ties],
-    [match.teamB.shortName, wins(match.teamB.id)],
+    [match.teamA.shortName, wins(match.teamA.id), { teamA: match.teamA }],
+    [t('match.ties'), ties, {}],
+    [match.teamB.shortName, wins(match.teamB.id), { teamB: match.teamB }],
   ];
   return (
     <>
       <View style={styles.h2h}>
-        {tiles.map(([label, value]) => (
-          <Card key={label} style={styles.h2hTile}>
+        {tiles.map(([label, value, fog], index) => (
+          <Card key={index} style={styles.h2hTile}>
+            <MatchFog {...fog} />
             <AppText variant="score" style={styles.center}>
               {value}
             </AppText>
@@ -405,6 +407,6 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xxl,
   },
   h2h: { flexDirection: 'row', gap: SPACING.sm },
-  h2hTile: { flex: 1, alignItems: 'center' },
+  h2hTile: { flex: 1, alignItems: 'center', overflow: 'hidden' },
   infoRow: { gap: 2 },
 });

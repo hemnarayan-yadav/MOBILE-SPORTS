@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SPACING } from '../../theme/tokens.js';
-import { teamSchema, toLocationPayload, toLocationValues } from '../../utils/validation.js';
+import { teamSchemaFor, toLocationPayload, toLocationValues } from '../../utils/validation.js';
 import AppText from '../common/AppText.jsx';
 import Button from '../common/Button.jsx';
 import ImageField from '../common/ImageField.jsx';
@@ -25,7 +25,6 @@ export const EMPTY_TEAM_VALUES = Object.freeze({
   foundedYear: '',
   description: '',
   logoUrl: '',
-  bannerUrl: '',
   accentColor: '',
   coachName: '',
   coachPhone: '',
@@ -90,7 +89,7 @@ export default function TeamForm({
     watch,
     setValue,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(teamSchema), defaultValues });
+  } = useForm({ resolver: zodResolver(teamSchemaFor(defaultValues.name)), defaultValues });
 
   // The two pickers are driven together: picking a state clears the district.
   const setLocation = ({ state, district }) => {
@@ -153,19 +152,6 @@ export default function TeamForm({
               setValue('accentColor', asset.accentColor ?? '', { shouldDirty: true })
             }
             error={errors.logoUrl}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="bannerUrl"
-        render={({ field }) => (
-          <ImageField
-            label={t('team.banner')}
-            kind="team_banner"
-            value={field.value}
-            onChange={field.onChange}
-            error={errors.bannerUrl}
           />
         )}
       />
