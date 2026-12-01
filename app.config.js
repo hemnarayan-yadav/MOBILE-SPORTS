@@ -35,11 +35,15 @@ const SPLASH_ICON = './assets/images/splash-icon.png';
 //     refresh token is stored with AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY instead
 //   CHANGE_WIFI_MULTICAST_STATE — Metro's local network discovery; the app
 //     reaches its server by URL
+//   FOREGROUND_SERVICE… — expo-audio playing on behind the app; the scoreboard's
+//     sounds play only while it is on screen
 const BLOCKED_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.USE_BIOMETRIC',
   'android.permission.USE_FINGERPRINT',
   'android.permission.CHANGE_WIFI_MULTICAST_STATE',
+  'android.permission.FOREGROUND_SERVICE',
+  'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
 ];
 
 // The website's host, and the paths the app opens instead of the browser. Each
@@ -178,8 +182,9 @@ module.exports = () => {
       // Profile photos come from the photo library only: no camera or microphone.
       ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
       // The scoreboard's siren, do-or-die cue and ten-second raid countdown.
-      // Playback only: no recording, so no microphone permission is added.
-      ['expo-audio', { microphonePermission: false }],
+      // Playback only, and only on screen: no microphone permission, and none of
+      // the foreground service Play asks an app to declare.
+      ['expo-audio', { microphonePermission: false, enableBackgroundPlayback: false }],
       // The scoreboard's full-time card is handed to the system share sheet.
       // Sharing a file this way needs no storage permission: the image is
       // written to the app's own cache and passed out through a FileProvider,
