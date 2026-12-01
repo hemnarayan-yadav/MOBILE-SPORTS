@@ -1,5 +1,5 @@
 // Push notifications on the phone: registering this installation, the
-// permission asked at the first follow, tapping a notification, and what the
+// permission asked the first time the app is opened, tapping a notification, and what the
 // app does while the Expo project id or the permission is missing.
 
 // The EAS project id lives in the app config; tests set it per case.
@@ -58,10 +58,12 @@ import {
 } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import FollowButton from '../components/common/FollowButton.jsx';
+import PushReminder from '../components/home/PushReminder.jsx';
 import {
   useNotificationTaps,
+  usePushFirstAsk,
   usePushPermission,
   usePushRegistration,
   unregisterThisDevice,
@@ -108,7 +110,7 @@ beforeEach(() => {
     tapListener: null,
     lastResponse: null,
   });
-  useUiStore.setState({ pushPrimed: false });
+  useUiStore.setState({ pushAsked: false, pushReminderHiddenAt: null });
 });
 afterEach(() => api?.restore());
 
@@ -233,51 +235,121 @@ describe('without an Expo project or a reachable service', () => {
   });
 });
 
-describe('asking at the first follow', () => {
-  async function followSomething() {
-    api = fakeApi(({ method, url }) => {
-      if (url === '/follows' && method === 'post') return ok({ following: true });
-      if (url.startsWith('/follows/')) return ok({ following: false });
-      return ok({ registered: true });
-    });
-    signedIn();
-    await renderWithQuery(<FollowButton targetType="team" targetId="t1" />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Follow' }));
-  }
+describe('asking the first time the app is opened', () => {
+  const open = () => renderHook(() => usePushFirstAsk(), { wrapper });
+  const asked = () => useUiStore.getState().pushAsked;
 
-  it('asks after the first follow, never before', async () => {
-    await followSomething();
-    expect(await screen.findByText('Get told when it matters?')).toBeTruthy();
-    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Allow notifications' }));
-    await waitFor(() => expect(Notifications.requestPermissionsAsync).toHaveBeenCalled());
-    expect(useUiStore.getState().pushPrimed).toBe(true);
+  it('asks before anybody signs in, once there is a channel to ask for', async () => {
+    api = fakeApi(() => ok({ registered: true }));
+    await open();
+    await waitFor(() => expect(asked()).toBe(true));
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    // Nobody to register yet: signing in does that.
+    expect(api.calls).toEqual([]);
   });
 
-  it('registers the device once permission is given', async () => {
-    await followSomething();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Allow notifications' }));
+  it('registers at once for somebody already signed in', async () => {
+    api = fakeApi(() => ok({ registered: true }));
+    signedIn();
+    await open();
     await waitFor(() => expect(api.calls.some((c) => c.url === '/push/devices')).toBe(true));
   });
 
-  it('does not ask again after "Not now"', async () => {
-    await followSomething();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Not now' }));
-    expect(useUiStore.getState().pushPrimed).toBe(true);
+  it('asks once, whatever the answer', async () => {
+    Notifications.requestPermissionsAsync.mockImplementationOnce(async () => ({ status: 'denied' }));
+    await open();
+    await waitFor(() => expect(asked()).toBe(true));
+    await open();
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks nothing where the phone allows them already, has refused, or the build cannot', async () => {
+    for (const permission of ['granted', 'denied']) {
+      useUiStore.setState({ pushAsked: false });
+      notifications.permission = permission;
+      await open();
+      await waitFor(() => expect(asked()).toBe(true));
+    }
+    useUiStore.setState({ pushAsked: false });
+    appConfig.extra = {};
+    await open();
+    expect(asked()).toBe(false);
     expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
-  it('does not ask a second time', async () => {
-    useUiStore.setState({ pushPrimed: true });
-    await followSomething();
-    await waitFor(() => expect(screen.queryByText('Get told when it matters?')).toBeNull());
+  it('is asked again at the next start when asking failed', async () => {
+    Notifications.getPermissionsAsync.mockImplementationOnce(async () => {
+      throw new Error('no service');
+    });
+    await open();
+    await waitFor(() => expect(Notifications.getPermissionsAsync).toHaveBeenCalled());
+    expect(asked()).toBe(false);
   });
 
-  it('does not ask when the phone has already refused', async () => {
-    notifications.permission = 'denied';
-    await followSomething();
-    await waitFor(() => expect(screen.queryByText('Get told when it matters?')).toBeNull());
+  it('is not asked by following any more', async () => {
+    api = fakeApi(({ method, url }) => ok({ following: url === '/follows' && method === 'post' }));
+    signedIn();
+    await renderWithQuery(<FollowButton targetType="team" targetId="t1" />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Follow' }));
+    await screen.findByRole('button', { name: 'Following' });
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('the reminder on the home screen', () => {
+  const TITLE = 'Notifications are off';
+  const show = async ({ permission = 'denied', asked = true } = {}) => {
+    notifications.permission = permission;
+    useUiStore.setState({ pushAsked: asked });
+    signedIn();
+    api = fakeApi(() => ok({ registered: true }));
+    await renderWithQuery(<PushReminder />);
+    await waitFor(() => expect(Notifications.getPermissionsAsync).toHaveBeenCalled());
+    await act(async () => {});
+  };
+
+  it('is for somebody who said no, and opens the phone settings', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockImplementation(() => {});
+    await show();
+    await fireEvent.press(await screen.findByText(TITLE));
+    await waitFor(() => expect(openSettings).toHaveBeenCalled());
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('asks again where the phone still would, and goes away when allowed', async () => {
+    await show({ permission: 'undetermined' });
+    await fireEvent.press(await screen.findByText(TITLE));
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
+  });
+
+  it('stays away when they are on, and before the first question', async () => {
+    await show({ permission: 'granted' });
+    expect(screen.queryByText(TITLE)).toBeNull();
+    await show({ permission: 'undetermined', asked: false });
+    expect(screen.queryByText(TITLE)).toBeNull();
+  });
+
+  it('is put away for a month by closing it', async () => {
+    await show();
+    await fireEvent.press(await screen.findByLabelText('Close'));
+    expect(screen.queryByText(TITLE)).toBeNull();
+    await act(async () => useUiStore.getState().hidePushReminder(Date.now() - 31 * 24 * 60 * 60 * 1000));
+    expect(await screen.findByText(TITLE)).toBeTruthy();
+  });
+
+  it('notices that they were turned on in the settings', async () => {
+    const listeners = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((event, listener) => {
+      listeners.push(listener);
+      return { remove: () => {} };
+    });
+    await show();
+    await screen.findByText(TITLE);
+    notifications.permission = 'granted';
+    await act(async () => Promise.all(listeners.map((listener) => listener('active'))));
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+    expect(api.calls.some((c) => c.url === '/push/devices')).toBe(true);
   });
 });
 

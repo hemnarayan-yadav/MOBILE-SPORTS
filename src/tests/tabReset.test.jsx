@@ -80,9 +80,9 @@ describe('the Matches tab', () => {
     await renderWithQuery(<Matches />);
     await waitFor(() => expect(selected('Completed')).toBe(true));
     expect(lastCall('/matches')).toMatchObject({ status: 'completed' });
-    // The results themselves: the filters wait until the tab is asked for.
+    // The results themselves: the filters are behind their button.
     expect(screen.queryByLabelText('Tournament')).toBeNull();
-    fireEvent.press(screen.getByRole('tab', { name: 'Completed' }));
+    fireEvent.press(screen.getByLabelText('Filters'));
     await waitFor(() => expect(screen.getByLabelText('Tournament')).toBeTruthy());
   });
 
@@ -130,7 +130,9 @@ describe('the Rankings tab', () => {
   it('opens on every state, whatever district the reader is from', async () => {
     useAuthStore.setState({ user: { id: 'u1', role: 'user', area: { state: 'HR', district: 'Rohtak' } } });
     await renderWithQuery(<Rankings />);
-    expect(screen.getByLabelText('State').props.accessibilityValue).toEqual({ text: 'All states' });
+    // Nothing is on, so there is nothing to take off.
+    expect(screen.getByLabelText('Filters')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Remove/)).toBeNull();
     await waitFor(() => expect(lastCall('/rankings/players')).toMatchObject({ state: '', district: '' }));
   });
 });

@@ -63,6 +63,7 @@ describe('the completed-match date bounds', () => {
 
   const openCompleted = async () => {
     fireEvent.press(screen.getByRole('tab', { name: 'Completed' }));
+    fireEvent.press(await screen.findByLabelText(/^Filters/));
     await waitFor(() => expect(screen.getByLabelText('From')).toBeTruthy());
   };
 

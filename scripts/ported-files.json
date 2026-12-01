@@ -65,15 +65,15 @@
   },
   "src/app/(tabs)/matches.jsx": {
     "source": "src/pages/public/Matches.jsx",
-    "sha256": "d5981f8cf711ea8eeb4bd30fb17bd49a1917a610adcf0982b9027eb2d276413f"
+    "sha256": "d259d80fdef5544c232d148df417cece8e2d8da4846a158c80ae872464f0eca5"
   },
   "src/app/(tabs)/rankings.jsx": {
     "source": "src/pages/public/Rankings.jsx",
-    "sha256": "b33cc8d7a28cdb534165fb1e1d951f589b5eb16c0ff689599c0c6a113f5d5a71"
+    "sha256": "90b1ff2e1adbed45f111a4cd37c7433f7b7390348351ced172b39372483fe41a"
   },
   "src/app/(tabs)/tournaments.jsx": {
     "source": "src/pages/public/Tournaments.jsx",
-    "sha256": "789e040c39385f8482489f2f6d1d6dad7e1606a5ab4f39d4bce407bf3caee37a"
+    "sha256": "776268f51abba8babbfdf44a672340094ab0496db64e4debf9c6604e445ecd92"
   },
   "src/app/auth/login.jsx": {
     "source": "src/pages/auth/Login.jsx",
@@ -129,11 +129,11 @@
   },
   "src/app/news/[slug].jsx": {
     "source": "src/pages/public/News.jsx",
-    "sha256": "1083af4055a283225d3bc194a914cd110fa4130e513e467668124ada880dcf56"
+    "sha256": "7f0bf3a7b1dd9e9c6420b276fc6118e9a1b1d10c1eaf8f5eca5578c303acd4a7"
   },
   "src/app/news/index.jsx": {
     "source": "src/pages/public/News.jsx",
-    "sha256": "1083af4055a283225d3bc194a914cd110fa4130e513e467668124ada880dcf56"
+    "sha256": "7f0bf3a7b1dd9e9c6420b276fc6118e9a1b1d10c1eaf8f5eca5578c303acd4a7"
   },
   "src/app/notice/new.jsx": {
     "source": "src/pages/dashboard/AnnounceNotice.jsx",
@@ -145,11 +145,11 @@
   },
   "src/app/players.jsx": {
     "source": "src/pages/public/Players.jsx",
-    "sha256": "78e841e2929bcb7c1d961d37a0fef70c7d341d4b0c2136809b656264dd243851"
+    "sha256": "e8a05b9c40e5958f4aba67be44e984af22e7611e63b0bce8d656d832e81f0b4d"
   },
   "src/app/ranked-matches.jsx": {
     "source": "src/pages/public/RankedMatches.jsx",
-    "sha256": "2a0df7f20db457abdbb9306ba9a5c1b823141887a4ae34966d7065194ad9dc2a"
+    "sha256": "5fc16f5fcc104d4e52573573141247c458cc67b2583697b6a5e2ad700d3033e1"
   },
   "src/app/team/[id].jsx": {
     "source": "src/pages/public/TeamProfile.jsx",
@@ -157,7 +157,7 @@
   },
   "src/app/teams.jsx": {
     "source": "src/pages/public/Teams.jsx",
-    "sha256": "5fcce55ad6c5d959c79de3037a725055e1756560d149a441b01d3ca4c3dce806"
+    "sha256": "c521dce219fc651098299759083acda5a96513c6e3e6dfaf44b0264a44dd95a2"
   },
   "src/app/tournament/[id].jsx": {
     "source": "src/pages/public/TournamentDetails.jsx",

@@ -10,18 +10,19 @@ import { matchesApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
 import { tournamentsApi } from '../../api/tournaments.api.js';
 import AppText from '../../components/common/AppText.jsx';
-import Button from '../../components/common/Button.jsx';
 import DateField from '../../components/common/DateField.jsx';
-import { TabStrip } from '../../components/common/Layout.jsx';
+import FilterBar from '../../components/common/FilterBar.jsx';
+import { ListHeader, TabStrip } from '../../components/common/Layout.jsx';
 import PagedList from '../../components/common/PagedList.jsx';
 import SelectSheetField from '../../components/common/SelectSheetField.jsx';
 import MatchCard from '../../components/match/MatchCard.jsx';
 import { usePagedQuery } from '../../hooks/usePagedQuery.js';
 import { useTabVisit } from '../../hooks/useTabVisit.js';
-import { RADII, SPACING } from '../../theme/tokens.js';
+import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { MATCH_ROUNDS, MATCH_STATUS } from '../../utils/constants.js';
 import { todayISO } from '../../utils/dates.js';
+import { formatDate } from '../../utils/format.js';
 import { MATCH_RANGES, rangeStart } from '../../utils/matchRanges.js';
 
 const PAGE_SIZE = 12;
@@ -102,36 +103,49 @@ function MatchList() {
   const setRange = (range) => applyFilters({ ...filters, ...NO_DATES, range });
   const setBound = (field) => (value) => applyFilters({ ...filters, range: '', [field]: value });
 
+  const tournamentOptions = (tournaments.data?.items ?? []).map((tournament) => ({
+    value: tournament.id,
+    label: tournament.name,
+  }));
+  // What is on, as the chips say it.
+  const chipLabels = {
+    tournament: (id) => tournamentOptions.find(({ value }) => value === id)?.label ?? t('match.tournament'),
+    round: (round) => t(`round.${round}`),
+    range: (range) => t(`app.matchRange.${range}`),
+    from: (day) => `${t('match.filter.from')} ${formatDate(day)}`,
+    to: (day) => `${t('match.filter.to')} ${formatDate(day)}`,
+  };
+  const chips = Object.keys(NO_FILTERS)
+    .filter((field) => filters[field])
+    .map((field) => ({ key: field, label: chipLabels[field](filters[field]), onRemove: () => set(field)('') }));
+
+  const tabs = (
+    <TabStrip
+      label={t('match.pageTitle')}
+      value={status}
+      onChange={setChosen}
+      tabs={TABS.map((id) => ({ id, label: t(`match.tab${id[0].toUpperCase()}${id.slice(1)}`) }))}
+    />
+  );
+
   const header = (
     <View style={styles.header}>
-      <AppText variant="heading" accessibilityRole="header">
-        {t('match.pageTitle')}
-      </AppText>
-      <AppText tone="muted">{t('match.pageSubtitle')}</AppText>
-      <TabStrip
-        label={t('match.pageTitle')}
-        value={status}
-        onChange={setChosen}
-        tabs={TABS.map((id) => ({ id, label: t(`match.tab${id[0].toUpperCase()}${id.slice(1)}`) }))}
+      <ListHeader
+        title={t('match.pageTitle')}
+        count={query.total !== undefined && t('match.resultCount', { count: query.total })}
+        subtitle={t('match.pageSubtitle')}
       />
       {/* The archive filters belong to the completed tab alone: the live tab is a
           real-time view of what is on right now, and the upcoming one is short by
-          nature, while completed matches only grow in number. They take most of a
-          phone's screen, so they wait for the tab to be asked for: opened on
-          because nothing is live, it shows the latest results themselves. */}
-      {chosen === MATCH_STATUS.COMPLETED ? (
-        <View
-          style={[styles.filters, { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
+          nature, while completed matches only grow in number. */}
+      {completed ? (
+        <FilterBar leading={tabs} chips={chips} onClear={() => applyFilters(NO_FILTERS)}>
           <SelectSheetField
             label={t('match.tournament')}
             placeholder={t('match.filter.allTournaments')}
             value={filters.tournament}
             onChange={set('tournament')}
-            options={(tournaments.data?.items ?? []).map((tournament) => ({
-              value: tournament.id,
-              label: tournament.name,
-            }))}
+            options={tournamentOptions}
           />
           <SelectSheetField
             label={t('match.round')}
@@ -167,13 +181,10 @@ function MatchList() {
             min={filters.from}
             max={todayISO()}
           />
-          {hasFilters(filters) ? (
-            <Button variant="secondary" onPress={() => applyFilters(NO_FILTERS)}>
-              {t('match.filter.clear')}
-            </Button>
-          ) : null}
-        </View>
-      ) : null}
+        </FilterBar>
+      ) : (
+        tabs
+      )}
     </View>
   );
 
@@ -194,5 +205,4 @@ function MatchList() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { gap: SPACING.sm, marginBottom: SPACING.xs },
-  filters: { borderWidth: 1, borderRadius: RADII.xxl, padding: SPACING.lg, gap: SPACING.md },
 });

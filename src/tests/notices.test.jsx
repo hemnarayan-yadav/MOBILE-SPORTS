@@ -121,7 +121,8 @@ describe('the tournaments and news screen', () => {
     await renderScreen(<Notices />);
     await screen.findByText(NOTICE.title);
 
-    fireEvent.press(screen.getByLabelText('State'));
+    await fireEvent.press(screen.getByLabelText('Filters'));
+    await fireEvent.press(await screen.findByLabelText('State'));
     fireEvent.changeText(await screen.findByLabelText('Search'), 'Chhattisgarh');
     fireEvent.press(await screen.findByLabelText('Chhattisgarh'));
 

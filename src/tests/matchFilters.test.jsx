@@ -79,8 +79,15 @@ function stubApi(items = []) {
   });
 }
 
+// The filters are behind one button (components/common/FilterBar).
+const openFilters = async () => {
+  fireEvent.press(await screen.findByLabelText(/^Filters/));
+  await screen.findByText('Show results');
+};
+
 const openCompleted = async () => {
   fireEvent.press(screen.getByRole('tab', { name: 'Completed' }));
+  await openFilters();
   await waitFor(() => expect(screen.getByLabelText('Tournament')).toBeTruthy());
 };
 
@@ -152,10 +159,10 @@ describe('the completed-match filters', () => {
     await renderWithQuery(<Matches />);
 
     // The live tab is a real-time view; it carries no archive filters.
-    fireEvent.press(screen.getByRole('tab', { name: 'Live' }));
-    await waitFor(() => expect(screen.queryByLabelText('Tournament')).toBeNull());
-    fireEvent.press(screen.getByRole('tab', { name: 'Upcoming' }));
-    await waitFor(() => expect(screen.queryByLabelText('Tournament')).toBeNull());
+    for (const name of ['Live', 'Upcoming']) {
+      fireEvent.press(screen.getByRole('tab', { name }));
+      await waitFor(() => expect(screen.queryByLabelText('Filters')).toBeNull());
+    }
 
     await openCompleted();
     expect(screen.getByLabelText('Round')).toBeTruthy();

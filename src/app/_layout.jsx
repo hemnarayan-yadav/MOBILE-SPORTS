@@ -16,7 +16,7 @@ import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
 import { useLoginGate } from '../hooks/useLoginGate.js';
 import { useNotificationSocket } from '../hooks/useNotificationSocket.js';
 import { useOtaUpdate } from '../hooks/useOtaUpdate.js';
-import { useNotificationTaps, usePushRegistration } from '../hooks/usePush.js';
+import { useNotificationTaps, usePushFirstAsk, usePushRegistration } from '../hooks/usePush.js';
 import i18n from '../i18n/index.js';
 import { startAppLifecycle } from '../lib/appLifecycle.js';
 import { startAnalytics } from '../lib/analytics.js';
@@ -52,6 +52,7 @@ function SessionBootstrap() {
   useInAppUpdate();
   useOtaUpdate();
   useAccountPrompts();
+  usePushFirstAsk();
   usePushRegistration();
   useNotificationTaps();
   useNotificationSocket();

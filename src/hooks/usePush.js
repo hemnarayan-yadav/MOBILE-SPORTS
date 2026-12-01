@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { pushApi } from '../api/push.api.js';
 import {
   PUSH_BLOCKERS,
@@ -15,6 +15,7 @@ import {
   useTappedNotification,
 } from '../lib/push/expoPush.js';
 import { AUTH_STATUS, useAuthStore } from '../store/authStore.js';
+import { useUiStore } from '../store/uiStore.js';
 
 // Push notifications for screens and the root layout.
 //
@@ -68,6 +69,42 @@ export function usePushRegistration() {
   }, [status, language, t]);
 }
 
+/**
+ * Asks to allow notifications the first time the app is opened, before anybody
+ * signs in (owner, 2026-12-01; it used to wait for the first follow, so most
+ * people were never asked). Once per installation: the answer is the phone's to
+ * keep, and the home screen offers the way back (components/home/PushReminder).
+ *
+ * Mounted once, by the root layout, after the splash screen and the saved
+ * preferences — so it never asks again because they had not loaded yet.
+ */
+export function usePushFirstAsk() {
+  const { t, i18n } = useTranslation();
+  const asked = useUiStore((s) => s.pushAsked);
+  const setAsked = useUiStore((s) => s.setPushAsked);
+  const asking = useRef(false);
+
+  useEffect(() => {
+    if (asked || asking.current || !isPushSupported()) return;
+    asking.current = true;
+    (async () => {
+      // Android only shows its question to an app that has a channel.
+      await ensureChannels(t).catch(() => {});
+      if ((await permissionStatus()) === 'undetermined' && (await requestPermission())) {
+        // Somebody already signed in is registered at once; anybody else is
+        // when they sign in (usePushRegistration).
+        if (useAuthStore.getState().status === AUTH_STATUS.AUTHENTICATED) {
+          await registerThisDevice(i18n.language);
+        }
+      }
+      setAsked();
+    })().catch(() => {
+      // Not asked after all: the next start tries again.
+      asking.current = false;
+    });
+  }, [asked, setAsked, t, i18n.language]);
+}
+
 /** Withdraws this device; called while signing out, before the session ends. */
 export async function unregisterThisDevice() {
   const token = registeredToken;
@@ -82,7 +119,9 @@ export async function unregisterThisDevice() {
 }
 
 /**
- * Whether this device may show notifications, and how to change that.
+ * Whether this device may show notifications, and how to change that — asked
+ * again whenever the app comes back to the front, because the phone's settings
+ * are where it changes.
  * `blocker` is one of PUSH_BLOCKERS or null; `ask()` prompts the first time and
  * afterwards resolves to the standing answer.
  */
@@ -98,7 +137,12 @@ export function usePushPermission() {
 
   useEffect(() => {
     refresh();
-  }, [refresh]);
+    const subscription = AppState.addEventListener('change', async (state) => {
+      if (state !== 'active' || (await refresh()) !== 'granted') return;
+      if (useAuthStore.getState().status === AUTH_STATUS.AUTHENTICATED) registerThisDevice(i18n.language);
+    });
+    return () => subscription.remove();
+  }, [refresh, i18n.language]);
 
   const ask = useCallback(async () => {
     if (!isPushSupported()) return false;

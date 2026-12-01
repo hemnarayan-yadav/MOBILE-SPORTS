@@ -99,11 +99,17 @@ describe('the state and district pickers', () => {
 });
 
 describe('the location filters', () => {
+  const openFilters = async () => {
+    fireEvent.press(await screen.findByLabelText('Filters'));
+    await screen.findByText('Show results');
+  };
+
   it('asks the player list for the chosen state', async () => {
     const api = fakeApi(() => ok(emptyPage));
     try {
       await renderWithQuery(<Players />);
       await waitFor(() => expect(api.calls.some((c) => c.url === '/players')).toBe(true));
+      await openFilters();
 
       await pick('State', 'Haryana');
 
@@ -121,6 +127,7 @@ describe('the location filters', () => {
     try {
       await renderWithQuery(<Teams />);
       await waitFor(() => expect(api.calls.some((c) => c.url === '/teams')).toBe(true));
+      await openFilters();
 
       await pick('State', 'Maharashtra');
 

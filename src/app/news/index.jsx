@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { contentApi } from '../../api/content.api.js';
 import { qk } from '../../api/queryKeys.js';
 import AppText from '../../components/common/AppText.jsx';
-import { BackHeader, Card } from '../../components/common/Layout.jsx';
+import { Card, ListHeader } from '../../components/common/Layout.jsx';
 import PagedList from '../../components/common/PagedList.jsx';
 import { usePagedQuery } from '../../hooks/usePagedQuery.js';
 import { SPACING } from '../../theme/tokens.js';
@@ -60,7 +60,14 @@ export default function News() {
         query={query}
         items={query.items}
         renderItem={({ item }) => <PostCard post={item} />}
-        header={<BackHeader title={t('news.pageTitle')} />}
+        header={
+          <ListHeader
+            back
+            title={t('news.pageTitle')}
+            count={query.total !== undefined && t('news.resultCount', { count: query.total })}
+            subtitle={t('news.pageSubtitle')}
+          />
+        }
         emptyTitle={t('news.empty')}
       />
     </SafeAreaView>

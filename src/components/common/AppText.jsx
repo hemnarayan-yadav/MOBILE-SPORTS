@@ -7,13 +7,23 @@ const VARIANTS = Object.freeze({
   body: { fontSize: 15, lineHeight: 21, weight: 'regular' },
   small: { fontSize: 12, lineHeight: 17, weight: 'regular' },
   label: { fontSize: 12, lineHeight: 17, weight: 'semibold' },
-  title: { fontSize: 20, lineHeight: 26, weight: 'bold' },
+  title: { fontSize: 20, lineHeight: 26, hindiLineHeight: 29, weight: 'bold' },
   // Barlow Condensed, for scores and clocks.
   score: { fontSize: 26, lineHeight: 28, weight: 'bold', display: true },
   bigScore: { fontSize: 52, lineHeight: 56, weight: 'bold', display: true },
-  heading: { fontSize: 30, lineHeight: 32, weight: 'bold', display: true },
+  heading: { fontSize: 30, lineHeight: 38, hindiLineHeight: 44, weight: 'bold', display: true },
   clock: { fontSize: 14, lineHeight: 18, weight: 'bold', display: true },
 });
+
+const isPlainText = (child) => typeof child === 'string' || typeof child === 'number';
+
+// Android measures bold Devanagari a hair narrower than it draws it, so text
+// sized to itself wraps and its last word is lost. A closing space is measured
+// and never drawn, which is the room the last word needs.
+function withRoom(children) {
+  const parts = [children].flat();
+  return parts.length > 0 && parts.every(isPlainText) ? [...parts, ' '].join('') : children;
+}
 
 // Themed text in the app's type scale. Hindi text is set in Noto Sans
 // Devanagari (see theme/fonts.js); `tone` picks a token colour; `display` sets
@@ -24,6 +34,7 @@ export default function AppText({
   weight,
   display: displayFace,
   style,
+  children,
   ...props
 }) {
   const { i18n } = useTranslation();
@@ -31,19 +42,24 @@ export default function AppText({
   const {
     fontSize,
     lineHeight,
+    // Devanagari stands taller than the Latin it shares a size with.
+    hindiLineHeight = lineHeight,
     display: variantDisplay,
     ...base
   } = VARIANTS[variant] ?? VARIANTS.body;
+  const hindi = i18n.language === 'hi';
   const display = displayFace ?? variantDisplay;
   const family = fontFamily({ language: i18n.language, weight: weight ?? base.weight, display });
   return (
     <Text
       {...props}
       style={[
-        { fontFamily: family, fontSize, lineHeight, color: colors[tone] ?? colors.text },
+        { fontFamily: family, fontSize, lineHeight: hindi ? hindiLineHeight : lineHeight, color: colors[tone] ?? colors.text },
         display && { fontVariant: ['tabular-nums'] },
         style,
       ]}
-    />
+    >
+      {hindi ? withRoom(children) : children}
+    </Text>
   );
 }

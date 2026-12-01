@@ -6,8 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { qk } from '../../api/queryKeys.js';
 import { tournamentsApi } from '../../api/tournaments.api.js';
-import AppText from '../../components/common/AppText.jsx';
-import { TabStrip } from '../../components/common/Layout.jsx';
+import { ListHeader, TabStrip } from '../../components/common/Layout.jsx';
 import PagedList from '../../components/common/PagedList.jsx';
 import SearchField from '../../components/common/SearchField.jsx';
 import { TournamentCard } from '../../components/tournament/TournamentBits.jsx';
@@ -40,9 +39,11 @@ function TournamentList() {
 
   const header = (
     <View style={styles.header}>
-      <AppText variant="heading" accessibilityRole="header">
-        {t('tournament.pageTitle')}
-      </AppText>
+      <ListHeader
+        title={t('tournament.pageTitle')}
+        count={query.total !== undefined && t('tournament.resultCount', { count: query.total })}
+        subtitle={t('tournament.pageSubtitle')}
+      />
       <SearchField
         value={search}
         onChange={setSearch}

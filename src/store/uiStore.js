@@ -24,15 +24,19 @@ export const useUiStore = create(
     (set) => ({
       theme: currentSystemScheme(),
       language: null,
-      // Whether the notification permission has already been offered (on the
-      // first follow). Android prompts only once, so the app asks once too.
-      pushPrimed: false,
+      // Whether this installation has been asked to allow notifications, the
+      // first time it was opened. False on an app updated from a build that
+      // asked at the first follow, so everybody is asked once.
+      pushAsked: false,
+      // When the home screen's "notifications are off" was last closed.
+      pushReminderHiddenAt: null,
       hasHydrated: false,
       setTheme: (theme) => {
         if (THEMES.includes(theme)) set({ theme });
       },
       setLanguage: (language) => set({ language }),
-      setPushPrimed: () => set({ pushPrimed: true }),
+      setPushAsked: () => set({ pushAsked: true }),
+      hidePushReminder: (at) => set({ pushReminderHiddenAt: at }),
       // The app version somebody said “later” to. Kept so the same update is
       // not offered on every screen, and forgotten the moment a newer one is
       // published (utils/appVersion.js decides).
@@ -42,7 +46,13 @@ export const useUiStore = create(
     {
       name: UI_STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ theme, language, pushPrimed, updateSkipped }) => ({ theme, language, pushPrimed, updateSkipped }),
+      partialize: ({ theme, language, pushAsked, pushReminderHiddenAt, updateSkipped }) => ({
+        theme,
+        language,
+        pushAsked,
+        pushReminderHiddenAt,
+        updateSkipped,
+      }),
       onRehydrateStorage: () => (state) => {
         // A previous build persisted 'system'; keep the user's actual current
         // preference by pinning it to the resolved scheme at first restore.

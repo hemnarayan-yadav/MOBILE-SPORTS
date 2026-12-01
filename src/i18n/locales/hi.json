@@ -145,6 +145,8 @@
     "wonByMargin_other": "{{count}} पॉइंट से जीता",
     "pageTitle": "लाइव और आने वाले मैच",
     "pageSubtitle": "मैच लाइव होने पर स्कोर अपने-आप अपडेट होता है।",
+    "resultCount_one": "{{count}} मैच",
+    "resultCount_other": "{{count}} मैच",
     "tabLive": "लाइव",
     "tabUpcoming": "आने वाले",
     "tabCompleted": "पूरे हो चुके",
@@ -587,6 +589,12 @@
     "remove": "हटाएँ"
   },
   "app": {
+    "filter": {
+      "title": "फ़िल्टर",
+      "openCount": "फ़िल्टर, {{count}} चालू",
+      "show": "नतीजे देखें",
+      "remove": "{{label}} हटाएँ"
+    },
     "viewTeamLabel": "{{name}} टीम देखें",
     "logoutConfirm": "KhelScore से लॉग आउट करें? दोबारा साइन इन करना पड़ेगा।",
     "account": "अकाउंट",
@@ -680,10 +688,8 @@
     "points": "पॉइंट्स",
     "prefPush": "इस फ़ोन पर",
     "prefPushHint": "इस फ़ोन पर मैच अलर्ट और नतीजे नोटिफिकेशन के तौर पर",
-    "pushPrimeTitle": "ज़रूरी खबर चाहिए?",
-    "pushPrimeBody": "आप जो मैच फॉलो करते हैं, वह शुरू हो, हाफ़-टाइम पर पहुंचे या खत्म हो — हम बता देंगे।",
-    "pushPrimeAllow": "नोटिफिकेशन चालू करें",
-    "pushPrimeLater": "अभी नहीं",
+    "pushOffTitle": "नोटिफ़िकेशन बंद हैं",
+    "pushOffAction": "चालू करें",
     "pushBlocked": "आपके फ़ोन की सेटिंग में KhelScore के नोटिफिकेशन बंद हैं।",
     "pushUnavailable": "इस ऐप वर्ज़न में नोटिफिकेशन उपलब्ध नहीं हैं।",
     "openSettings": "सेटिंग खोलें",
@@ -859,6 +865,8 @@
   "tournament": {
     "pageTitle": "टूर्नामेंट",
     "pageSubtitle": "लीग और नॉकआउट — फ़िक्स्चर, पॉइंट्स टेबल और स्क्वॉड।",
+    "resultCount_one": "{{count}} टूर्नामेंट",
+    "resultCount_other": "{{count}} टूर्नामेंट",
     "searchPlaceholder": "नाम, सीज़न या शहर से खोजें",
     "emptyTitle": "कोई टूर्नामेंट नहीं मिला",
     "emptyHint": "नए टूर्नामेंट घोषित होते ही यहां दिखेंगे।",
@@ -1004,6 +1012,8 @@
   "player": {
     "pageTitle": "खिलाड़ी",
     "pageSubtitle": "सभी टीमों के रेडर, डिफेंडर और ऑल-राउंडर खोजें।",
+    "resultCount_one": "{{count}} खिलाड़ी",
+    "resultCount_other": "{{count}} खिलाड़ी",
     "searchPlaceholder": "नाम से खिलाड़ी खोजें",
     "emptyTitle": "कोई खिलाड़ी नहीं मिला",
     "freeAgent": "फ्री एजेंट",
@@ -1066,6 +1076,8 @@
   "news": {
     "pageTitle": "खबरें",
     "pageSubtitle": "मैच रिपोर्ट, प्रीव्यू और कबड्डी की कहानियां।",
+    "resultCount_one": "{{count}} खबर",
+    "resultCount_other": "{{count}} खबरें",
     "empty": "अभी कोई खबर नहीं",
     "back": "सारी खबरें",
     "new": "नई खबर",
@@ -1325,6 +1337,8 @@
   "rankedMatches": {
     "pageTitle": "रैंक वाले मैच",
     "pageSubtitle": "हर वह मैच जो रैंकिंग में गिना जाता है — प्रतियोगिता और तारीख़ के हिसाब से।",
+    "resultCount_one": "{{count}} प्रतियोगिता",
+    "resultCount_other": "{{count}} प्रतियोगिताएं",
     "emptyTitle": "अभी कोई रैंक वाला मैच नहीं",
     "emptyHint": "जैसे ही आयोजक किसी मैच को रैंक वाला चुनते हैं, वह गिना जाने लगता है।",
     "friendlies": "दोस्ताना मैच",
@@ -1334,6 +1348,8 @@
   },
   "notices": {
     "sectionTitle": "टूर्नामेंट और खबरें",
+    "resultCount_one": "{{count}} पोस्टर",
+    "resultCount_other": "{{count}} पोस्टर",
     "tabTournaments": "टूर्नामेंट",
     "tabNews": "खबरें",
     "phaseUpcoming": "आने वाले",

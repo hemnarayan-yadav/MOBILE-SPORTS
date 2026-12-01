@@ -12,7 +12,7 @@ import { matchesApi } from '../api/matches.api.js';
 import { qk } from '../api/queryKeys.js';
 import AppText from '../components/common/AppText.jsx';
 import Badge, { StatusBadge } from '../components/common/Badge.jsx';
-import { BackHeader, Card } from '../components/common/Layout.jsx';
+import { Card, ListHeader } from '../components/common/Layout.jsx';
 import PagedList from '../components/common/PagedList.jsx';
 import { WinMargin } from '../components/match/MatchResult.jsx';
 import TeamCrest from '../components/team/TeamCrest.jsx';
@@ -83,8 +83,9 @@ function MatchRow({ match }) {
             {match.teamB?.name ?? '—'}
           </AppText>
         </View>
+        {/* Under the names, not beside them: a long result would leave them no room. */}
+        <WinMargin match={match} />
       </View>
-      <WinMargin match={match} />
       {match.status === MATCH_STATUS.LIVE ? (
         <Badge tone="live">{t('match.live')}</Badge>
       ) : (
@@ -153,16 +154,18 @@ export default function RankedMatches() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]} edges={['top']}>
-      <BackHeader title={t('rankedMatches.pageTitle')} />
       <PagedList
         query={query}
         items={query.items}
         keyExtractor={(group) => group.tournament?.id ?? 'friendlies'}
         renderItem={({ item }) => <CompetitionGroup group={item} />}
         header={
-          <AppText tone="muted" style={styles.intro}>
-            {t('rankedMatches.pageSubtitle')}
-          </AppText>
+          <ListHeader
+            back
+            title={t('rankedMatches.pageTitle')}
+            count={query.total !== undefined && t('rankedMatches.resultCount', { count: query.total })}
+            subtitle={t('rankedMatches.pageSubtitle')}
+          />
         }
         emptyTitle={t('rankedMatches.emptyTitle')}
         emptyHint={t('rankedMatches.emptyHint')}
@@ -173,7 +176,6 @@ export default function RankedMatches() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  intro: { marginBottom: SPACING.xs },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',

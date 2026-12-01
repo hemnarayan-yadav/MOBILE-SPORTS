@@ -89,6 +89,35 @@ export function BackHeader({ title }) {
   );
 }
 
+// The top of a list screen, as the web's ListHeader: the name and how many there
+// are in one row, and one line about them. `back` is for a screen reached by a
+// link; a tab has its bar below instead.
+export function ListHeader({ title, count, subtitle, back = false }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.backHeader}>
+      {back ? <BackHomeButtons /> : null}
+      <View style={styles.listTitle}>
+        <AppText variant="heading" accessibilityRole="header">
+          {title}
+        </AppText>
+        {count ? (
+          <View style={[styles.count, { backgroundColor: colors.surface2 }]}>
+            <AppText variant="label" weight="bold" tone="info">
+              {count}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+      {subtitle ? (
+        <AppText variant="small" tone="muted">
+          {subtitle}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
 // A row of tabs that scrolls sideways when it does not fit (the web's <Tabs>).
 export function TabStrip({ tabs, value, onChange, label }) {
   const { colors } = useTheme();
@@ -138,6 +167,8 @@ const styles = StyleSheet.create({
   tile: { flexBasis: '47%', flexGrow: 1, padding: SPACING.md, gap: SPACING.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   backHeader: { gap: SPACING.xs },
+  listTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACING.sm },
+  count: { borderRadius: RADII.full, paddingHorizontal: 10, paddingVertical: 3 },
   // The gap keeps Back and Home apart when the header sits in a row of its own
   // (a detail screen's top bar beside its share buttons), where it shrinks to
   // its content and `space-between` has no room to work.
