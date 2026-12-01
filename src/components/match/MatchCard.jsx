@@ -13,6 +13,7 @@ import AppText from '../common/AppText.jsx';
 import Badge, { StatusBadge } from '../common/Badge.jsx';
 import TeamCrest from '../team/TeamCrest.jsx';
 import MatchClock from './MatchClock.jsx';
+import MatchFog from './MatchFog.jsx';
 import { WinMargin } from './MatchResult.jsx';
 
 const DEFAULT_HALF_SECONDS = 20 * 60;
@@ -116,6 +117,7 @@ export default function MatchCard({ match }) {
         },
       ]}
     >
+      <MatchFog teamA={match.teamA} teamB={match.teamB} />
       <View style={styles.header}>
         <AppText variant="label" tone="muted" numberOfLines={1} style={styles.flex}>
           {match.tournament?.name ?? t('match.friendly')}
@@ -158,7 +160,7 @@ export default function MatchCard({ match }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: RADII.xxl, padding: SPACING.lg, gap: SPACING.sm },
+  card: { borderWidth: 1, borderRadius: RADII.xxl, padding: SPACING.lg, gap: SPACING.sm, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   flex: { flex: 1 },
   scoreLine: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
