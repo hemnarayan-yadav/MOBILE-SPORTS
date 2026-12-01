@@ -147,7 +147,7 @@ export default function AnnounceTournament() {
           render={({ field }) => (
             <ImageField
               label={t('notices.fieldPoster')}
-              kind="tournament_banner"
+              kind="notice_poster"
               value={field.value}
               onChange={(value) => {
                 field.onChange(value);

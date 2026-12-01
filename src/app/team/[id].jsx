@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { matchesApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
@@ -37,7 +37,6 @@ import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { apiErrorText } from '../../utils/apiErrors.js';
 import { formatNumber } from '../../utils/format.js';
-import { IMAGE_WIDTH, sizedImage } from '../../utils/image.js';
 
 // About has a card of its own; the recent form and top scorers share a tab.
 const TABS = Object.freeze(['squad', 'matches', 'stats']);
@@ -47,7 +46,6 @@ const RECENT_RESULTS = 5;
 const FORM_TONES = Object.freeze({ win: 'success', loss: 'live', tie: 'surface2' });
 const FORM_DOTS = Object.freeze({ win: 'success', loss: 'live', tie: 'muted' });
 const CREST_DISC = 98;
-const BANNER_HEIGHT = 160;
 
 const useTeamStats = (teamId) =>
   useQuery({ queryKey: qk.teams.stats(teamId), queryFn: () => teamsApi.stats(teamId) });
@@ -148,20 +146,7 @@ function TeamHeroCard({ team, accent, children }) {
     team.captain ? t('team.captainName', { name: team.captain.name }) : null,
   ].filter(Boolean);
   return (
-    <HeroCard
-      accent={accent}
-      backdrop={
-        team.bannerUrl ? (
-          // Blurred, so that words painted on a banner read as texture.
-          <Image
-            source={{ uri: sizedImage(team.bannerUrl, { width: IMAGE_WIDTH.hero }) }}
-            blurRadius={3}
-            style={styles.banner}
-            accessibilityIgnoresInvertColors
-          />
-        ) : null
-      }
-    >
+    <HeroCard accent={accent}>
       <AccentPhoto accent={accent} src={team.logoUrl} name={team.name} badge={team.shortName}>
         {/* The crest sits whole in the disc inside the ring: a logo is often square. */}
         <View style={styles.crestDisc}>
@@ -368,7 +353,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   name: { fontSize: 38, lineHeight: 40, textAlign: 'center' },
-  banner: { position: 'absolute', left: 0, right: 0, top: 0, height: BANNER_HEIGHT, opacity: 0.15 },
   crestDisc: { width: CREST_DISC, height: CREST_DISC, alignItems: 'center', justifyContent: 'center' },
   heroActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACING.sm },
   tiles: { flexDirection: 'row', gap: SPACING.md },

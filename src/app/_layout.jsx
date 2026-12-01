@@ -11,6 +11,7 @@ import NoticeHost from '../components/common/NoticeHost.jsx';
 import UpdateGate from '../components/common/UpdateGate.jsx';
 import { useAccountPrompts } from '../hooks/useAccountPrompts.js';
 import { useAuthBootstrap } from '../hooks/useAuthBootstrap.js';
+import { useBoardUsage } from '../hooks/useBoardUsage.js';
 import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
 import { useLoginGate } from '../hooks/useLoginGate.js';
 import { useNotificationSocket } from '../hooks/useNotificationSocket.js';
@@ -54,6 +55,7 @@ function SessionBootstrap() {
   usePushRegistration();
   useNotificationTaps();
   useNotificationSocket();
+  useBoardUsage();
   return null;
 }
 

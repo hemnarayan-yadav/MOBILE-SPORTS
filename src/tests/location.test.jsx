@@ -193,7 +193,6 @@ describe('the location helpers', () => {
       foundedYear: '',
       description: '',
       logoUrl: '',
-      bannerUrl: '',
     };
     expect(teamSchema.safeParse(team).success).toBe(true);
     expect(teamSchema.safeParse({ ...team, state: 'HR', district: 'Rohtak' }).success).toBe(true);

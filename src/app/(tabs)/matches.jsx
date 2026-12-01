@@ -17,6 +17,7 @@ import PagedList from '../../components/common/PagedList.jsx';
 import SelectSheetField from '../../components/common/SelectSheetField.jsx';
 import MatchCard from '../../components/match/MatchCard.jsx';
 import { usePagedQuery } from '../../hooks/usePagedQuery.js';
+import { useTabVisit } from '../../hooks/useTabVisit.js';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { MATCH_ROUNDS, MATCH_STATUS } from '../../utils/constants.js';
@@ -38,11 +39,31 @@ const NO_FILTERS = Object.freeze({ tournament: '', round: '', range: '', from: '
 const NO_DATES = Object.freeze({ range: '', from: '', to: '' });
 const hasFilters = (filters) => Object.values(filters).some(Boolean);
 
+const listQuery = (params) => ({
+  queryKey: qk.matches.list({ ...params, limit: PAGE_SIZE, paged: true }),
+  fetchPage: ({ page }) => matchesApi.list({ ...params, page, limit: PAGE_SIZE }),
+});
+
+// Leaving the tab forgets the chosen tab and filters (useTabVisit).
 export default function Matches() {
+  const visit = useTabVisit();
+  return <MatchList key={visit} />;
+}
+
+function MatchList() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [status, setStatus] = useState(MATCH_STATUS.LIVE);
+  // Null until the reader picks a tab: then it is live matches while there are
+  // any, and the latest results when there are none — never an empty screen.
+  const [chosen, setChosen] = useState(null);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const live = usePagedQuery({
+    ...listQuery({ status: MATCH_STATUS.LIVE }),
+    enabled: chosen === null || chosen === MATCH_STATUS.LIVE,
+    refetchInterval: LIVE_REFRESH_MS,
+  });
+  const nothingLive = live.isSuccess && live.items.length === 0;
+  const status = chosen ?? (nothingLive ? MATCH_STATUS.COMPLETED : MATCH_STATUS.LIVE);
   const completed = status === MATCH_STATUS.COMPLETED;
   const filtered = completed && hasFilters(filters);
 
@@ -60,11 +81,8 @@ export default function Matches() {
     };
   }, [completed, status, filters]);
 
-  const query = usePagedQuery({
-    queryKey: qk.matches.list({ ...params, limit: PAGE_SIZE, paged: true }),
-    fetchPage: ({ page }) => matchesApi.list({ ...params, page, limit: PAGE_SIZE }),
-    refetchInterval: status === MATCH_STATUS.LIVE ? LIVE_REFRESH_MS : false,
-  });
+  const others = usePagedQuery({ ...listQuery(params), enabled: status !== MATCH_STATUS.LIVE });
+  const query = status === MATCH_STATUS.LIVE ? live : others;
 
   const tournaments = useQuery({
     queryKey: qk.tournaments.list({ limit: TOURNAMENT_OPTIONS_LIMIT }),
@@ -72,11 +90,17 @@ export default function Matches() {
     enabled: completed,
   });
 
-  const set = (field) => (value) => setFilters({ ...filters, [field]: value });
+  // Filtering is choosing the completed tab: a match going live no longer moves
+  // the reader off it.
+  const applyFilters = (next) => {
+    setChosen(MATCH_STATUS.COMPLETED);
+    setFilters(next);
+  };
+  const set = (field) => (value) => applyFilters({ ...filters, [field]: value });
   // Picking a named range clears an exact span, and picking either bound clears
   // the range, so the two can never disagree about what is being asked for.
-  const setRange = (range) => setFilters({ ...filters, ...NO_DATES, range });
-  const setBound = (field) => (value) => setFilters({ ...filters, range: '', [field]: value });
+  const setRange = (range) => applyFilters({ ...filters, ...NO_DATES, range });
+  const setBound = (field) => (value) => applyFilters({ ...filters, range: '', [field]: value });
 
   const header = (
     <View style={styles.header}>
@@ -87,13 +111,15 @@ export default function Matches() {
       <TabStrip
         label={t('match.pageTitle')}
         value={status}
-        onChange={setStatus}
+        onChange={setChosen}
         tabs={TABS.map((id) => ({ id, label: t(`match.tab${id[0].toUpperCase()}${id.slice(1)}`) }))}
       />
       {/* The archive filters belong to the completed tab alone: the live tab is a
           real-time view of what is on right now, and the upcoming one is short by
-          nature, while completed matches only grow in number. */}
-      {completed ? (
+          nature, while completed matches only grow in number. They take most of a
+          phone's screen, so they wait for the tab to be asked for: opened on
+          because nothing is live, it shows the latest results themselves. */}
+      {chosen === MATCH_STATUS.COMPLETED ? (
         <View
           style={[styles.filters, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
@@ -142,7 +168,7 @@ export default function Matches() {
             max={todayISO()}
           />
           {hasFilters(filters) ? (
-            <Button variant="secondary" onPress={() => setFilters(NO_FILTERS)}>
+            <Button variant="secondary" onPress={() => applyFilters(NO_FILTERS)}>
               {t('match.filter.clear')}
             </Button>
           ) : null}

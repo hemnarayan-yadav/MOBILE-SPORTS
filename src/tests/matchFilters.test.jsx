@@ -5,8 +5,11 @@ import '../i18n/index.js';
 import { MATCH_RANGES, rangeStart } from '../utils/matchRanges.js';
 import { fakeApi, ok, renderWithQuery, resetSession } from './helpers.jsx';
 
+const mockTabs = { addListener: () => () => {}, getState: () => ({ index: 0, routes: [{ key: 'matches' }] }) };
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  // A tab that is never left (hooks/useTabVisit).
+  useNavigation: () => mockTabs,
   useLocalSearchParams: () => ({}),
   Redirect: () => null,
 }));
@@ -149,7 +152,8 @@ describe('the completed-match filters', () => {
     await renderWithQuery(<Matches />);
 
     // The live tab is a real-time view; it carries no archive filters.
-    expect(screen.queryByLabelText('Tournament')).toBeNull();
+    fireEvent.press(screen.getByRole('tab', { name: 'Live' }));
+    await waitFor(() => expect(screen.queryByLabelText('Tournament')).toBeNull());
     fireEvent.press(screen.getByRole('tab', { name: 'Upcoming' }));
     await waitFor(() => expect(screen.queryByLabelText('Tournament')).toBeNull());
 

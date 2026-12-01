@@ -13,13 +13,20 @@ import SearchField from '../../components/common/SearchField.jsx';
 import { TournamentCard } from '../../components/tournament/TournamentBits.jsx';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { usePagedQuery } from '../../hooks/usePagedQuery.js';
+import { useTabVisit } from '../../hooks/useTabVisit.js';
 import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 
 const PAGE_SIZE = 12;
 const FILTERS = Object.freeze(['all', 'ongoing', 'registration_open', 'completed']);
 
+// Leaving the tab forgets the search and the filter (useTabVisit).
 export default function Tournaments() {
+  const visit = useTabVisit();
+  return <TournamentList key={visit} />;
+}
+
+function TournamentList() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [filter, setFilter] = useState('all');

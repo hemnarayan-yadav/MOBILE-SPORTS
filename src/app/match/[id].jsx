@@ -95,7 +95,7 @@ export default function MatchScreen() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams();
   const query = useQuery({ queryKey: qk.matches.detail(id), queryFn: () => matchesApi.get(id) });
-  const { connected } = useMatchSocket(id);
+  const { connected } = useMatchSocket(id, { viewer: true });
 
   let body = <LoadingState />;
   if (query.isError) {

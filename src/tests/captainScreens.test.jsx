@@ -40,7 +40,6 @@ const TEAM = {
   shortName: 'BK',
   status: 'active',
   logoUrl: null,
-  bannerUrl: null,
   city: 'Rohtak',
   homeGround: 'Biroda Ground',
   foundedYear: 2019,

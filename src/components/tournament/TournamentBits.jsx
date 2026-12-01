@@ -2,11 +2,11 @@
 // components/ranking/LeaderboardList.jsx.
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
-import { IMAGE_WIDTH, sizedImage } from '../../utils/image.js';
 import { formatDate, formatNumber, formatPercent } from '../../utils/format.js';
 import { locationLabel } from '../../utils/india.js';
 import { medalOf, rankRing, rankTone } from '../../utils/medals.js';
@@ -21,6 +21,25 @@ const dateRange = (tournament) =>
   `${formatDate(tournament.startDate)} – ${formatDate(tournament.endDate)}`;
 const place = (item) => [item.venue, item.city].filter(Boolean).join(', ');
 
+// The mat's lines, drawn faintly across the band of a competition's card.
+function CourtLines() {
+  const { colors } = useTheme();
+  return (
+    <Svg
+      style={StyleSheet.absoluteFill}
+      viewBox="0 0 360 64"
+      preserveAspectRatio="none"
+      fill="none"
+      stroke={colors.onInk}
+      strokeOpacity={0.12}
+      strokeWidth={2}
+    >
+      <Rect x="12" y="8" width="336" height="48" rx="6" />
+      <Path d="M180 8v48M110 8v48M250 8v48M66 8v48M294 8v48" />
+    </Svg>
+  );
+}
+
 export function TournamentCard({ tournament }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -34,18 +53,9 @@ export function TournamentCard({ tournament }) {
         { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.9 : 1 },
       ]}
     >
-      <View style={[styles.banner, { backgroundColor: colors.ink }]}>
-        {tournament.bannerUrl ? (
-          <Image
-            source={{ uri: sizedImage(tournament.bannerUrl, { width: IMAGE_WIDTH.card }) }}
-            style={[StyleSheet.absoluteFill, styles.bannerImage]}
-            // The one image in the app that is cropped: a letterboxed banner
-            // left the card looking empty (the owner's decision, 2026-10-25).
-            resizeMode="cover"
-            accessibilityIgnoresInvertColors
-          />
-        ) : null}
-        <StatusBadge status={tournament.status} style={styles.bannerBadge} />
+      <View style={[styles.band, { backgroundColor: colors.ink }]}>
+        <CourtLines />
+        <StatusBadge status={tournament.status} style={styles.bandBadge} />
       </View>
       <View style={styles.body}>
         {tournament.season ? (
@@ -82,14 +92,6 @@ export function TournamentHero({ tournament, actions }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.hero, { backgroundColor: colors.ink }]}>
-      {tournament.bannerUrl ? (
-        <Image
-          source={{ uri: sizedImage(tournament.bannerUrl, { width: IMAGE_WIDTH.hero }) }}
-          style={[StyleSheet.absoluteFill, styles.heroImage]}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-        />
-      ) : null}
       <View style={styles.heroBadges}>
         <StatusBadge status={tournament.status} />
         <Badge tone="ink">{t(`tournament.format.${tournament.format}`)}</Badge>
@@ -323,12 +325,10 @@ export function LeaderboardList({ entries, category, compact = false }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { borderWidth: 1, borderRadius: RADII.xxl, overflow: 'hidden' },
-  banner: { height: 96, justifyContent: 'flex-start', padding: SPACING.md },
-  bannerImage: { opacity: 0.8 },
-  bannerBadge: { zIndex: 1 },
+  band: { height: 64, justifyContent: 'flex-start', padding: SPACING.md },
+  bandBadge: { zIndex: 1 },
   body: { padding: SPACING.lg, gap: 4 },
   hero: { borderRadius: RADII.xxl, padding: SPACING.lg, gap: SPACING.sm, overflow: 'hidden' },
-  heroImage: { opacity: 0.3 },
   heroBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginTop: SPACING.sm },
   // The rim is what makes a medal read as a medal rather than a coloured dot.

@@ -5,6 +5,7 @@ import {
   playerSearchSchema,
   profileSchemaFor,
   registerProfileSchema,
+  teamSchemaFor,
 } from '../utils/validation.js';
 import { isVersionOlder } from '../utils/version.js';
 
@@ -163,11 +164,26 @@ describe('account forms (ported from the web)', () => {
     expect(directPlayerSchema.safeParse({ ...base, phone: '+15551234567' }).success).toBe(false);
     expect(directPlayerSchema.safeParse({ ...base, jerseyNumber: '' }).success).toBe(false);
     expect(directPlayerSchema.safeParse({ ...base, name: 'R' }).success).toBe(false);
+    expect(directPlayerSchema.safeParse({ ...base, name: 'Ram' }).success).toBe(true);
+    expect(directPlayerSchema.safeParse({ ...base, name: 'यश' }).success).toBe(true);
+    for (const name of ['Om', '12345', 'Ram 🔥', 'www.ram.com']) {
+      expect(directPlayerSchema.safeParse({ ...base, name }).success).toBe(false);
+    }
   });
 
   it('needs two characters before it searches for a player', () => {
     expect(playerSearchSchema.safeParse({ query: 'a' }).success).toBe(false);
     expect(playerSearchSchema.safeParse({ query: 'Ravi' }).success).toBe(true);
     expect(playerSearchSchema.safeParse({ query: ' 9876543210 ' }).data.query).toBe('9876543210');
+  });
+});
+
+describe('a name already stored', () => {
+  it('passes an edit that leaves it alone, and only that', () => {
+    const team = { name: 'RKC', shortName: 'RKR', city: '', homeGround: '', foundedYear: '', description: '', logoUrl: '' };
+    expect(teamSchemaFor('RKC').safeParse(team).success).toBe(true);
+    expect(teamSchemaFor('RKC').safeParse({ ...team, name: 'RK2' }).success).toBe(false);
+    expect(teamSchemaFor('').safeParse(team).success).toBe(false);
+    expect(teamSchemaFor('RKC').safeParse({ ...team, city: '461001' }).success).toBe(false);
   });
 });

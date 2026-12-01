@@ -49,7 +49,9 @@ import { BoardMatchClock, BoardRaidRing } from '../components/scoreboard/BoardCl
 import { BOARD_THEME_LIST, boardPalette, boardScale } from '../components/scoreboard/boardTheme.js';
 import { holdScreenOn, lockOrientation, releaseScreen } from '../lib/boardNative.js';
 import { playBoardSound, releaseBoardSounds } from '../lib/boardSounds.js';
+import { watchBoard } from '../lib/boardUsageNotes.js';
 import { shareResultCard } from '../lib/shareResultCard.js';
+import { useAuthStore } from '../store/authStore.js';
 import { BOARD_PHASES, halfOf, isInPlay, useBoardStore } from '../store/boardStore.js';
 import { DEFAULT_HALF_MINUTES, MAX_HALF_MINUTES, MIN_HALF_MINUTES } from '../utils/boardClock.js';
 
@@ -68,6 +70,9 @@ const CLOCK_STEP_SECONDS = 30;
 export default function ScoreboardScreen() {
   const { t } = useTranslation();
   const dimensions = useWindowDimensions();
+
+  // That a match was run, noted on this phone only; the app sends it later.
+  useEffect(() => watchBoard(useBoardStore, () => useAuthStore.getState().user?.id), []);
 
   const teams = useBoardStore((s) => s.teams);
   const phase = useBoardStore((s) => s.phase);

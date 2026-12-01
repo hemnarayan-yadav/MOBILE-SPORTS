@@ -1,11 +1,8 @@
-// Adapted from frontend/src/components/team/TeamCard.jsx, TeamHero.jsx and
-// Squad.jsx (the public squad view).
-import { useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+// Adapted from frontend/src/components/team/TeamHero.jsx and Squad.jsx (the public squad view).
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
-import { IMAGE_WIDTH, sizedImage } from '../../utils/image.js';
 import { KABADDI, PLAYING_ROLES } from '../../utils/constants.js';
 import AppText from '../common/AppText.jsx';
 import Badge, { StatusBadge } from '../common/Badge.jsx';
@@ -23,58 +20,17 @@ export const accentOf = (owner) => (ACCENT.test(owner?.accentColor ?? '') ? owne
 // How far the ink scrim darkens an accent-coloured hero, so the white text
 // reads on any colour.
 export const HERO_SCRIM_OPACITY = 0.45;
-const ACCENT_STRIPE = 4;
-
-export function TeamCard({ team }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const place = [team.homeGround, team.city].filter(Boolean).join(', ');
-  const accent = accentOf(team);
-  return (
-    <Pressable
-      onPress={() => router.push(`/team/${team.id}`)}
-      accessibilityRole="button"
-      style={({ pressed }) => [{ opacity: pressed ? 0.9 : 1 }]}
-    >
-      <Card style={[styles.teamCard, accent ? { borderLeftWidth: ACCENT_STRIPE, borderLeftColor: accent } : null]}>
-        <TeamCrest team={team} size="md" />
-        <View style={styles.flex}>
-          <AppText variant="title" display numberOfLines={1}>
-            {team.name}
-          </AppText>
-          {place ? (
-            <AppText variant="small" tone="muted" numberOfLines={1}>
-              {place}
-            </AppText>
-          ) : null}
-          <AppText variant="small" tone="muted">
-            {t('team.playersCount', { count: team.squadCount ?? 0 })}
-          </AppText>
-        </View>
-      </Card>
-    </Pressable>
-  );
-}
 
 export function TeamHero({ team, actions }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const place = [team.homeGround, team.city].filter(Boolean).join(', ');
-  // Without a banner, the team's accent colour fills the hero under an ink
-  // scrim; with one, the banner shows as before.
-  const accent = team.bannerUrl ? null : accentOf(team);
+  // The team's accent colour fills the hero under an ink scrim.
+  const accent = accentOf(team);
   return (
     <View style={[styles.hero, { backgroundColor: accent ?? colors.ink }]}>
       {accent ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.ink, opacity: HERO_SCRIM_OPACITY }]} />
-      ) : null}
-      {team.bannerUrl ? (
-        <Image
-          source={{ uri: sizedImage(team.bannerUrl, { width: IMAGE_WIDTH.hero }) }}
-          style={[StyleSheet.absoluteFill, styles.heroImage]}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-        />
       ) : null}
       <PhotoZoom src={team.logoUrl} name={team.name}>
         <TeamCrest team={team} size="xl" />
@@ -174,9 +130,7 @@ export function SquadBoard({ squad }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   stack: { gap: SPACING.sm },
-  teamCard: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   hero: { borderRadius: RADII.xxl, padding: SPACING.lg, gap: SPACING.sm, overflow: 'hidden' },
-  heroImage: { opacity: 0.35 },
   badges: { flexDirection: 'row', gap: SPACING.xs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginTop: SPACING.sm },
   stripHead: { flexDirection: 'row', justifyContent: 'space-between' },

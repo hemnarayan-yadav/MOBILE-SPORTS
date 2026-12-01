@@ -186,6 +186,7 @@ function ProfileForm({ profile }) {
       profileSchemaFor(profile.role, {
         hasPhone: Boolean(profile.phone),
         hasEmail: Boolean(profile.email),
+        currentName: profile.name,
       }),
     ),
     defaultValues: toFormValues(profile),

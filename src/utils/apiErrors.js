@@ -25,6 +25,12 @@ export function apiErrorKey(error) {
  * that can use one says so much more than "please wait a moment".
  */
 export function apiErrorParams(error) {
+  // Which word was refused (INAPPROPRIATE_LANGUAGE), as it was typed.
+  const word = Array.isArray(error?.details) && error.details.find((detail) => detail.word)?.word;
+  if (word) return { word, context: 'withWord' };
+  // The smallest side a picture may have (IMAGE_TOO_SMALL).
+  const min = error?.details?.min;
+  if (min) return { min, context: 'withMin' };
   const seconds = error?.details?.retryAfterSeconds;
   // i18next reads `context` as a key suffix, so a message with a countdown
   // lives at `<key>_withSeconds` and the plain one stays the fallback for a

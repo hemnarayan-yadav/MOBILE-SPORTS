@@ -15,7 +15,7 @@ import { TabStrip } from '../../components/common/Layout.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States.jsx';
 import StateDistrictFields from '../../components/common/StateDistrictFields.jsx';
 import { LeaderboardList, StandingsTable } from '../../components/tournament/TournamentBits.jsx';
-import { useAuthStore } from '../../store/authStore.js';
+import { useTabVisit } from '../../hooks/useTabVisit.js';
 import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { LEADERBOARD_CATEGORIES } from '../../utils/constants.js';
@@ -42,20 +42,21 @@ function Result({ query, isEmpty, emptyTitle, emptyHint, children }) {
   );
 }
 
+// Leaving the tab forgets the board, the scope and the place (useTabVisit).
 export default function Rankings() {
+  const visit = useTabVisit();
+  return <RankingBoards key={visit} />;
+}
+
+function RankingBoards() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const [tab, setTab] = useState(LEADERBOARD_CATEGORIES[0]);
   const [tournamentId, setTournamentId] = useState(ALL_TIME);
-  // A national table says who the best raider in India is; a district table
-  // says who the best raider somebody has heard of is. The reader's own
-  // district is where it starts, and they can look anywhere.
-  const area = useAuthStore((s) => s.user?.area ?? null);
-  const [location, setLocation] = useState(() => ({
-    state: area?.state ?? '',
-    district: area?.district ?? '',
-  }));
+  // Every state until the reader picks one (owner, 2026-11-30); it used to open
+  // on their own district.
+  const [location, setLocation] = useState({ state: '', district: '' });
   const tournaments = useQuery({
     queryKey: qk.tournaments.list({ limit: LIMIT }),
     queryFn: () => tournamentsApi.list({ limit: LIMIT }),

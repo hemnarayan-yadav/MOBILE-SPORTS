@@ -21,7 +21,7 @@ import Button from './Button.jsx';
 import { FieldMessages } from './TextField.jsx';
 
 const SIZE = 72;
-const WIDE_KINDS = new Set(['team_banner', 'tournament_banner', 'news_cover', 'gallery']);
+const WIDE_KINDS = new Set(['notice_poster', 'news_cover', 'gallery']);
 const FILE_ERRORS = Object.freeze({
   UNSUPPORTED_FILE_TYPE: 'errors.unsupportedFileType',
   FILE_TOO_LARGE: 'media.tooLarge',
