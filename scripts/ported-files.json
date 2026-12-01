@@ -205,7 +205,7 @@
   },
   "src/components/common/ImageField.jsx": {
     "source": "src/components/common/ImageField.jsx",
-    "sha256": "0b58641742527cf0e8706005ede5bd127c33683ba4b97e1d9fe14cc738aebdad"
+    "sha256": "7d10aa4763a41826aafd284a30d0fa1dcf0cf3dd2f0fbae90ea9f521c6c38a40"
   },
   "src/components/common/Layout.jsx": {
     "source": "src/components/common/Layout.jsx",
@@ -229,7 +229,7 @@
   },
   "src/components/match/PlayerBoard.jsx": {
     "source": "src/components/match/PlayerBoard.jsx",
-    "sha256": "2f5fde4620bc00aa56648e30f72b814535863e1c651ca389b42d897914e93d3c"
+    "sha256": "72431565859ff366672b42674e88cbf7195ca76c635b8490ee9e2f2b3dd443c3"
   },
   "src/components/match/ScoreBoard.jsx": {
     "source": "src/components/match/ScoreBoard.jsx",
@@ -305,7 +305,7 @@
   },
   "src/components/tournament/TournamentBits.jsx": {
     "source": "src/components/tournament/TournamentBits.jsx",
-    "sha256": "7c8817ffaa6b152fd442c235b80f3f91b940afa53e065ef8cd661d5656fd8051"
+    "sha256": "9888c1fc64e4430ad0a5a20de5c462830449a4382df62f1a70391b43b621870e"
   },
   "src/components/v2/V2Bits.jsx": {
     "source": "src/components/v2/V2Bits.jsx",
@@ -437,7 +437,7 @@
   },
   "src/utils/cloudinary.js": {
     "source": "src/utils/cloudinary.js",
-    "sha256": "efae1cc0f356d8e30557492f3f27f31844aa8994e39bc2859c49c88a5a7a8dc4"
+    "sha256": "85ef867c934d86c2d4a6ee155a6bdca61a44cc4220b23ca69094af292b937055"
   },
   "src/utils/constants.js": {
     "source": "src/utils/constants.js",
@@ -485,6 +485,6 @@
   },
   "src/utils/validation.js": {
     "source": "src/utils/validation.js",
-    "sha256": "91b22a65466a5f8d7773e9a592d2aab82514782dab68bd5d92988b71eea57829"
+    "sha256": "653d351a059a6b9f57c3fd56ce3c1d847c896825b6aa170bae439bffd922bfac"
   }
 }

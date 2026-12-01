@@ -775,6 +775,7 @@
     "emptyRaids": "Empty raids",
     "doOrDieRaids": "Do-or-die raids",
     "successfulTackles": "Successful tackles",
+    "unsuccessfulTackles": "Unsuccessful tackles",
     "timesTouchedOut": "Times out"
   },
   "standings": {

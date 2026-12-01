@@ -24,6 +24,6 @@ export function cloudinaryImage(url, { width }) {
 
 // Widths (points) of the boxes images are drawn in.
 export const IMAGE_WIDTH = Object.freeze({
-  hero: 420, // full-width covers on a phone
-  card: 360, // card covers
+  hero: 420, // full-width banners on a phone
+  card: 360, // card banners and covers
 });

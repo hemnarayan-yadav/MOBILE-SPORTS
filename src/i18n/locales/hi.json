@@ -775,6 +775,7 @@
     "emptyRaids": "खाली रेड",
     "doOrDieRaids": "डू-ऑर-डाई रेड",
     "successfulTackles": "सफल टैकल",
+    "unsuccessfulTackles": "असफल टैकल",
     "timesTouchedOut": "कितनी बार आउट"
   },
   "standings": {
