@@ -14,7 +14,7 @@ import { JERSEY_MAX_LENGTH, PLAYING_ROLES } from '../../utils/constants.js';
 import { isoYearsAgo } from '../../utils/dates.js';
 import {
   membershipSchema,
-  playerProfileSchema,
+  playerProfileSchemaFor,
   toLocationPayload,
   toLocationValues,
 } from '../../utils/validation.js';
@@ -61,10 +61,8 @@ export function toPlayerFormValues(player, membership) {
 
 // "profile" shows the name and the profile fields; "membership" the jersey and
 // the playing role of a player who already has a profile.
-const SCHEMAS = {
-  profile: playerProfileSchema,
-  membership: membershipSchema,
-};
+const schemaFor = (mode, currentName) =>
+  mode === 'profile' ? playerProfileSchemaFor(currentName) : membershipSchema;
 
 function Field({ control, name, label, hint, error, ...inputProps }) {
   return (
@@ -105,7 +103,7 @@ export default function PlayerForm({
     watch,
     setValue,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(SCHEMAS[mode]), defaultValues: initial });
+  } = useForm({ resolver: zodResolver(schemaFor(mode, defaultValues?.name)), defaultValues: initial });
 
   const showName = mode === 'profile';
   const showProfile = mode === 'profile';

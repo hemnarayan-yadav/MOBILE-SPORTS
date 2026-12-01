@@ -4,7 +4,8 @@ import { configure, fireEvent, screen, waitFor } from '@testing-library/react-na
 import { StyleSheet } from 'react-native';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import TeamForm, { toTeamFormValues } from '../components/team/TeamForm.jsx';
-import { TeamCard, TeamHero } from '../components/team/TeamBits.jsx';
+import { TeamHero } from '../components/team/TeamBits.jsx';
+import TeamCard from '../components/team/TeamCard.jsx';
 import { fakeApi, ok, renderWithQuery } from './helpers.jsx';
 
 configure({ asyncUtilTimeout: 5000 });
@@ -18,7 +19,6 @@ const TEAM = {
   shortName: 'BK',
   status: 'active',
   logoUrl: null,
-  bannerUrl: null,
   accentColor: null,
   city: 'Rohtak',
   homeGround: 'Biroda Ground',
@@ -78,16 +78,25 @@ describe('the team colour on show', () => {
     api = fakeApi(() => ok({}));
   });
 
-  it('edges the team card in the colour', async () => {
-    const { toJSON } = await renderWithQuery(<TeamCard team={{ ...TEAM, accentColor: '#1a6be0' }} />);
-    const edged = (node) =>
-      Boolean(node) &&
-      (StyleSheet.flatten(node.props?.style)?.borderLeftColor === '#1a6be0' ||
-        (node.children ?? []).some((child) => typeof child === 'object' && edged(child)));
-    expect(edged(toJSON())).toBe(true);
+  it('draws the team card in its colour, and in blue without one', async () => {
+    const red = JSON.stringify((await renderWithQuery(<TeamCard team={{ ...TEAM, accentColor: '#c81e1e' }} />)).toJSON());
+    expect(red).toContain('200, 30, 30');
+    const plain = JSON.stringify((await renderWithQuery(<TeamCard team={{ ...TEAM, accentColor: null }} />)).toJSON());
+    expect(plain).toContain('37, 99, 235');
   });
 
-  it('fills the team page hero with the colour when there is no banner', async () => {
+  it('counts the squad and each role on the card, which is one button', async () => {
+    const card = await renderWithQuery(
+      <TeamCard team={{ ...TEAM, name: 'Rohtak Bulls', squadCount: 9, roleCounts: { raider: 4, defender: 3 } }} />,
+    );
+    for (const text of ['9', '4', '3', '0', 'Players', 'Raiders', 'Defenders', 'All-round']) {
+      expect(card.getByText(text)).toBeTruthy();
+    }
+    expect(card.getAllByRole('button')).toHaveLength(1);
+    expect(card.getByLabelText('View team Rohtak Bulls')).toBeTruthy();
+  });
+
+  it('fills the team hero with the colour', async () => {
     const { toJSON } = await renderWithQuery(<TeamHero team={{ ...TEAM, accentColor: '#1a6be0' }} />);
     expect(StyleSheet.flatten(toJSON().props.style).backgroundColor).toBe('#1a6be0');
   });

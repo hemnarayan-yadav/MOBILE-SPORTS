@@ -72,11 +72,8 @@ export function V2Toolbar({ actions }) {
   );
 }
 
-/**
- * The card with the accent glow and the court drawn faintly behind it;
- * `backdrop` (a team's banner) lies faintly under everything.
- */
-export function HeroCard({ accent, backdrop, children }) {
+/** The card with the accent glow and the court drawn faintly behind it. */
+export function HeroCard({ accent, children }) {
   const { colors } = useTheme();
   const pulse = useLoop(GLOW_MS);
   const opacity = pulse.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.55, 1, 0.55] });
@@ -95,7 +92,6 @@ export function HeroCard({ accent, backdrop, children }) {
         ]}
       />
       <View style={[styles.heroShape, styles.hero, { backgroundColor: colors.surface }]}>
-        {backdrop}
         <Svg
           style={StyleSheet.absoluteFill}
           viewBox="0 0 358 360"

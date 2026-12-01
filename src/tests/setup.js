@@ -58,9 +58,12 @@ jest.mock('expo-router', () => {
     canGoBack: jest.fn(() => true),
     canDismiss: jest.fn(() => true),
   };
+  // A bottom tab that is never left, unless a test says otherwise.
+  const tabs = { addListener: jest.fn(() => () => {}), getState: jest.fn(() => ({ index: 0, routes: [{ key: 'tab' }] })) };
   return {
     router,
     useRouter: () => router,
+    useNavigation: () => tabs,
     useLocalSearchParams: jest.fn(() => ({})),
     Link: ({ href, children }) =>
       createElement(

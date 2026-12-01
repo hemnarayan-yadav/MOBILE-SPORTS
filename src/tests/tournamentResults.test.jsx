@@ -26,7 +26,6 @@ const tournament = (extra = {}) => ({
   name: 'Durg Kabaddi League',
   season: '2026',
   status: 'completed',
-  bannerUrl: null,
   startDate: '2026-09-01T00:00:00.000Z',
   endDate: '2026-09-20T00:00:00.000Z',
   teamsCount: 4,

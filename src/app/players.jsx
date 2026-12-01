@@ -9,7 +9,8 @@ import { qk } from '../api/queryKeys.js';
 import { playersApi } from '../api/teams.api.js';
 import AppText from '../components/common/AppText.jsx';
 import Avatar from '../components/common/Avatar.jsx';
-import { BackHeader, Card, TabStrip } from '../components/common/Layout.jsx';
+import FilterBar, { locationChips } from '../components/common/FilterBar.jsx';
+import { ListHeader, Card, TabStrip } from '../components/common/Layout.jsx';
 import PagedList from '../components/common/PagedList.jsx';
 import SearchField from '../components/common/SearchField.jsx';
 import StateDistrictFields from '../components/common/StateDistrictFields.jsx';
@@ -24,6 +25,7 @@ import { formatNumber } from '../utils/format.js';
 
 const PAGE_SIZE = 18;
 const ALL_ROLES = '';
+const ANYWHERE = Object.freeze({ state: '', district: '' });
 
 function PlayerRow({ player }) {
   const { t } = useTranslation();
@@ -68,7 +70,7 @@ export default function Players() {
   const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const [role, setRole] = useState(ALL_ROLES);
-  const [location, setLocation] = useState({ state: '', district: '' });
+  const [location, setLocation] = useState(ANYWHERE);
   const debouncedSearch = useDebouncedValue(search);
   const params = {
     search: debouncedSearch,
@@ -90,12 +92,30 @@ export default function Players() {
         renderItem={({ item }) => <PlayerRow player={item} />}
         header={
           <View style={styles.header}>
-            <BackHeader title={t('player.pageTitle')} />
-            <SearchField
-              value={search}
-              onChange={setSearch}
-              placeholder={t('player.searchPlaceholder')}
+            <ListHeader
+              back
+              title={t('player.pageTitle')}
+              count={query.total !== undefined && t('player.resultCount', { count: query.total })}
+              subtitle={t('player.pageSubtitle')}
             />
+            <FilterBar
+              leading={
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  placeholder={t('player.searchPlaceholder')}
+                />
+              }
+              chips={locationChips(location, setLocation)}
+              onClear={() => setLocation(ANYWHERE)}
+            >
+              <StateDistrictFields
+                variant="filter"
+                state={location.state}
+                district={location.district}
+                onChange={setLocation}
+              />
+            </FilterBar>
             <TabStrip
               label={t('player.playingRole')}
               value={role}
@@ -104,12 +124,6 @@ export default function Players() {
                 { id: ALL_ROLES, label: t('common.all') },
                 ...PLAYING_ROLES.map((id) => ({ id, label: t(`playingRole.${id}`) })),
               ]}
-            />
-            <StateDistrictFields
-              variant="filter"
-              state={location.state}
-              district={location.district}
-              onChange={setLocation}
             />
           </View>
         }

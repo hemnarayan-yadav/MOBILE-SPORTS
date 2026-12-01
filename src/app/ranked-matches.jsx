@@ -12,12 +12,13 @@ import { matchesApi } from '../api/matches.api.js';
 import { qk } from '../api/queryKeys.js';
 import AppText from '../components/common/AppText.jsx';
 import Badge, { StatusBadge } from '../components/common/Badge.jsx';
-import { BackHeader, Card } from '../components/common/Layout.jsx';
+import { Card, ListHeader } from '../components/common/Layout.jsx';
 import PagedList from '../components/common/PagedList.jsx';
+import MatchFog from '../components/match/MatchFog.jsx';
 import { WinMargin } from '../components/match/MatchResult.jsx';
 import TeamCrest from '../components/team/TeamCrest.jsx';
 import { usePagedQuery } from '../hooks/usePagedQuery.js';
-import { MIN_TOUCH, SPACING } from '../theme/tokens.js';
+import { MIN_TOUCH, RADII, SPACING } from '../theme/tokens.js';
 import { useTheme } from '../theme/useTheme.js';
 import { MATCH_STATUS } from '../utils/constants.js';
 import { formatDate, formatTime } from '../utils/format.js';
@@ -42,7 +43,6 @@ function byDay(matches) {
 function MatchRow({ match }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const showScore = match.status === MATCH_STATUS.LIVE || match.status === MATCH_STATUS.COMPLETED;
   const completed = match.status === MATCH_STATUS.COMPLETED;
   const won = (team) => completed && match.winner === team?.id;
@@ -51,11 +51,9 @@ function MatchRow({ match }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(`/match/${match.id}`)}
-      style={({ pressed }) => [
-        styles.row,
-        { borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1 },
-      ]}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
     >
+      <MatchFog teamA={match.teamA} teamB={match.teamB} />
       <AppText variant="small" tone="muted" style={styles.time}>
         {formatTime(match.scheduledAt)}
       </AppText>
@@ -83,8 +81,9 @@ function MatchRow({ match }) {
             {match.teamB?.name ?? '—'}
           </AppText>
         </View>
+        {/* Under the names, not beside them: a long result would leave them no room. */}
+        <WinMargin match={match} />
       </View>
-      <WinMargin match={match} />
       {match.status === MATCH_STATUS.LIVE ? (
         <Badge tone="live">{t('match.live')}</Badge>
       ) : (
@@ -153,16 +152,18 @@ export default function RankedMatches() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]} edges={['top']}>
-      <BackHeader title={t('rankedMatches.pageTitle')} />
       <PagedList
         query={query}
         items={query.items}
         keyExtractor={(group) => group.tournament?.id ?? 'friendlies'}
         renderItem={({ item }) => <CompetitionGroup group={item} />}
         header={
-          <AppText tone="muted" style={styles.intro}>
-            {t('rankedMatches.pageSubtitle')}
-          </AppText>
+          <ListHeader
+            back
+            title={t('rankedMatches.pageTitle')}
+            count={query.total !== undefined && t('rankedMatches.resultCount', { count: query.total })}
+            subtitle={t('rankedMatches.pageSubtitle')}
+          />
         }
         emptyTitle={t('rankedMatches.emptyTitle')}
         emptyHint={t('rankedMatches.emptyHint')}
@@ -173,7 +174,6 @@ export default function RankedMatches() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  intro: { marginBottom: SPACING.xs },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -188,7 +188,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
     paddingVertical: SPACING.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: SPACING.sm,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
   },
   time: { width: 52 },
   fixture: { flex: 1, gap: SPACING.xs },

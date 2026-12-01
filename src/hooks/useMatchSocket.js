@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { qk } from '../api/queryKeys.js';
 import { recordServerTime } from '../lib/serverClock.js';
 import { getMatchSocket, onResume } from '../lib/socket.js';
+import { VIEWER_ID } from '../lib/viewerId.js';
+import { useAuthStore } from '../store/authStore.js';
 
 // A newer live version (or a status change such as upcoming → live) replaces
 // the cached match; stale or duplicate events are ignored.
@@ -19,7 +21,10 @@ export function isNewerMatch(incoming, current) {
 // reconnect the room is (re)joined and the server's full snapshot replaces the
 // cache, so a viewer who dropped offline is always resynchronised. The raid
 // clock rides along in that snapshot: it is engine state, not a side channel.
-export function useMatchSocket(matchId) {
+//
+// `viewer` is for the match screen: it tells the server somebody is watching, so
+// they are counted (backend modules/usage).
+export function useMatchSocket(matchId, { viewer = false } = {}) {
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
 
@@ -39,6 +44,9 @@ export function useMatchSocket(matchId) {
         const serverTime = res.match?.live?.serverTime;
         if (serverTime) recordServerTime(serverTime, sentAt, Date.now());
         apply(res.match);
+        if (viewer && event === 'match:join') {
+          socket.emit('match:watch', matchId, { id: VIEWER_ID, token: useAuthStore.getState().accessToken });
+        }
       });
     };
     const join = () => {
@@ -61,7 +69,7 @@ export function useMatchSocket(matchId) {
       socket.off('match:update', onUpdate);
       stopResume();
     };
-  }, [matchId, queryClient]);
+  }, [matchId, queryClient, viewer]);
 
   return { connected };
 }

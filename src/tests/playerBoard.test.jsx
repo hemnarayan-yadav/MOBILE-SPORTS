@@ -70,7 +70,7 @@ const MATCH = {
     ],
     playerStats: {
       a1: stats('A', { raids: 2, successfulRaids: 1, emptyRaids: 1, raidPoints: 2, touchPoints: 2, totalPoints: 2 }),
-      b1: stats('B', {}),
+      b1: stats('B', { successfulTackles: 3, timesTouchedOut: 2, superTackles: 1 }),
     },
   },
 };
@@ -93,5 +93,15 @@ describe('the match player board', () => {
     expect(screen.getByText('Total raids 2')).toBeTruthy();
     expect(screen.getByLabelText('Successful raids: 1')).toBeTruthy();
     expect(screen.getByLabelText('Raid sequence: Successful, Empty')).toBeTruthy();
+  });
+
+  it('shows a defender’s tackles as their raids are: the good ones and the ones they were out in', async () => {
+    await renderWithQuery(<PlayerBoard match={MATCH} directory={matchDirectory(MATCH)} />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Puneri Paltan' }));
+    await fireEvent.press(screen.getByText('Aslam Inamdar'));
+    expect(screen.getByText('Total tackles 5')).toBeTruthy();
+    expect(screen.getByLabelText('Successful tackles: 3')).toBeTruthy();
+    expect(screen.getByLabelText('Unsuccessful tackles: 2')).toBeTruthy();
+    expect(screen.getByText('Super tackles: 1')).toBeTruthy();
   });
 });

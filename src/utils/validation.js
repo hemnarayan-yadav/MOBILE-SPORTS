@@ -5,20 +5,56 @@
 import { z } from 'zod';
 import { ORGANISER_ROLES } from './constants.js';
 import { isKnownDistrict, isKnownState } from './india.js';
+import { NAME_PROBLEMS, PERSON_NAME_MIN, TEAM_NAME_MIN, hasLetters, hasLink, nameProblem } from './nameRules.js';
 
-const NAME_MIN_LENGTH = 2;
 const NAME_MAX_LENGTH = 100;
+const TEAM_NAME_MAX_LENGTH = 80;
 const PHONE_PATTERN = /^\+[1-9]\d{7,14}$/;
 const INDIAN_MOBILE_PATTERN = /^\+91[6-9]\d{9}$/;
 const FIRST_FOUNDED_YEAR = 1900;
 
 const normalizePhone = (value) => value.replace(/[\s\-().]/g, '');
 
-const nameField = z
-  .string()
-  .trim()
-  .min(NAME_MIN_LENGTH, 'validation.nameMin')
-  .max(NAME_MAX_LENGTH, 'validation.nameMax');
+// A person's or a team's name under utils/nameRules.js. `current` is the name
+// already stored, when a form edits one: left as it is, it passes — it may have
+// been given under an earlier rule.
+const nameFieldOf = (min, max, tooShort, current) =>
+  z
+    .string()
+    .trim()
+    .max(max, 'validation.nameMax')
+    .superRefine((value, ctx) => {
+      if (current && value === current) return;
+      const problem = nameProblem(value, min);
+      if (!problem) return;
+      const message = {
+        [NAME_PROBLEMS.TOO_SHORT]: tooShort,
+        [NAME_PROBLEMS.NO_LETTERS]: 'validation.nameLetters',
+        [NAME_PROBLEMS.CHARACTERS]: 'validation.nameCharacters',
+        [NAME_PROBLEMS.LINK]: 'validation.nameLink',
+      }[problem];
+      ctx.addIssue({ code: 'custom', message });
+    });
+
+const personNameField = (current) =>
+  nameFieldOf(PERSON_NAME_MIN, NAME_MAX_LENGTH, 'validation.nameMin', current);
+const teamNameField = (current) =>
+  nameFieldOf(TEAM_NAME_MIN, TEAM_NAME_MAX_LENGTH, 'validation.teamNameMin', current);
+const nameField = personNameField();
+
+// A city, a ground, a venue: the name of somewhere, so it is written in letters
+// and is not a link. "" is for the caller to allow or not.
+const checkPlace = (value, ctx) => {
+  if (!value) return;
+  if (hasLink(value)) ctx.addIssue({ code: 'custom', message: 'validation.nameLink' });
+  else if (!hasLetters(value)) ctx.addIssue({ code: 'custom', message: 'validation.placeLetters' });
+};
+// The title of a competition or an announcement.
+const checkTitle = (value, ctx) => {
+  if (hasLink(value)) ctx.addIssue({ code: 'custom', message: 'validation.nameLink' });
+  else if (!hasLetters(value)) ctx.addIssue({ code: 'custom', message: 'validation.nameLetters' });
+};
+const placeText = (max) => z.string().trim().max(max, 'validation.tooLong').superRefine(checkPlace);
 
 const emailField = z.string().trim().email('validation.emailInvalid');
 
@@ -153,14 +189,14 @@ export const changePhoneSchema = z.object({ phone: indianMobileField });
 // Manager, Super Admin) are recovered by email, everyone else is reached on the
 // phone — and only for a contact the account already has (mirrors
 // contactRequirement() on the API).
-export function profileSchemaFor(role, { hasPhone = false, hasEmail = false } = {}) {
+export function profileSchemaFor(role, { hasPhone = false, hasEmail = false, currentName } = {}) {
   const organiser = ORGANISER_ROLES.includes(role);
   const mustKeepEmail = organiser && hasEmail;
   const mustKeepPhone = !organiser && hasPhone;
 
   return z
     .object({
-      name: nameField,
+      name: personNameField(currentName),
       email: mustKeepEmail ? emailField : optionalField(emailField),
       phone: mustKeepPhone ? requiredPhoneField : optionalField(phoneField),
       avatarUrl: optionalField(urlField),
@@ -177,16 +213,16 @@ export function profileSchemaFor(role, { hasPhone = false, hasEmail = false } = 
     .superRefine(checkLocation);
 }
 
-export const teamSchema = withLocation(
+export const teamSchemaFor = (currentName) => withLocation(
   z.object({
-    name: z.string().trim().min(2, 'validation.teamNameMin').max(80, 'validation.tooLong'),
+    name: teamNameField(currentName),
     shortName: z
       .string()
       .trim()
       .toUpperCase()
       .regex(/^[A-Z0-9]{2,5}$/, 'validation.shortName'),
-    city: text(80),
-    homeGround: text(120),
+    city: placeText(80),
+    homeGround: placeText(120),
     foundedYear: optionalNumber(
       z
         .number({ invalid_type_error: 'validation.number' })
@@ -196,7 +232,6 @@ export const teamSchema = withLocation(
     ),
     description: text(1000),
     logoUrl: optionalUrl,
-    bannerUrl: optionalUrl,
     // `#rrggbb` from the logo or a swatch; empty draws the default band.
     accentColor: z
       .union([z.literal(''), z.string().regex(/^#[0-9a-fA-F]{6}$/, 'validation.accentColor')])
@@ -204,13 +239,14 @@ export const teamSchema = withLocation(
     // The coach and the team's own manager. Both are optional, and so is each
     // half of them. `.optional()` as well as empty-allowed, so a form that
     // does not offer these fields still validates.
-    coachName: text(100).optional(),
+    coachName: placeText(100).optional(),
     coachPhone: optionalIndianMobile.optional(),
-    teamManagerName: text(100).optional(),
+    teamManagerName: placeText(100).optional(),
     teamManagerPhone: optionalIndianMobile.optional(),
     ...locationFields,
   }),
 );
+export const teamSchema = teamSchemaFor();
 
 const roleField = z.enum(['raider', 'defender', 'all_rounder'], {
   errorMap: () => ({ message: 'validation.required' }),
@@ -219,12 +255,14 @@ const roleField = z.enum(['raider', 'defender', 'all_rounder'], {
 const profileFields = {
   photoUrl: optionalUrl,
   ...sportsFields,
-  hometown: text(80),
+  hometown: placeText(80),
   bio: text(500),
   ...locationFields,
 };
 
-export const playerProfileSchema = withLocation(z.object({ name: nameField, ...profileFields }));
+export const playerProfileSchemaFor = (currentName) =>
+  withLocation(z.object({ name: personNameField(currentName), ...profileFields }));
+export const playerProfileSchema = playerProfileSchemaFor();
 export const membershipSchema = z.object({ jerseyNumber: jerseyField, playingRole: roleField });
 
 // A player who has no account yet, added straight into the squad
@@ -268,9 +306,10 @@ export const noticeSchema = withLocation(
       .string()
       .trim()
       .min(NOTICE_TITLE_MIN_LENGTH, 'validation.noticeTitleMin')
-      .max(160, 'validation.tooLong'),
+      .max(160, 'validation.tooLong')
+      .superRefine(checkTitle),
     startDate: z.string().min(1, 'validation.required'),
-    venue: z.string().trim().min(1, 'validation.required').max(160, 'validation.tooLong'),
+    venue: z.string().trim().min(1, 'validation.required').max(160, 'validation.tooLong').superRefine(checkPlace),
     state: z.string().min(1, 'validation.required').refine(isKnownState, 'validation.stateUnknown'),
     district: z.string().trim().min(1, 'validation.required').max(80, 'validation.tooLong'),
   }),

@@ -16,6 +16,7 @@ import TeamCrest from '../team/TeamCrest.jsx';
 import { MatchStatusBadge, halfSecondsOf, phaseKey } from './MatchCard.jsx';
 import { MatchResultBand } from './MatchResult.jsx';
 import MatchClock from './MatchClock.jsx';
+import MatchFog from './MatchFog.jsx';
 
 // The five-raid tie-breaker, while one is being played: its own score and which
 // raid of the set is next. The match score above it is the one the match was
@@ -78,6 +79,7 @@ export default function ScoreBoard({ match, directory }) {
 
   return (
     <View style={[styles.board, { backgroundColor: colors.ink }]}>
+      <MatchFog teamA={match.teamA} teamB={match.teamB} deep />
       <View style={styles.head}>
         <Pressable
           disabled={!match.tournament}
@@ -164,7 +166,7 @@ export default function ScoreBoard({ match, directory }) {
 }
 
 const styles = StyleSheet.create({
-  board: { padding: SPACING.lg, gap: SPACING.lg, borderRadius: RADII.xxl },
+  board: { padding: SPACING.lg, gap: SPACING.lg, borderRadius: RADII.xxl, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   flex: { flex: 1 },
   teams: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.sm },

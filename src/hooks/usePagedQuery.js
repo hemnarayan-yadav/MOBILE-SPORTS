@@ -15,5 +15,7 @@ export function usePagedQuery({ queryKey, fetchPage, ...options }) {
     ...options,
   });
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
-  return { ...query, items };
+  // How many there are in all; not known until the first page is in.
+  const total = query.data?.pages[0]?.pagination?.total;
+  return { ...query, items, total };
 }

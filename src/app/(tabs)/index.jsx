@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import UserAvatar from '../../components/common/UserAvatar.jsx';
 import { completionTone, computeProfileCompletion } from '../../utils/profileCompletion.js';
 import FeaturedStrip from '../../components/home/FeaturedStrip.jsx';
+import PushReminder from '../../components/home/PushReminder.jsx';
 import TabbedSection from '../../components/home/TabbedSection.jsx';
 import MatchCard from '../../components/match/MatchCard.jsx';
 import AutoCarousel from '../../components/notice/AutoCarousel.jsx';
@@ -438,7 +439,15 @@ export default function Home() {
     // shortcut or near-you strip: nobody is in a team until the player accepts
     // it, so the pending invite is the first thing a signed-in player sees.
     { key: 'joinRequests', render: () => <MyJoinRequests /> },
-    { key: 'completeProfile', render: () => <CompleteProfilePrompt /> },
+    {
+      key: 'reminders',
+      render: () => (
+        <View style={styles.stack}>
+          <PushReminder />
+          <CompleteProfilePrompt />
+        </View>
+      ),
+    },
     { key: 'shortcut', render: () => <TeamShortcut /> },
     { key: 'nearYou', render: () => <NearYouSection nearYou={data?.nearYou} /> },
     { key: 'live', render: () => <LiveSection matches={data?.live} /> },

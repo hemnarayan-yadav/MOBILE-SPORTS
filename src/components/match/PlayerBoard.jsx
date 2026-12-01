@@ -100,10 +100,15 @@ function RaidSequence({ sequence }) {
   );
 }
 
+// A defender's tackles, as their raids are shown: an attempt that failed is one
+// the raider touched them in, which is also what their tackle success counts.
+const tackleAttempts = (stats) => stats.successfulTackles + stats.timesTouchedOut;
+
 function PlayerBreakdown({ playerId, stats, sequence }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const tackles = tackleAttempts(stats);
   return (
     <View style={[styles.breakdown, { backgroundColor: colors.surface2 }]}>
       <NumberCells
@@ -135,15 +140,26 @@ function PlayerBreakdown({ playerId, stats, sequence }) {
       </View>
       <View style={[styles.block, { borderTopColor: colors.border }]}>
         <AppText display weight="bold" style={styles.blockTitle}>
-          {t('match.tacklesTotal', { count: stats.successfulTackles })}
+          {t('match.tacklesTotal', { count: tackles })}
         </AppText>
         {/* Tackle points are already in the row above. */}
-        <NumberCells
-          items={[
-            [t('stats.superTackles'), stats.superTackles],
-            [t('stats.timesTouchedOut'), stats.timesTouchedOut],
-          ]}
-        />
+        <View style={styles.rings}>
+          <Ring
+            value={stats.successfulTackles}
+            total={tackles}
+            result="successful"
+            label={t('stats.successfulTackles')}
+          />
+          <Ring
+            value={stats.timesTouchedOut}
+            total={tackles}
+            result="unsuccessful"
+            label={t('stats.unsuccessfulTackles')}
+          />
+        </View>
+        <AppText variant="small" tone="muted" style={styles.center}>
+          {`${t('stats.superTackles')}: ${stats.superTackles}`}
+        </AppText>
       </View>
       <Pressable
         onPress={() => router.push(`/player/${playerId}`)}
