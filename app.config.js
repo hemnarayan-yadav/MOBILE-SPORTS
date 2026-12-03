@@ -6,15 +6,53 @@
 // builds can be installed side by side on one phone. The same variable is read
 // at runtime by src/config/env.js.
 //
+// KHELSCORE_APP selects which of the two apps this project builds (read here
+// only, never shipped in the bundle):
+//   public  — the default: the KhelScore app everyone installs (src/app).
+//   control — KhelScore Control, the organisers' app: sign in, run tournaments
+//             and matches, score them live. Its own package, name, scheme and
+//             EAS project, and its own route tree (src/control), so not one
+//             public screen is bundled into it and the public app's OTA
+//             updates can never reach it. Both share src/ below the routes.
+// Switching app on one Metro needs `--clear`: the route tree is chosen when a
+// file is transformed.
+//
 // Android first: iOS is not configured or built yet. The bundle identifier is
 // reserved below so adding iOS later needs no change to the variant scheme.
 
-const BASE_ID = 'in.khelscore.app';
+const APPS = Object.freeze({
+  public: {
+    baseId: 'in.khelscore.app',
+    name: 'KhelScore',
+    scheme: 'khelscore',
+    slug: 'khelscore',
+    version: '1.9.1',
+    easProjectId: '8bbc3694-92f8-48c7-97e5-f65c72352c81',
+    // expo-router's default (src/app).
+    routerRoot: null,
+    // Firebase push and the khelscore.in App Links belong to this app alone.
+    publicFeatures: true,
+  },
+  control: {
+    baseId: 'in.khelscore.control',
+    name: 'KhelScore Control',
+    scheme: 'khelscore-control',
+    slug: 'khelscore-control',
+    // Its own release line: a store release of one app says nothing about the
+    // other, and the version is the runtime its OTA updates are matched to.
+    version: '0.1.0',
+    // @khelscore/khelscore-control, created 2026-12-02 with
+    // `KHELSCORE_APP=control npx eas-cli init`.
+    easProjectId: '3cce1cec-4350-4168-a1e9-a3c5d26c676c',
+    routerRoot: 'src/control',
+    publicFeatures: false,
+  },
+});
 
 const VARIANTS = Object.freeze({
-  development: { idSuffix: '.dev', name: 'KhelScore Dev', scheme: 'khelscore-dev' },
-  staging: { idSuffix: '.staging', name: 'KhelScore Staging', scheme: 'khelscore-staging' },
-  production: { idSuffix: '', name: 'KhelScore', scheme: 'khelscore' },
+  development: { idSuffix: '.dev', nameSuffix: ' Dev', schemeSuffix: '-dev' },
+  staging: { idSuffix: '.staging', nameSuffix: ' Staging', schemeSuffix: '-staging' },
+  production: { idSuffix: '', nameSuffix: '', schemeSuffix: '' },
 });
 
 // Brand surfaces (frontend/src/index.css: --color-bg light / dark).
@@ -46,6 +84,28 @@ const BLOCKED_PERMISSIONS = [
   'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
 ];
 
+// Native modules only the public app's screens use. KhelScore Control's bundle
+// never imports them (checked against an export of its bundle), so its build
+// leaves them out altogether — together with their config plugins — rather
+// than carrying them and blocking what they ask for: a smaller app, and none of
+// the permissions they bring (notifications, boot, badge, storage) to declare.
+const PUBLIC_ONLY_MODULES = [
+  'expo-notifications',
+  'expo-image-picker',
+  'expo-audio',
+  'expo-sharing',
+  'expo-screen-orientation',
+  'expo-web-browser',
+];
+
+// Two permissions other libraries still bring into the control build (found in
+// its first APK, 2026-12-03), neither of which it uses: it records nothing and
+// receives no push.
+const CONTROL_BLOCKED_PERMISSIONS = [
+  'android.permission.RECORD_AUDIO',
+  'com.google.android.c2dm.permission.RECEIVE',
+];
+
 // The website's host, and the paths the app opens instead of the browser. Each
 // one is a screen of the app (src/app/…), so a shared link lands in the same
 // place either way. Android only verifies these once the site serves
@@ -64,27 +124,31 @@ const LINKED_PATHS = ['/match/*', '/team/*', '/tournament/*', '/player/*', '/joi
 // the path EAS wrote it to. A local build falls back to the checked-out copy.
 const GOOGLE_SERVICES_FILE = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 
-function resolveVariant() {
-  const appEnv = process.env.EXPO_PUBLIC_APP_ENV ?? 'development';
-  const variant = VARIANTS[appEnv];
-  if (!variant) {
-    throw new Error(
-      `EXPO_PUBLIC_APP_ENV must be one of ${Object.keys(VARIANTS).join(', ')} (got "${appEnv}")`,
-    );
+function pick(table, variable, value) {
+  const entry = table[value];
+  if (!entry) {
+    throw new Error(`${variable} must be one of ${Object.keys(table).join(', ')} (got "${value}")`);
   }
-  return variant;
+  return entry;
 }
 
 module.exports = () => {
-  const { idSuffix, name, scheme } = resolveVariant();
+  const app = pick(APPS, 'KHELSCORE_APP', process.env.KHELSCORE_APP ?? 'public');
+  const { idSuffix, nameSuffix, schemeSuffix } = pick(
+    VARIANTS,
+    'EXPO_PUBLIC_APP_ENV',
+    process.env.EXPO_PUBLIC_APP_ENV ?? 'development',
+  );
+  const name = `${app.name}${nameSuffix}`;
+  const scheme = `${app.scheme}${schemeSuffix}`;
   return {
     name,
-    slug: 'khelscore',
+    slug: app.slug,
     // The EAS account that owns the project (@khelscore/khelscore). Named
     // explicitly because this login also has a personal `hemnarayan` account,
     // and without it a build can resolve against the wrong one.
     owner: 'khelscore',
-    version: '1.9.1',
+    version: app.version,
     // Over-the-air updates (hooks/useOtaUpdate.js). A JavaScript change is
     // published with `eas update` and the app downloads it by itself; only a
     // change to the native project still needs a Play Store release.
@@ -109,7 +173,7 @@ module.exports = () => {
     // changes an old update should not meet.
     runtimeVersion: { policy: 'appVersion' },
     updates: {
-      url: 'https://u.expo.dev/8bbc3694-92f8-48c7-97e5-f65c72352c81',
+      ...(app.easProjectId && { url: `https://u.expo.dev/${app.easProjectId}` }),
       // The app never waits on the network to start: whatever is already on
       // the phone runs now, and anything newer applies at the next start.
       fallbackToCacheTimeout: 0,
@@ -119,46 +183,47 @@ module.exports = () => {
     userInterfaceStyle: 'automatic',
     icon: ICON,
     android: {
-      package: `${BASE_ID}${idSuffix}`,
+      package: `${app.baseId}${idSuffix}`,
       adaptiveIcon: { foregroundImage: ADAPTIVE_ICON, backgroundColor: '#FFFFFF' },
-      blockedPermissions: BLOCKED_PERMISSIONS,
+      blockedPermissions: app.publicFeatures
+        ? BLOCKED_PERMISSIONS
+        : [...BLOCKED_PERMISSIONS, ...CONTROL_BLOCKED_PERMISSIONS],
       predictiveBackGestureEnabled: false,
       // Production only: `in.khelscore.app` is the one package registered in
       // the Firebase project, and the Google Services Gradle plugin fails the
       // build when the package it is handed has no matching client — so giving
       // this file to the .dev or .staging variant would break their builds.
       // Those variants keep no FCM credential and report push unavailable,
-      // exactly as they do today (src/lib/push/expoPush.js).
-      ...(idSuffix ? {} : { googleServicesFile: GOOGLE_SERVICES_FILE }),
+      // exactly as they do today (src/lib/push/expoPush.js). The control app
+      // has no push at all.
+      ...(app.publicFeatures && !idSuffix && { googleServicesFile: GOOGLE_SERVICES_FILE }),
       // App Links: the production app opens khelscore.in links itself. The
       // development and staging variants are left out on purpose — they are
-      // not the app that site vouches for, and `scheme` still opens them.
-      intentFilters: idSuffix
-        ? []
-        : [
-            {
-              action: 'VIEW',
-              autoVerify: true,
-              category: ['BROWSABLE', 'DEFAULT'],
-              data: LINKED_PATHS.map((pathPrefix) => ({
-                scheme: 'https',
-                host: SITE_HOST,
-                pathPrefix: pathPrefix.replace(/\/\*$/, ''),
-              })),
-            },
-          ],
+      // not the app that site vouches for, and `scheme` still opens them; so
+      // is the control app, which has none of the screens those links open.
+      intentFilters:
+        !app.publicFeatures || idSuffix
+          ? []
+          : [
+              {
+                action: 'VIEW',
+                autoVerify: true,
+                category: ['BROWSABLE', 'DEFAULT'],
+                data: LINKED_PATHS.map((pathPrefix) => ({
+                  scheme: 'https',
+                  host: SITE_HOST,
+                  pathPrefix: pathPrefix.replace(/\/\*$/, ''),
+                })),
+              },
+            ],
     },
     ios: {
       // Reserved for later; no iOS build is configured yet.
-      bundleIdentifier: `${BASE_ID}${idSuffix}`,
+      bundleIdentifier: `${app.baseId}${idSuffix}`,
     },
-    extra: {
-      eas: {
-        projectId: '8bbc3694-92f8-48c7-97e5-f65c72352c81',
-      },
-    },
+    extra: app.easProjectId ? { eas: { projectId: app.easProjectId } } : {},
     plugins: [
-      'expo-router',
+      app.routerRoot ? ['expo-router', { root: app.routerRoot }] : 'expo-router',
       // Marks screen.portrait and wifi as optional hardware (see the plugin's
       // own comment) so Play does not lock the app out of devices lacking them.
       './plugins/withOptionalHardwareFeatures.js',
@@ -173,23 +238,27 @@ module.exports = () => {
       ['expo-build-properties', { android: { minSdkVersion: 26 } }],
       // Push notifications. Without an EAS project id and Firebase credentials
       // the app simply reports push unavailable (src/lib/push/expoPush.js).
-      'expo-notifications',
+      ...(app.publicFeatures ? ['expo-notifications'] : []),
       // Reads the phone's language list, so the app opens in Hindi on a Hindi
       // phone without anybody finding the toggle (src/i18n/index.js).
       'expo-localization',
       // Refresh token in the Android Keystore; auto-backup excludes it.
       ['expo-secure-store', { configureAndroidBackup: true }],
-      // Profile photos come from the photo library only: no camera or microphone.
-      ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
-      // The scoreboard's siren, do-or-die cue and ten-second raid countdown.
-      // Playback only, and only on screen: no microphone permission, and none of
-      // the foreground service Play asks an app to declare.
-      ['expo-audio', { microphonePermission: false, enableBackgroundPlayback: false }],
-      // The scoreboard's full-time card is handed to the system share sheet.
-      // Sharing a file this way needs no storage permission: the image is
-      // written to the app's own cache and passed out through a FileProvider,
-      // so nothing is added to the Play data-safety form.
-      'expo-sharing',
+      ...(app.publicFeatures
+        ? [
+            // Profile photos come from the photo library only: no camera or microphone.
+            ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
+            // The scoreboard's siren, do-or-die cue and ten-second raid countdown.
+            // Playback only, and only on screen: no microphone permission, and none of
+            // the foreground service Play asks an app to declare.
+            ['expo-audio', { microphonePermission: false, enableBackgroundPlayback: false }],
+            // The scoreboard's full-time card is handed to the system share sheet.
+            // Sharing a file this way needs no storage permission: the image is
+            // written to the app's own cache and passed out through a FileProvider,
+            // so nothing is added to the Play data-safety form.
+            'expo-sharing',
+          ]
+        : [['./plugins/withExcludedModules.js', PUBLIC_ONLY_MODULES]]),
       [
         'expo-splash-screen',
         {
