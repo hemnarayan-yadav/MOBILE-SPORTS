@@ -1,6 +1,7 @@
 // One tournament, as its organiser runs it from the ground: where it stands
-// (and the next steps of its lifecycle the server allows), its teams, its
-// matches, and the ways to add them — existing teams, a new team, a match.
+// (and the next steps of its lifecycle the server allows), its teams (each of
+// which can be taken back out), its matches, and the ways to add them —
+// existing teams, a new team, a match.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ import Button from '../../common/Button.jsx';
 import Screen from '../../common/Screen.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../common/States.jsx';
 import { MatchRow } from '../home/Rows.jsx';
+import TournamentTeams from './TournamentTeams.jsx';
 
 // Paged, so the answer is `{ items, pagination }` (an unpaged request still gets
 // the bare list an older app expects).
@@ -96,9 +98,11 @@ export default function TournamentScreen({ tournamentId }) {
 
         <Heading>{`${t('app.control.teams')} · ${teamList.length}`}</Heading>
         {teams.isPending ? <LoadingState /> : null}
-        {teamList.map((registration) => (
-          <AppText key={registration.id}>{registration.team?.name}</AppText>
-        ))}
+        <TournamentTeams
+          tournamentId={tournamentId}
+          status={item.status}
+          registrations={teamList}
+        />
         <Button
           variant="secondary"
           onPress={() => router.push(`/tournament/${tournamentId}/add-teams`)}

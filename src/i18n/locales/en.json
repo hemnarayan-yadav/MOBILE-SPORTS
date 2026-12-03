@@ -143,6 +143,8 @@
     "wonBy_other": "{{team}} won by {{count}} points",
     "wonByMargin_one": "Won by {{count}} point",
     "wonByMargin_other": "Won by {{count}} points",
+    "declaredWinner": "{{team}} declared winner",
+    "declaredWinnerShort": "Declared winner",
     "pageTitle": "Live & upcoming matches",
     "pageSubtitle": "Scores update in real time while matches are live.",
     "resultCount_one": "{{count}} match",
@@ -293,6 +295,7 @@
     "playerInLiveMatch": "This player is in a live match",
     "tournamentNotAssigned": "This tournament isn't assigned to you",
     "tournamentLocked": "This tournament is finished and can't be changed",
+    "registrationNotApproved": "This team is not in this tournament",
     "invalidTransition": "That status change isn't allowed",
     "tournamentHasPendingMatches": "Finish or cancel the remaining matches first",
     "tournamentHasLiveMatch": "A match in this tournament is live",
@@ -402,6 +405,11 @@
     "captainNotUnique": "A team has exactly one captain",
     "captainNotEligible": "This player can't captain a team — they may captain one already.",
     "teamMembersRequired": "Add at least one player to the team"
+  },
+  "approvals": {
+    "remove": "Remove",
+    "removeTitle": "Remove {{team}}?",
+    "removeConfirm": "The team leaves this competition and its captain is told. Its played matches and stats stay. You can add the team again later."
   },
   "auth": {
     "loginTitle": "Sign in",

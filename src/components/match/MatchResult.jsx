@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
-import { matchResult } from '../../utils/matchResult.js';
+import { marginText, matchResult, wonByText } from '../../utils/matchResult.js';
 import { tieBreakResult } from '../../utils/tieBreak.js';
 import AppText from '../common/AppText.jsx';
 import TeamCrest from '../team/TeamCrest.jsx';
@@ -96,7 +96,7 @@ export function MatchResultBand({ match }) {
         <View style={styles.teamRow}>
           <TeamCrest team={result.winner} size="sm" />
           <AppText variant="title" display numberOfLines={2} style={styles.flex}>
-            {t('match.wonBy', { team: result.winner.name, count: result.margin })}
+            {wonByText(t, result)}
           </AppText>
         </View>
       </View>
@@ -126,7 +126,7 @@ export function WinMargin({ match }) {
       >
         {tieBreak
           ? t('match.tieBreakWonBy', { team: tieBreak.winner.name, won: tieBreak.won, lost: tieBreak.lost })
-          : t('match.wonByMargin', { count: result.margin })}
+          : marginText(t, result)}
       </AppText>
     </View>
   );

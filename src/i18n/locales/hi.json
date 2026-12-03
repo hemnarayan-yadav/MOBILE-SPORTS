@@ -143,6 +143,8 @@
     "wonBy_other": "{{team}} {{count}} पॉइंट से जीता",
     "wonByMargin_one": "{{count}} पॉइंट से जीता",
     "wonByMargin_other": "{{count}} पॉइंट से जीता",
+    "declaredWinner": "{{team}} विजेता घोषित",
+    "declaredWinnerShort": "विजेता घोषित",
     "pageTitle": "लाइव और आने वाले मैच",
     "pageSubtitle": "मैच लाइव होने पर स्कोर अपने-आप अपडेट होता है।",
     "resultCount_one": "{{count}} मैच",
@@ -293,6 +295,7 @@
     "playerInLiveMatch": "यह खिलाड़ी लाइव मैच में है",
     "tournamentNotAssigned": "यह टूर्नामेंट आपको नहीं सौंपा गया",
     "tournamentLocked": "यह टूर्नामेंट खत्म हो चुका है, बदला नहीं जा सकता",
+    "registrationNotApproved": "यह टीम इस प्रतियोगिता में नहीं है",
     "invalidTransition": "यह स्टेटस बदलना मुमकिन नहीं",
     "tournamentHasPendingMatches": "पहले बाकी मैच खत्म या रद्द करें",
     "tournamentHasLiveMatch": "इस टूर्नामेंट का एक मैच लाइव है",
@@ -402,6 +405,11 @@
     "captainNotUnique": "टीम में सिर्फ़ एक ही कप्तान होता है",
     "captainNotEligible": "यह खिलाड़ी कप्तान नहीं बन सकता — शायद वह पहले से किसी टीम का कप्तान है।",
     "teamMembersRequired": "टीम में कम से कम एक खिलाड़ी जोड़ें"
+  },
+  "approvals": {
+    "remove": "हटाएँ",
+    "removeTitle": "{{team}} को हटाएँ?",
+    "removeConfirm": "टीम इस प्रतियोगिता से बाहर हो जाएगी और कैप्टन को बता दिया जाएगा। खेले हुए मैच और आँकड़े वैसे ही रहेंगे। टीम को बाद में दोबारा जोड़ सकते हैं।"
   },
   "auth": {
     "loginTitle": "लॉग इन करें",

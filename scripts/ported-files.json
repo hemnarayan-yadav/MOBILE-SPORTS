@@ -237,11 +237,11 @@
   },
   "src/components/match/MatchCard.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "16b9ef3d8380606382e030747e4594b1c922621c3964a1ff59e09335723f9c8f"
+    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
   },
   "src/components/match/MatchClock.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "16b9ef3d8380606382e030747e4594b1c922621c3964a1ff59e09335723f9c8f"
+    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
   },
   "src/components/match/MatchSections.jsx": {
     "source": "src/pages/public/MatchDetails.jsx",
@@ -253,7 +253,7 @@
   },
   "src/components/match/ScoreBoard.jsx": {
     "source": "src/components/match/ScoreBoard.jsx",
-    "sha256": "045429e64bc235aed94179fff561acd62021ee5c64cb6d017346ad91028ee753"
+    "sha256": "30448b724cbe0526f08ada3c3189e6bff5a7f244a90b6a3c4775ab718d18db26"
   },
   "src/components/otp/OtpCodeSheet.jsx": {
     "source": "src/components/otp/OtpCodeSheet.jsx",
@@ -509,7 +509,7 @@
   },
   "src/theme/tokens.js": {
     "source": "src/index.css",
-    "sha256": "f0d842f0c4b7d42387e83c490dba81d3d2d1f6abccdb31cd3393d150412037f2"
+    "sha256": "d3ca96fcc26e5017e2f6951e1adefe225f3b3188a4eb07ec6a0b7876ce846846"
   },
   "src/theme/useTheme.js": {
     "source": "src/hooks/useTheme.js",
@@ -553,7 +553,7 @@
   },
   "src/utils/matchResult.js": {
     "source": "src/utils/matchResult.js",
-    "sha256": "dedd2bf589652a4737d1a9d77aaac0a8c1bf06792dd027d8b7909e1dc0a5ae39"
+    "sha256": "ef5fa3e8fe12212d592bf0e0a1402ef7fcb76fade003bc4e208ef570e28f72fd"
   },
   "src/utils/medals.js": {
     "source": "src/utils/medals.js",

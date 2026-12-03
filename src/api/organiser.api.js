@@ -17,6 +17,10 @@ export const organiserApi = {
   // tournament. Resolves with the team.
   createTeamInTournament: (id, payload) =>
     apiClient.post(`/admin/tournaments/${id}/new-team`, payload).then(unwrap),
+  // Takes an entered team back out. Refused while that team still has matches
+  // scheduled in the competition, and once the competition is finished.
+  removeTeam: (id, teamId) =>
+    apiClient.delete(`/admin/tournaments/${id}/teams/${teamId}`).then(unwrap),
   // `{ items, pagination, serverTime }`.
   matches: (params) => apiClient.get('/admin/matches', { params }).then(unwrap),
   createMatch: (payload) => apiClient.post('/admin/matches', payload).then(unwrap),
