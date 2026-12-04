@@ -1,7 +1,9 @@
 // One tournament, as its organiser runs it from the ground: where it stands
 // (and the next steps of its lifecycle the server allows), its teams (each of
 // which can be taken back out), its matches, and the ways to add them —
-// existing teams, a new team, a match.
+// existing teams, a new team, a match. A finished tournament can no longer
+// change, so it offers none of those, and a draft cannot hold a match yet, so
+// it offers no New match — as on the website.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +25,9 @@ import TournamentTeams from './TournamentTeams.jsx';
 // Paged, so the answer is `{ items, pagination }` (an unpaged request still gets
 // the bare list an older app expects).
 const TEAMS_PARAMS = { ...APPROVED_TEAMS_PARAMS, page: 1 };
+
+// The server refuses every change to a tournament in these (TOURNAMENT_LOCKED).
+const LOCKED_STATUSES = ['completed', 'cancelled'];
 
 function Heading({ children }) {
   return (
@@ -74,6 +79,9 @@ export default function TournamentScreen({ tournamentId }) {
   const dates = [item.startDate, item.endDate].filter(Boolean).map(formatDate).join(' – ');
   const nextSteps = TOURNAMENT_TRANSITIONS[item.status] ?? [];
   const teamList = teams.data?.items ?? [];
+  const locked = LOCKED_STATUSES.includes(item.status);
+  // The server schedules no match in a draft (TOURNAMENT_NOT_ACTIVE).
+  const canAddMatch = !locked && item.status !== 'draft';
 
   return (
     <Screen title={item.name} subtitle={[dates, item.city].filter(Boolean).join(' · ')}>
@@ -98,31 +106,33 @@ export default function TournamentScreen({ tournamentId }) {
 
         <Heading>{`${t('app.control.teams')} · ${teamList.length}`}</Heading>
         {teams.isPending ? <LoadingState /> : null}
-        <TournamentTeams
-          tournamentId={tournamentId}
-          status={item.status}
-          registrations={teamList}
-        />
-        <Button
-          variant="secondary"
-          onPress={() => router.push(`/tournament/${tournamentId}/add-teams`)}
-        >
-          {t('app.control.addTeams')}
-        </Button>
-        <Button
-          variant="secondary"
-          onPress={() => router.push(`/tournament/${tournamentId}/new-team`)}
-        >
-          {t('app.control.newTeam')}
-        </Button>
+        <TournamentTeams tournamentId={tournamentId} locked={locked} registrations={teamList} />
+        {locked ? null : (
+          <>
+            <Button
+              variant="secondary"
+              onPress={() => router.push(`/tournament/${tournamentId}/add-teams`)}
+            >
+              {t('app.control.addTeams')}
+            </Button>
+            <Button
+              variant="secondary"
+              onPress={() => router.push(`/tournament/${tournamentId}/new-team`)}
+            >
+              {t('app.control.newTeam')}
+            </Button>
+          </>
+        )}
 
         <Heading>{t('app.control.matches')}</Heading>
-        <Button
-          onPress={() => router.push(`/match/new?tournament=${tournamentId}`)}
-          disabled={teamList.length < 2}
-        >
-          {t('app.control.newMatch')}
-        </Button>
+        {canAddMatch ? (
+          <Button
+            onPress={() => router.push(`/match/new?tournament=${tournamentId}`)}
+            disabled={teamList.length < 2}
+          >
+            {t('app.control.newMatch')}
+          </Button>
+        ) : null}
         {matches.isError ? <ErrorState error={matches.error} onRetry={matches.refetch} /> : null}
         {matches.data?.items?.length === 0 ? (
           <EmptyState title={t('app.control.noMatches')} />

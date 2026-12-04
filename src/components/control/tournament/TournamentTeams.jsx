@@ -4,7 +4,8 @@
 // an entry a captain is counting on, and the captain is told. Nothing is
 // deleted — the team's played matches and stats stay, and it can be added
 // again. The server refuses while the team still has matches scheduled here,
-// and once the tournament is finished; the dialog says which.
+// and once the tournament is finished (`locked`: then there is no Remove at
+// all); the dialog says which.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,9 +16,6 @@ import { useTheme } from '../../../theme/useTheme.js';
 import { apiErrorText } from '../../../utils/apiErrors.js';
 import AppText from '../../common/AppText.jsx';
 import ConfirmDialog from '../../common/ConfirmDialog.jsx';
-
-// A finished tournament can no longer change (the website hides Remove too).
-const LOCKED_STATUSES = ['completed', 'cancelled'];
 
 function TeamRow({ team, removable, onRemove }) {
   const { t } = useTranslation();
@@ -44,11 +42,10 @@ function TeamRow({ team, removable, onRemove }) {
   );
 }
 
-export default function TournamentTeams({ tournamentId, status, registrations }) {
+export default function TournamentTeams({ tournamentId, locked, registrations }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState(null);
-  const removable = !LOCKED_STATUSES.includes(status);
 
   const remove = useMutation({
     mutationFn: (teamId) => organiserApi.removeTeam(tournamentId, teamId),
@@ -70,7 +67,7 @@ export default function TournamentTeams({ tournamentId, status, registrations })
           <TeamRow
             key={registration.id}
             team={registration.team}
-            removable={removable}
+            removable={!locked}
             onRemove={() => ask(registration.team)}
           />
         ) : null,
