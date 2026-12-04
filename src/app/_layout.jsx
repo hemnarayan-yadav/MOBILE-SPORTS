@@ -10,6 +10,7 @@ import MaintenanceGate from '../components/common/MaintenanceGate.jsx';
 import NoticeHost from '../components/common/NoticeHost.jsx';
 import UpdateGate from '../components/common/UpdateGate.jsx';
 import { useAccountPrompts } from '../hooks/useAccountPrompts.js';
+import { useAppVisits } from '../hooks/useAppVisits.js';
 import { useAuthBootstrap } from '../hooks/useAuthBootstrap.js';
 import { useBoardUsage } from '../hooks/useBoardUsage.js';
 import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
@@ -41,8 +42,10 @@ initMonitoring();
 startAnalytics();
 
 // The session is restored from the keystore in the background: the login gate
-// waits for that before sending a signed-out visitor to /auth/login, so a
-// restored session never flashes the login screen on its way through. Push
+// waits for that before sending a signed-out visitor from a page that needs an
+// account to /auth/login, so a restored session never flashes the login
+// screen on its way through. The app's visits are counted once it is known
+// whether somebody is signed in. Push
 // hangs off the session: this device is registered while somebody is signed
 // in, a tapped notification opens what it is about, and one that arrives while
 // the app is open is shown as a notice.
@@ -57,6 +60,7 @@ function SessionBootstrap() {
   useNotificationTaps();
   useNotificationSocket();
   useBoardUsage();
+  useAppVisits();
   return null;
 }
 

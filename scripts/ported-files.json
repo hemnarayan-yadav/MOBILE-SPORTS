@@ -23,6 +23,10 @@
     "source": "src/api/joinRequests.api.js",
     "sha256": "68334635d6a5f0115c41a129f16614d80f0d2eeb4ee0c9a9c2a3237981827eff"
   },
+  "src/api/liveWrites.api.js": {
+    "source": "src/api/liveWrites.api.js",
+    "sha256": "a788a346c28dece5c77675855a2605ae2f3d7c9b21459232be44d22ca09e7f73"
+  },
   "src/api/matches.api.js": {
     "source": "src/api/matches.api.js",
     "sha256": "fa6ec4a26ef4d146a03358859e815918f7e3235641da657174fd45970b7ebb81"
@@ -61,7 +65,7 @@
   },
   "src/app/(tabs)/index.jsx": {
     "source": "src/pages/public/Home.jsx",
-    "sha256": "6c527ed1c2a794aa3f781b96c23c0c8c5e8330a4e310a4ce937d504b55e207b2"
+    "sha256": "65ddeb1836807fc22a41453f9d165c82ec2b022ec0734f409f11d69749bfa1a3"
   },
   "src/app/(tabs)/matches.jsx": {
     "source": "src/pages/public/Matches.jsx",
@@ -109,7 +113,7 @@
   },
   "src/app/dashboard/notifications.jsx": {
     "source": "src/pages/dashboard/Notifications.jsx",
-    "sha256": "fb14af44c805ff8ae6bc5480478edecb4fcb94c6f283b0dc831086d17620f73d"
+    "sha256": "d396264814fac39c087e6e0468a02ba9da2aa921ed77ffef1b3939fa6dd69d1b"
   },
   "src/app/dashboard/profile.jsx": {
     "source": "src/pages/dashboard/Profile.jsx",
@@ -161,7 +165,7 @@
   },
   "src/app/tournament/[id].jsx": {
     "source": "src/pages/public/TournamentDetails.jsx",
-    "sha256": "d8d811a90a34f09e9150f6fcb510500a569da7b1277edba9c25c5618cd7298d4"
+    "sha256": "9ad4addf8b97c1da3387eb363e49ceeffcc5596e06762cf650efd6f344ec4e3d"
   },
   "src/app/user/create-team.jsx": {
     "source": "src/pages/dashboard/user/CreateTeam.jsx",
@@ -197,7 +201,7 @@
   },
   "src/components/common/Countdown.jsx": {
     "source": "src/components/common/Controls.jsx",
-    "sha256": "557bf51da7dec6721a69d85a8898d9e407254733512be94f550352a158b1631a"
+    "sha256": "db8752249dfad8bc677343d508dfef3e75cb58ee2f170e9028e96266e3dd28ad"
   },
   "src/components/common/FollowButton.jsx": {
     "source": "src/components/common/FollowButton.jsx",
@@ -215,13 +219,29 @@
     "source": "src/components/common/PhoneField.jsx",
     "sha256": "481cef2c48a5f197a6b2122bd392fdffd660de38ecbfb39dcba3912bbb68eb93"
   },
+  "src/components/control/setup/lineup.js": {
+    "source": "src/pages/dashboard/manager/MatchSetup.jsx",
+    "sha256": "c74c9b1a8130b7771dd50b58370671924d29e3a2df2dfb4baa5e3bebabcc897d"
+  },
+  "src/components/live/console/consoleDraft.js": {
+    "source": "src/components/live/console/consoleDraft.js",
+    "sha256": "0d19f65355a856a79857991bc4ebe53f821e9c0dde6e1c235bc424c890750843"
+  },
+  "src/components/live/console/playerLabels.js": {
+    "source": "src/components/live/console/playerLabels.js",
+    "sha256": "d0b158ce390be9cbdf8b7fa8ca74f5ff4bdaa8b2e10e7aad4f0d8b2ee94fb3d9"
+  },
+  "src/components/live/console/preMatch.js": {
+    "source": "src/components/live/console/preMatch.js",
+    "sha256": "2bb1a4462726cdb55bdae4407606a2d830a91dc15d50b058b7dd7465ae9c15a2"
+  },
   "src/components/match/MatchCard.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "16b9ef3d8380606382e030747e4594b1c922621c3964a1ff59e09335723f9c8f"
+    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
   },
   "src/components/match/MatchClock.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "16b9ef3d8380606382e030747e4594b1c922621c3964a1ff59e09335723f9c8f"
+    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
   },
   "src/components/match/MatchSections.jsx": {
     "source": "src/pages/public/MatchDetails.jsx",
@@ -233,7 +253,7 @@
   },
   "src/components/match/ScoreBoard.jsx": {
     "source": "src/components/match/ScoreBoard.jsx",
-    "sha256": "045429e64bc235aed94179fff561acd62021ee5c64cb6d017346ad91028ee753"
+    "sha256": "30448b724cbe0526f08ada3c3189e6bff5a7f244a90b6a3c4775ab718d18db26"
   },
   "src/components/otp/OtpCodeSheet.jsx": {
     "source": "src/components/otp/OtpCodeSheet.jsx",
@@ -375,6 +395,22 @@
     "source": "src/pages/dashboard/captain/useTeamJoinRequests.js",
     "sha256": "cc2827f37305a8df058fbe0519714a53c482ce080db0b6194f52290a863461f2"
   },
+  "src/lib/liveActions.js": {
+    "source": "src/lib/liveActions.js",
+    "sha256": "089f0ba1bc023544fe40a3ed6e227d994ede06b6459fd5d7325d85dfac81ddde"
+  },
+  "src/lib/liveDirectory.js": {
+    "source": "src/lib/liveDirectory.js",
+    "sha256": "911ea8b488fadefdf5292b03c5c752fb2290bfe716ce96bab2fa4d684eaf8a1c"
+  },
+  "src/lib/liveSession.js": {
+    "source": "src/lib/liveSession.js",
+    "sha256": "60d6d801f8e7ee9d1eca34d3f59ccc70cbcc93ca9aa66d4934cce1701f36d36c"
+  },
+  "src/lib/liveStorage.js": {
+    "source": "src/lib/liveStorage.js",
+    "sha256": "c298f20c2776904084efbfe135860cd536af4cf6782b69ba4984857566baa4e9"
+  },
   "src/lib/queryClient.js": {
     "source": "src/lib/queryClient.js",
     "sha256": "45190e5afad2f95014e709875ae3802bbd35b8e1f85b70b5ad543075c14edab8"
@@ -399,17 +435,73 @@
     "source": "src/sports/kabaddi/commentary.js",
     "sha256": "1479b986ff96adf4ae37fcdd5608f0b6851d8f3f41378b043103fd8fb2b356bc"
   },
+  "src/sports/kabaddi/engine.js": {
+    "source": "src/sports/kabaddi/engine.js",
+    "sha256": "6f232639ede059c31e82612b7a764b4605dbf453368339a80da7cacfd07bc9d1"
+  },
+  "src/sports/kabaddi/rollback.js": {
+    "source": "src/sports/kabaddi/rollback.js",
+    "sha256": "8dbd3e6b4cba9ec94897acb1ec8d6826678f56873801e2a7a20a09b292ab6fed"
+  },
+  "src/sports/kabaddi/rules.js": {
+    "source": "src/sports/kabaddi/rules.js",
+    "sha256": "ff0597f76d72416cce3b4fe69a9c3f1c5c353a697f0fcdef3bc34f1e44634fa0"
+  },
   "src/store/authStore.js": {
     "source": "src/store/authStore.js",
     "sha256": "51f39cec087919b5d41b521b4682826168ca67718e30e2b522ae8382f1fcf7af"
+  },
+  "src/store/liveStore.js": {
+    "source": "src/store/liveStore.js",
+    "sha256": "f931226daaf07a7737e4a94f3e0bef51d49f6b04c74af1a7a3bfc69d2d13c4b9"
   },
   "src/store/uiStore.js": {
     "source": "src/store/uiStore.js",
     "sha256": "660c52d88dbef86a5d8d4ebed4d416d21dd8c513120fd0b20f24e903eb93f296"
   },
+  "src/tests/consoleDraft.test.js": {
+    "source": "src/tests/consoleDraft.test.js",
+    "sha256": "6ba0add20f37bff4c586d8a400ba8fc9503c87e814104383ae19cb6927dc5be0"
+  },
+  "src/tests/consoleLabels.test.js": {
+    "source": "src/tests/consoleLabels.test.js",
+    "sha256": "4f1e67bb97ca1955ef64bb02b03391f3444f0750db6299050269da2f833f4b07"
+  },
+  "src/tests/fixtures/kabaddiGoldenLogs.json": {
+    "source": "src/tests/fixtures/kabaddiGoldenLogs.json",
+    "sha256": "955626510dbd7810a3e719408b9ce66f6d8545ab4e9ab95414c5367265f49c68"
+  },
+  "src/tests/helpers/liveServer.js": {
+    "source": "src/tests/helpers/liveServer.js",
+    "sha256": "ec391661b08c4b897d2f883deaaf22c3ad2800d1cd4e754f355d893348c343e3"
+  },
   "src/tests/i18n.test.js": {
     "source": "src/tests/i18n.test.js",
-    "sha256": "59304eee864d6d294e7bec03ae51847792c339dd1532bace3d0730c91324830d"
+    "sha256": "53cf722ed97238abe675dc4c56e29a6673636ab1778d85810d8f79ff87898e04"
+  },
+  "src/tests/kabaddiGoldenReplay.test.js": {
+    "source": "src/tests/kabaddiGoldenReplay.test.js",
+    "sha256": "59b0b7a4b6afa6373cca070e658d1a9f30f3e83e06623d0511454333c7f39691"
+  },
+  "src/tests/liveBatch.test.js": {
+    "source": "src/tests/liveBatch.test.js",
+    "sha256": "241b0a9bb5565d3a23e9458e0fae142ca099e90bcd26c45c0db21aa3d8e9697d"
+  },
+  "src/tests/livePersistence.test.js": {
+    "source": "src/tests/livePersistence.test.js",
+    "sha256": "2204f790b4e573b027ed8d01b705c7b29769a78c98d42eab8ce580825f394fd9"
+  },
+  "src/tests/liveSession.test.js": {
+    "source": "src/tests/liveSession.test.js",
+    "sha256": "e1fa28852a3f7e0d062b25274ddd957375418419df60764d3ee8eea219e1445e"
+  },
+  "src/tests/liveStorage.test.js": {
+    "source": "src/tests/liveStorage.test.js",
+    "sha256": "a3e6fb2847ac7bfe6987755bd130cd4659a860167c6441b7a530da7256104021"
+  },
+  "src/tests/liveWrites.test.js": {
+    "source": "src/tests/liveWrites.test.js",
+    "sha256": "7ed0ef05d47d09636f44a205c645d791ab9c0026ec90c780f0a5143153e44d0f"
   },
   "src/tests/serverClock.test.js": {
     "source": "src/tests/serverClock.test.jsx",
@@ -417,7 +509,7 @@
   },
   "src/theme/tokens.js": {
     "source": "src/index.css",
-    "sha256": "f0d842f0c4b7d42387e83c490dba81d3d2d1f6abccdb31cd3393d150412037f2"
+    "sha256": "d3ca96fcc26e5017e2f6951e1adefe225f3b3188a4eb07ec6a0b7876ce846846"
   },
   "src/theme/useTheme.js": {
     "source": "src/hooks/useTheme.js",
@@ -461,7 +553,7 @@
   },
   "src/utils/matchResult.js": {
     "source": "src/utils/matchResult.js",
-    "sha256": "dedd2bf589652a4737d1a9d77aaac0a8c1bf06792dd027d8b7909e1dc0a5ae39"
+    "sha256": "ef5fa3e8fe12212d592bf0e0a1402ef7fcb76fade003bc4e208ef570e28f72fd"
   },
   "src/utils/medals.js": {
     "source": "src/utils/medals.js",
