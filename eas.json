@@ -26,6 +26,13 @@
         "EXPO_PUBLIC_DEFAULT_LOCALE": "en"
       }
     },
+    "control-staging": {
+      "extends": "staging",
+      "environment": "preview",
+      "env": {
+        "KHELSCORE_APP": "control"
+      }
+    },
     "production": {
       "environment": "production",
       "channel": "production",

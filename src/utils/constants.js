@@ -81,9 +81,36 @@ export const LEADERBOARD_CATEGORIES = Object.freeze([
 // be typed and then refused.
 export const JERSEY_MAX_LENGTH = 3;
 
+// Mirrors the API lifecycle so the UI only offers valid next steps.
+export const TOURNAMENT_TRANSITIONS = Object.freeze({
+  draft: ['registration_open', 'cancelled'],
+  registration_open: ['registration_closed', 'ongoing', 'cancelled'],
+  registration_closed: ['registration_open', 'ongoing', 'cancelled'],
+  ongoing: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+});
+
+export const TOURNAMENT_FORMATS = Object.freeze(['league', 'knockout']);
+
+export const APPROVED_TEAMS_PARAMS = Object.freeze({ status: 'approved', limit: 100 });
+
 // Kabaddi rules the UI needs before a match exists (the API stays authoritative).
 export const KABADDI = Object.freeze({
   playersOnCourt: 7,
+  maxSubstitutes: 5,
   minSquadSize: 7,
   maxTeamSquadSize: 25,
+});
+
+// Per-match settings an organiser chooses when scheduling. Kabaddi is always
+// two halves and its raid is always 30 seconds, so only the half lengths are
+// here. Mirrors KABADDI_RULE_LIMITS on the API, which remains the authority.
+export const MATCH_RULE_DEFAULTS = Object.freeze({
+  firstHalfMinutes: 20,
+  secondHalfMinutes: 20,
+});
+
+export const MATCH_RULE_LIMITS = Object.freeze({
+  halfMinutes: { min: 1, max: 60 },
 });

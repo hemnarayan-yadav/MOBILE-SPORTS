@@ -1,5 +1,7 @@
-// Adapted from frontend/src/api/matches.api.js — the public reads (the live
-// control API arrives with Phase M6).
+// Adapted from frontend/src/api/matches.api.js — the public reads, the toss and
+// lineups a match is set up with, and of the live control API what KhelScore
+// Control's console reads or starts. The console's writes go out through
+// api/liveWrites.api.js, as on the web.
 import { recordServerTime } from '../lib/serverClock.js';
 import { apiClient, unwrap } from './client.js';
 
@@ -28,6 +30,17 @@ export const matchesApi = {
   get: (id) => timed(() => apiClient.get(`/matches/${id}`).then(unwrap)),
   headToHead: (teamA, teamB) =>
     apiClient.get('/matches/head-to-head', { params: { teamA, teamB } }).then(unwrap),
+  setup: (id, payload) => apiClient.put(`/admin/matches/${id}/setup`, payload).then(unwrap),
+};
+
+// Live Match Control: the console's own view of a match — the match, its whole
+// action log and the kick-off setup the log is replayed from.
+export const liveApi = {
+  control: (id) => timed(() => apiClient.get(`/admin/matches/${id}/live`).then(unwrap)),
+  start: (id) => timed(() => apiClient.post(`/admin/matches/${id}/start`).then(unwrap)),
+  // A sound cue for the ground's big display: the server relays it to the
+  // match room and the display makes the noise; this phone plays nothing.
+  sound: (id, sound) => apiClient.post(`/admin/matches/${id}/sound`, { sound }).then(unwrap),
 };
 
 export const rankingsApi = {

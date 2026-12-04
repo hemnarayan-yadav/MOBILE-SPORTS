@@ -24,6 +24,9 @@ const reactNativeGlobals = {
   clearInterval: 'readonly',
   requestAnimationFrame: 'readonly',
   cancelAnimationFrame: 'readonly',
+  // Installed by Expo's runtime (expo/src/winter); the ported scoring engine
+  // copies its state with it.
+  structuredClone: 'readonly',
 };
 
 export default [

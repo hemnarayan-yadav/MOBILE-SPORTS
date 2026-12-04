@@ -120,6 +120,14 @@ describe('completed match', () => {
     expect(screen.getByText('Team 2 won by 1 point')).toBeTruthy();
   });
 
+  // Ended by force with the trailing side named: no margin can be true.
+  it('says a forced winner was declared, never by how much', async () => {
+    const forced = { ...completed, winner: completed.teamA.id, isForcedResult: true };
+    await openMatch(forced);
+    expect(screen.getByText(`${completed.teamA.name} declared winner`)).toBeTruthy();
+    expect(screen.queryByText(/won by/i)).toBeNull();
+  });
+
   it('says a tie was a tie, naming nobody', async () => {
     await openMatch({ ...completed, winner: null, isTie: true, teamBScore: completed.teamAScore });
     expect(screen.queryByText('Winner')).toBeNull();

@@ -28,6 +28,7 @@ export const qk = Object.freeze({
     list: (params) => ['matches', 'list', params],
     ranked: (params) => ['matches', 'ranked', params],
     detail: (id) => ['matches', 'detail', id],
+    control: (id) => ['matches', 'control', id],
     headToHead: (a, b) => ['matches', 'h2h', a, b],
   },
   rankings: {
@@ -79,4 +80,10 @@ export const qk = Object.freeze({
   // The web keeps this key in users.api.js (ME_QUERY_KEY); same value.
   me: ['users', 'me'],
   mobile: { config: ['mobile', 'config'] },
+  // KhelScore Control's management lists (api/organiser.api.js). Under
+  // 'matches' and 'tournaments', so invalidating either area refreshes them too.
+  organiser: {
+    tournaments: (params) => ['tournaments', 'organiser', params],
+    matches: (params) => ['matches', 'organiser', params],
+  },
 });
