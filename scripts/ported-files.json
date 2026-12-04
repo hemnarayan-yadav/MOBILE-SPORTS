@@ -113,7 +113,7 @@
   },
   "src/app/dashboard/notifications.jsx": {
     "source": "src/pages/dashboard/Notifications.jsx",
-    "sha256": "fb14af44c805ff8ae6bc5480478edecb4fcb94c6f283b0dc831086d17620f73d"
+    "sha256": "d396264814fac39c087e6e0468a02ba9da2aa921ed77ffef1b3939fa6dd69d1b"
   },
   "src/app/dashboard/profile.jsx": {
     "source": "src/pages/dashboard/Profile.jsx",
@@ -477,7 +477,7 @@
   },
   "src/tests/i18n.test.js": {
     "source": "src/tests/i18n.test.js",
-    "sha256": "59304eee864d6d294e7bec03ae51847792c339dd1532bace3d0730c91324830d"
+    "sha256": "53cf722ed97238abe675dc4c56e29a6673636ab1778d85810d8f79ff87898e04"
   },
   "src/tests/kabaddiGoldenReplay.test.js": {
     "source": "src/tests/kabaddiGoldenReplay.test.js",

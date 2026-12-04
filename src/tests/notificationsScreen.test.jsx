@@ -79,6 +79,27 @@ describe('the notifications screen', () => {
     expect(router.push).toHaveBeenCalledWith('/match/m1');
   });
 
+  // Sent to every account, followed or not (owner, 2026-12-04).
+  it('words the announcements to everyone and opens the team or tournament', async () => {
+    const won = notification(1, {
+      type: 'tournament_won',
+      params: { championName: 'Shiva Raiders', tournamentName: 'Durg Cup' },
+      link: '/tournament/t1',
+    });
+    const created = notification(2, {
+      type: 'team_created',
+      params: { teamName: 'Gaon Warriors' },
+      link: '/team/tm1',
+      read: true,
+    });
+    api = fakeApi(({ method }) => (method === 'patch' ? ok({}) : listOf([won, created])));
+    await renderWithQuery(<Notifications />);
+
+    expect(await screen.findByText('New team on KhelScore: Gaon Warriors')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Shiva Raiders won Durg Cup!'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/tournament/t1'));
+  });
+
   it('does not mark an already read one again', async () => {
     api = fakeApi(({ method }) =>
       method === 'patch' ? ok({}) : listOf([notification(1, { read: true })]),

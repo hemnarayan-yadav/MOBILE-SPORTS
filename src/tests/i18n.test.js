@@ -34,6 +34,20 @@ describe('translations', () => {
     );
   });
 
+  // What the server announces to every account (owner, 2026-12-04), with the
+  // params it sends — a missing one would show `{{teamName}}` in the list.
+  it('words the announcements sent to everyone, with the params they carry', () => {
+    for (const [type, params] of [
+      ['team_created', ['teamName']],
+      ['tournament_won', ['championName', 'tournamentName']],
+      ['tournament_completed', ['tournamentName']],
+    ]) {
+      for (const entries of [enEntries, hiEntries]) {
+        expect(placeholders(entries.get(`notif.${type}`) ?? '')).toEqual(params.sort());
+      }
+    }
+  });
+
   it('defines both plural forms wherever a plural is used', () => {
     for (const key of enEntries.keys()) {
       if (key.endsWith('_one')) expect(enEntries.has(key.replace(/_one$/, '_other'))).toBe(true);
