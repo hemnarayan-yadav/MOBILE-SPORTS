@@ -65,7 +65,7 @@
   },
   "src/app/(tabs)/index.jsx": {
     "source": "src/pages/public/Home.jsx",
-    "sha256": "6c527ed1c2a794aa3f781b96c23c0c8c5e8330a4e310a4ce937d504b55e207b2"
+    "sha256": "65ddeb1836807fc22a41453f9d165c82ec2b022ec0734f409f11d69749bfa1a3"
   },
   "src/app/(tabs)/matches.jsx": {
     "source": "src/pages/public/Matches.jsx",
@@ -165,7 +165,7 @@
   },
   "src/app/tournament/[id].jsx": {
     "source": "src/pages/public/TournamentDetails.jsx",
-    "sha256": "d8d811a90a34f09e9150f6fcb510500a569da7b1277edba9c25c5618cd7298d4"
+    "sha256": "9ad4addf8b97c1da3387eb363e49ceeffcc5596e06762cf650efd6f344ec4e3d"
   },
   "src/app/user/create-team.jsx": {
     "source": "src/pages/dashboard/user/CreateTeam.jsx",
@@ -201,7 +201,7 @@
   },
   "src/components/common/Countdown.jsx": {
     "source": "src/components/common/Controls.jsx",
-    "sha256": "557bf51da7dec6721a69d85a8898d9e407254733512be94f550352a158b1631a"
+    "sha256": "db8752249dfad8bc677343d508dfef3e75cb58ee2f170e9028e96266e3dd28ad"
   },
   "src/components/common/FollowButton.jsx": {
     "source": "src/components/common/FollowButton.jsx",
