@@ -813,7 +813,30 @@
         "night": "Night"
       },
       "soundOn": "Sound is on",
-      "soundOff": "Sound is off"
+      "soundOff": "Sound is off",
+      "voices": "Announcements",
+      "playVoice": "Play sound {{number}}, {{name}}",
+      "voice": {
+        "oneMinute": "1 Min",
+        "secondHalfStart": "2nd Half Start",
+        "threeMinutes": "3 Min",
+        "allOut": "All Out",
+        "halfTime": "Half Time",
+        "injuryTimeout": "Injury Timeout",
+        "lastPlayer": "Last Player",
+        "lastRaid": "Last Raid",
+        "lastRaidOfHalf": "Last Raid of Half",
+        "matchEnd": "Match End",
+        "reviewSuccess": "Review Success",
+        "reviewUnsuccess": "Review Unsuccess",
+        "scoresLevel": "Scores Level",
+        "substitution": "Substitution",
+        "superRaid": "Super Raid",
+        "superTackle": "Super Tackle",
+        "timeoutEnd": "Timeout End",
+        "timeoutStart": "Timeout Start",
+        "tossDone": "Toss Done"
+      }
     },
     "signInLabel": "Sign in",
     "accountLabel": "Account",

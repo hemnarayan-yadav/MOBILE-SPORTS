@@ -28,6 +28,12 @@ jest.mock('../lib/boardSounds.js', () => ({
   playBoardSound: jest.fn().mockResolvedValue(true),
   stopCountdown: jest.fn(),
   releaseBoardSounds: jest.fn(),
+  preloadBoardSounds: jest.fn(),
+  BOARD_VOICES: [],
+  playingVoice: () => null,
+  subscribeVoice: () => () => {},
+  stopVoice: jest.fn(),
+  toggleVoice: jest.fn(),
 }));
 
 import { StyleSheet } from 'react-native';

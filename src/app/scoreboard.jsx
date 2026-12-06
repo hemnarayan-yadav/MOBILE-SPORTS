@@ -15,7 +15,9 @@
 // makes "hide the buttons" honest — the controls' height is reserved whether
 // they are drawn or not, so the board on the monitor does not move when they
 // go. Everything is sized from the screen's shorter side and held clear of the
-// edges a television crops.
+// edges a television crops. Under it, always shown, runs the row of the
+// announcer's calls (components/scoreboard/BoardVoices.jsx); the settings are
+// behind the operator's ••• (components/scoreboard/BoardMenu.jsx).
 //
 // Two looks, from the owner's design: Clean and Night
 // (components/scoreboard/boardTheme.js).
@@ -34,7 +36,6 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Button from '../components/common/Button.jsx';
@@ -43,17 +44,18 @@ import Logo from '../components/common/Logo.jsx';
 import Sheet from '../components/common/Sheet.jsx';
 import TextField from '../components/common/TextField.jsx';
 import BoardControls from '../components/scoreboard/BoardControls.jsx';
+import BoardMenu from '../components/scoreboard/BoardMenu.jsx';
 import BoardSide from '../components/scoreboard/BoardSide.jsx';
+import BoardVoices, { VOICE_ROW_HEIGHT } from '../components/scoreboard/BoardVoices.jsx';
 import ResultCard from '../components/scoreboard/ResultCard.jsx';
 import { BoardMatchClock, BoardRaidRing } from '../components/scoreboard/BoardClocks.jsx';
-import { BOARD_THEME_LIST, boardPalette, boardScale } from '../components/scoreboard/boardTheme.js';
+import { boardPalette, boardScale } from '../components/scoreboard/boardTheme.js';
 import { holdScreenOn, lockOrientation, releaseScreen } from '../lib/boardNative.js';
-import { playBoardSound, releaseBoardSounds } from '../lib/boardSounds.js';
+import { playBoardSound, preloadBoardSounds, releaseBoardSounds } from '../lib/boardSounds.js';
 import { watchBoard } from '../lib/boardUsageNotes.js';
 import { shareResultCard } from '../lib/shareResultCard.js';
 import { useAuthStore } from '../store/authStore.js';
 import { BOARD_PHASES, halfOf, isInPlay, useBoardStore } from '../store/boardStore.js';
-import { DEFAULT_HALF_MINUTES, MAX_HALF_MINUTES, MIN_HALF_MINUTES } from '../utils/boardClock.js';
 
 const KEEP_AWAKE_TAG = 'khelscore-board';
 // How long the buttons come back for when the board is tapped while they are
@@ -63,9 +65,8 @@ const KEEP_AWAKE_TAG = 'khelscore-board';
 const CUE_MS = 1600;
 // One point a tap, on the owner's decision.
 const STEP = 1;
-// What one tap of the clock's own +/- is worth. A minute was too coarse for a
-// half that is ten; thirty seconds can be tapped twice to make the same minute.
-const CLOCK_STEP_SECONDS = 30;
+// How long after the board opens its sounds are loaded: past the first frames.
+const PRELOAD_AFTER_MS = 300;
 
 export default function ScoreboardScreen() {
   const { t } = useTranslation();
@@ -88,12 +89,8 @@ export default function ScoreboardScreen() {
   const toggleMatchClock = useBoardStore((s) => s.toggleMatchClock);
   const startRaid = useBoardStore((s) => s.startRaid);
   const clearRaid = useBoardStore((s) => s.clearRaid);
-  const shiftMatchClock = useBoardStore((s) => s.shiftMatchClock);
-  const setHalfMinutes = useBoardStore((s) => s.setHalfMinutes);
   const endHalf = useBoardStore((s) => s.endHalf);
   const endMatch = useBoardStore((s) => s.endMatch);
-  const setTheme = useBoardStore((s) => s.setTheme);
-  const setSound = useBoardStore((s) => s.setSound);
   const newMatch = useBoardStore((s) => s.newMatch);
 
   const [renaming, setRenaming] = useState(null);
@@ -106,7 +103,11 @@ export default function ScoreboardScreen() {
   const litTimer = useRef(null);
 
   const palette = useMemo(() => boardPalette(theme), [theme]);
-  const scale = useMemo(() => boardScale(dimensions), [dimensions]);
+  // The board is sized from what is left above the calls' row.
+  const scale = useMemo(
+    () => boardScale({ width: dimensions.width, height: dimensions.height - VOICE_ROW_HEIGHT }),
+    [dimensions],
+  );
   const running = Boolean(clock?.runningSince);
   const inPlay = isInPlay(phase);
   const half = halfOf(phase);
@@ -125,8 +126,13 @@ export default function ScoreboardScreen() {
       await lockOrientation(true);
       if (!cancelled) await holdScreenOn(KEEP_AWAKE_TAG);
     })();
+    // Every take loaded just after the board is up, so no tap — a cue or a
+    // call from the row — waits for its file, and opening the board does not
+    // wait for the takes.
+    const preload = setTimeout(preloadBoardSounds, PRELOAD_AFTER_MS);
     return () => {
       cancelled = true;
+      clearTimeout(preload);
       releaseScreen(KEEP_AWAKE_TAG);
       lockOrientation(false);
       releaseBoardSounds();
@@ -194,6 +200,8 @@ export default function ScoreboardScreen() {
       : phase === BOARD_PHASES.SECOND
         ? { label: t('app.board.endMatch'), onPress: endMatch }
         : null;
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   const onShare = async () => {
     setSharing(true);
@@ -326,6 +334,32 @@ export default function ScoreboardScreen() {
 
           <BoardSide {...sideProps('B')} />
         </View>
+
+        {/* The announcer's calls, always on the board, under it. */}
+        <View style={{ paddingHorizontal: scale.gutter, paddingBottom: scale.gutterV }}>
+          <BoardVoices palette={palette} muted={!sound} />
+        </View>
+
+        <BoardMenu
+          open={menuOpen}
+          onClose={closeMenu}
+          palette={palette}
+          inPlay={inPlay}
+          keepClear={VOICE_ROW_HEIGHT + scale.gutterV}
+          phaseAction={
+            phaseAction && {
+              label: phaseAction.label,
+              onPress: () => {
+                setMenuOpen(false);
+                phaseAction.onPress();
+              },
+            }
+          }
+          onNewMatch={() => {
+            setMenuOpen(false);
+            setConfirmNew(true);
+          }}
+        />
       </View>
 
       {/* Full time: the card, and the picture it makes. */}
@@ -380,94 +414,6 @@ export default function ScoreboardScreen() {
         <Button onPress={commitName}>{t('common.done')}</Button>
       </Sheet>
 
-      {/* Two rows, and the first of them is icons.
-          The board is landscape, so every row the sheet grows covers more of
-          the match than it would in portrait. The five settings that are a
-          choice rather than a sentence — the two looks, the sound, and a
-          minute either way — say it in a glyph, which fits them all on one
-          line and leaves the second row to the things that need words. Each
-          one still carries its full name as its accessibility label. */}
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={t('app.board.settings')}>
-        <View style={styles.menuIcons}>
-          {BOARD_THEME_LIST.map((name) => (
-            <IconButton
-              key={name}
-              icon={THEME_ICON[name]}
-              label={t(`app.board.themeName.${name}`)}
-              active={theme === name}
-              palette={palette}
-              onPress={() => setTheme(name)}
-            />
-          ))}
-          <IconButton
-            icon={sound ? 'volume-high' : 'volume-mute'}
-            label={t(sound ? 'app.board.soundOn' : 'app.board.soundOff')}
-            active={sound}
-            palette={palette}
-            onPress={() => setSound(!sound)}
-          />
-          {/* Thirty seconds a tap, as often as the half needs — the store
-              puts no limit on how many times, and a tap that would take the
-              clock past the end of the half is clamped rather than refused. */}
-          <IconButton
-            icon="add-circle-outline"
-            label={t('app.board.addSeconds')}
-            palette={palette}
-            disabled={!inPlay}
-            onPress={() => shiftMatchClock(CLOCK_STEP_SECONDS)}
-          />
-          <IconButton
-            icon="remove-circle-outline"
-            label={t('app.board.cutSeconds')}
-            palette={palette}
-            disabled={!inPlay}
-            onPress={() => shiftMatchClock(-CLOCK_STEP_SECONDS)}
-          />
-        </View>
-
-        <View style={styles.menuRow}>
-          <View style={styles.cell}>
-            <HalfField
-              label={t('app.board.firstHalfMinutes')}
-              seconds={halfSeconds[1]}
-              onChange={(minutes) => setHalfMinutes(1, minutes)}
-            />
-          </View>
-          <View style={styles.cell}>
-            <HalfField
-              label={t('app.board.secondHalfMinutes')}
-              seconds={halfSeconds[2]}
-              onChange={(minutes) => setHalfMinutes(2, minutes)}
-            />
-          </View>
-          <View style={styles.cell}>
-            <View style={styles.cellSpacer} />
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setMenuOpen(false);
-                setConfirmNew(true);
-              }}
-            >
-              {t('app.board.newMatch')}
-            </Button>
-          </View>
-          {phaseAction ? (
-            <View style={styles.cell}>
-              <View style={styles.cellSpacer} />
-              <Button
-                onPress={() => {
-                  setMenuOpen(false);
-                  phaseAction.onPress();
-                }}
-                testID="board-phase-action"
-              >
-                {phaseAction.label}
-              </Button>
-            </View>
-          ) : null}
-        </View>
-      </Sheet>
 
       <ConfirmDialog
         open={confirmNew}
@@ -484,49 +430,6 @@ export default function ScoreboardScreen() {
   );
 }
 
-// Which glyph stands for each look.
-const THEME_ICON = Object.freeze({ light: 'sunny', night: 'moon' });
-
-// One setting, said in a glyph. The name is still there for a screen reader,
-// and for the tests, which reach for these by their labels.
-function IconButton({ icon, label, active, disabled, palette, onPress }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: Boolean(active), disabled: Boolean(disabled) }}
-      style={({ pressed }) => [
-        styles.iconButton,
-        {
-          borderColor: active ? palette.accent : palette.line,
-          backgroundColor: active ? palette.accent : 'transparent',
-          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
-        },
-      ]}
-    >
-      <Ionicons name={icon} size={22} color={active ? palette.onAccent : palette.text} />
-    </Pressable>
-  );
-}
-
-function HalfField({ label, seconds, onChange }) {
-  const [text, setText] = useState(String(Math.round(seconds / 60)));
-  useEffect(() => setText(String(Math.round(seconds / 60))), [seconds]);
-  return (
-    <TextField
-      label={label}
-      value={text}
-      onChangeText={setText}
-      onBlur={() => onChange(text === '' ? DEFAULT_HALF_MINUTES : Number(text))}
-      keyboardType="number-pad"
-      maxLength={2}
-      hint={`${MIN_HALF_MINUTES}–${MAX_HALF_MINUTES}`}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   board: { flex: 1, flexDirection: 'row', alignItems: 'stretch' },
@@ -540,27 +443,4 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   resultActions: { width: '100%', maxWidth: 420, gap: 10 },
-  // All four boxes of the second row start on one line. The two half lengths
-  // carry a label above their input and the two buttons do not, so the buttons
-  // are given the label's height back as a spacer and the row aligns to its
-  // top rather than its bottom — a field's hint still hangs below its own box
-  // without dragging the buttons down with it.
-  menuRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  // AppText's `label` line (17) plus the field's own gap above the input (4).
-  cellSpacer: { height: 21 },
-  menuIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  iconButton: {
-    flex: 1,
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cell: { flex: 1 },
 });

@@ -1,11 +1,10 @@
 // One team's half of the board: the name, the score, and the two buttons that
 // move it.
 //
-// **Name at the top, score in the middle, buttons at the bottom.** The three
-// used to sit together in the centre of the card with empty page above and
-// below them; spreading them to the card's three edges is what lets the score
-// be as large as it is, and it puts the two buttons under the thumb that holds
-// the phone rather than halfway up it.
+// **Name at the top, the score below it, flanked by its buttons** — the + at
+// the card's left edge and the − at its right, both level with the score (the
+// owner's layout). With no row of buttons under it, the score takes the whole
+// height the name leaves, which is what lets it be as large as it is.
 //
 // Memoized, and given nothing but primitives and stable callbacks, so a ticking
 // clock never repaints it. The score is the largest thing on the screen because
@@ -20,6 +19,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const DISPLAY = 'BarlowCondensed_700Bold';
 const QUIET = 0.25;
+// A three-figure score is drawn smaller, so it still fits between its buttons.
+const WIDE_SCORE = 100;
+const WIDE_SCORE_RATIO = 0.78;
 
 function StepButton({ label, accessibilityLabel, onPress, size, borderColor, color }) {
   return (
@@ -61,6 +63,7 @@ const BoardSide = memo(function BoardSide({
   onRename,
 }) {
   const accent = side === 'A' ? palette.teamA : palette.teamB;
+  const scoreSize = score >= WIDE_SCORE ? scale.score * WIDE_SCORE_RATIO : scale.score;
 
   return (
     <View
@@ -108,32 +111,9 @@ const BoardSide = memo(function BoardSide({
         />
       </View>
 
-      {/* The score takes whatever the name and the buttons leave, and sits in
-          the middle of it. */}
-      <View style={styles.scoreBox}>
-        <Text
-          accessibilityLabel={`${scoreLabel}: ${score}`}
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: scale.score,
-            lineHeight: scale.score * 0.88,
-            color: palette.text,
-            fontVariant: ['tabular-nums'],
-          }}
-        >
-          {score}
-        </Text>
-      </View>
-
-      <View style={[styles.steps, { height: scale.step, gap: scale.step * 0.3 }]}>
-        <StepButton
-          label="−"
-          accessibilityLabel={removeLabel}
-          onPress={onRemove}
-          size={scale.step}
-          borderColor={palette.control}
-          color={palette.controlText}
-        />
+      {/* The score takes whatever the name leaves, with the + level with it at
+          the left edge and the − at the right. */}
+      <View style={[styles.scoreRow, { paddingHorizontal: scale.gutter * 0.6 }]}>
         <StepButton
           label="+"
           accessibilityLabel={addLabel}
@@ -141,6 +121,29 @@ const BoardSide = memo(function BoardSide({
           size={scale.step}
           borderColor={accent}
           color={accent}
+        />
+        <View style={styles.scoreBox}>
+          <Text
+            accessibilityLabel={`${scoreLabel}: ${score}`}
+            numberOfLines={1}
+            style={{
+              fontFamily: DISPLAY,
+              fontSize: scoreSize,
+              lineHeight: scoreSize * 0.88,
+              color: palette.text,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {score}
+          </Text>
+        </View>
+        <StepButton
+          label="−"
+          accessibilityLabel={removeLabel}
+          onPress={onRemove}
+          size={scale.step}
+          borderColor={palette.control}
+          color={palette.controlText}
         />
       </View>
     </View>
@@ -157,8 +160,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   head: { alignItems: 'center', alignSelf: 'stretch' },
-  scoreBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  steps: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  scoreRow: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center' },
+  scoreBox: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
 });
 
 export default BoardSide;
