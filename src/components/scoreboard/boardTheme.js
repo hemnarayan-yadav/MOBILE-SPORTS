@@ -122,19 +122,19 @@ export function boardScale({ width, height }) {
     gutter: Math.round(short * OVERSCAN),
     gutterV: Math.round(short * OVERSCAN * 0.5),
     logo: Math.round(short * 0.095),
-    pill: Math.round(short * 0.04),
-    clock: Math.round(short * 0.15),
+    pill: Math.round(short * 0.055),
+    clock: Math.round(short * 0.18),
     ring,
     // Sized from the ring rather than the screen, so the number always sits
     // inside its own circle whatever the screen is.
-    raidNumber: Math.round(ring * 0.42),
+    raidNumber: Math.round(ring * 0.52),
     raidLabel: Math.round(short * 0.026),
     teamName: Math.round(short * 0.082),
     // The biggest thing on the board by a distance, because it is the one
     // thing being read from the far side of a ground. The card lays itself
-    // out name-top / score-middle / buttons-bottom, so this takes the space
-    // the three of them used to share.
-    score: Math.round(short * 0.46),
+    // out name on top and the score below it, flanked by its + and −, so the
+    // score takes all the height the name leaves.
+    score: Math.round(short * 0.56),
     label: Math.round(short * 0.026),
     // A tap target never shrinks below what a thumb needs.
     control: Math.max(40, Math.round(short * 0.085)),
