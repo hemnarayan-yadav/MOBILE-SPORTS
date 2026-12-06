@@ -14,14 +14,16 @@
 // is three taps, which is one rule to remember instead of three buttons to aim
 // at — with a minus for the tap that should not have happened.
 //
-import { memo } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const DISPLAY = 'BarlowCondensed_700Bold';
 const QUIET = 0.25;
-// A three-figure score is drawn smaller, so it still fits between its buttons.
-const WIDE_SCORE = 100;
-const WIDE_SCORE_RATIO = 0.78;
+// The widest figure of the display face (its "4") is 0.484 of the type size;
+// with a little to spare, each figure of the score is given this much width. A
+// score that would not fit between its buttons at full size — "10" on a narrow
+// phone, say — is drawn smaller rather than cut short with an ellipsis.
+const FIGURE_WIDTH = 0.52;
 
 function StepButton({ label, accessibilityLabel, onPress, size, borderColor, color }) {
   return (
@@ -63,7 +65,13 @@ const BoardSide = memo(function BoardSide({
   onRename,
 }) {
   const accent = side === 'A' ? palette.teamA : palette.teamB;
-  const scoreSize = score >= WIDE_SCORE ? scale.score * WIDE_SCORE_RATIO : scale.score;
+  // The score's box width, measured once per layout (not per tick or tap).
+  const [boxWidth, setBoxWidth] = useState(0);
+  const onBoxLayout = useCallback((event) => setBoxWidth(event.nativeEvent.layout.width), []);
+  const figures = String(score).length;
+  const scoreSize = boxWidth
+    ? Math.min(scale.score, Math.floor(boxWidth / (figures * FIGURE_WIDTH)))
+    : scale.score;
 
   return (
     <View
@@ -122,10 +130,11 @@ const BoardSide = memo(function BoardSide({
           borderColor={accent}
           color={accent}
         />
-        <View style={styles.scoreBox}>
+        <View style={styles.scoreBox} onLayout={onBoxLayout}>
           <Text
             accessibilityLabel={`${scoreLabel}: ${score}`}
             numberOfLines={1}
+            ellipsizeMode="clip"
             style={{
               fontFamily: DISPLAY,
               fontSize: scoreSize,
