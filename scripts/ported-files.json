@@ -165,7 +165,7 @@
   },
   "src/app/tournament/[id].jsx": {
     "source": "src/pages/public/TournamentDetails.jsx",
-    "sha256": "9ad4addf8b97c1da3387eb363e49ceeffcc5596e06762cf650efd6f344ec4e3d"
+    "sha256": "a11230a37f04370b010f932e164c93063447a85c4f8492d57f70097d88839948"
   },
   "src/app/user/create-team.jsx": {
     "source": "src/pages/dashboard/user/CreateTeam.jsx",

@@ -1,8 +1,10 @@
-import { act, configure, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Matches from '../app/(tabs)/matches.jsx';
 import Rankings from '../app/(tabs)/rankings.jsx';
 import Tournaments from '../app/(tabs)/tournaments.jsx';
 import '../i18n/index.js';
+import { createQueryClient } from '../lib/queryClient.js';
 import { useAuthStore } from '../store/authStore.js';
 import { fakeApi, ok, renderWithQuery, resetSession } from './helpers.jsx';
 
@@ -18,10 +20,20 @@ const mockTabs = {
   },
 };
 
+// The tab's own params, which stay on the route until a screen changes them.
+let mockParams = {};
+const mockRouter = {
+  push: jest.fn(),
+  back: jest.fn(),
+  setParams: jest.fn((next) => {
+    mockParams = { ...mockParams, ...next };
+  }),
+};
+
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useRouter: () => mockRouter,
   useNavigation: () => mockTabs,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   Redirect: () => null,
 }));
 
@@ -66,6 +78,8 @@ beforeEach(() => {
   resetSession();
   mockTabs.state = { index: 0, routes: [{ key: 'this' }, { key: 'other' }] };
   mockTabs.listeners.clear();
+  mockParams = {};
+  mockRouter.setParams.mockClear();
   liveMatches = [];
   api = fakeApi(({ url, params }) => {
     if (url === '/matches') return ok(page(params.status === 'live' ? liveMatches : [match('completed')]));
@@ -134,5 +148,36 @@ describe('the Rankings tab', () => {
     expect(screen.getByLabelText('Filters')).toBeTruthy();
     expect(screen.queryByLabelText(/^Remove/)).toBeNull();
     await waitFor(() => expect(lastCall('/rankings/players')).toMatchObject({ state: '', district: '' }));
+  });
+
+  it('opens on the team standings when a link asks, and forgets it once left', async () => {
+    mockParams = { tab: 'teams' };
+    await renderWithQuery(<Rankings />);
+    expect(selected('Team standings')).toBe(true);
+    await waitFor(() => expect(api.calls.some((call) => call.url === '/rankings/teams')).toBe(true));
+    expect(mockRouter.setParams).toHaveBeenCalledWith({ tab: undefined });
+
+    await switchTab();
+    await waitFor(() => expect(selected('Best raider')).toBe(true));
+  });
+
+  it('moves an open tab to the board a link asks for', async () => {
+    const client = createQueryClient();
+    client.setDefaultOptions({ queries: { retry: false, gcTime: Infinity } });
+    const wrapper = ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const view = await render(<Rankings />, { wrapper });
+    expect(selected('Best raider')).toBe(true);
+    mockParams = { tab: 'teams' };
+    await view.rerender(<Rankings />);
+    await waitFor(() => expect(selected('Team standings')).toBe(true));
+  });
+
+  it('opens on the first board when a link names none it knows', async () => {
+    mockParams = { tab: 'nonsense' };
+    await renderWithQuery(<Rankings />);
+    expect(selected('Best raider')).toBe(true);
+    expect(mockRouter.setParams).not.toHaveBeenCalled();
   });
 });
