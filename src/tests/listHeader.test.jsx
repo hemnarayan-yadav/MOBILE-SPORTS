@@ -42,7 +42,7 @@ describe('the top of a list screen', () => {
   });
 
   it.each([
-    ['Live & upcoming matches', Matches, '7 matches'],
+    ['Matches', Matches, '7 matches'],
     ['Tournaments', Tournaments, '7 tournaments'],
   ])('%s is a tab, so it has no way back', async (title, Screen, count) => {
     await renderWithQuery(<Screen />);

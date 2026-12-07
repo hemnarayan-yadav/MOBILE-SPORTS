@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import MaintenanceGate from '../components/common/MaintenanceGate.jsx';
 import NoticeHost from '../components/common/NoticeHost.jsx';
+import OtaUpdater from '../components/common/OtaUpdater.jsx';
 import UpdateGate from '../components/common/UpdateGate.jsx';
 import { useAccountPrompts } from '../hooks/useAccountPrompts.js';
 import { useAppVisits } from '../hooks/useAppVisits.js';
@@ -16,7 +17,7 @@ import { useBoardUsage } from '../hooks/useBoardUsage.js';
 import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
 import { useLoginGate } from '../hooks/useLoginGate.js';
 import { useNotificationSocket } from '../hooks/useNotificationSocket.js';
-import { useOtaUpdate } from '../hooks/useOtaUpdate.js';
+import { PUBLIC_RESTARTABLE } from '../hooks/useOtaUpdate.js';
 import { useNotificationTaps, usePushFirstAsk, usePushRegistration } from '../hooks/usePush.js';
 import i18n from '../i18n/index.js';
 import { startAppLifecycle } from '../lib/appLifecycle.js';
@@ -53,7 +54,6 @@ function SessionBootstrap() {
   useAuthBootstrap();
   useLoginGate();
   useInAppUpdate();
-  useOtaUpdate();
   useAccountPrompts();
   usePushFirstAsk();
   usePushRegistration();
@@ -108,6 +108,9 @@ export default function RootLayout() {
           </MaintenanceGate>
         </UpdateGate>
         <NoticeHost />
+        {/* Over everything, notices included, while an update downloads and
+            the app restarts into it. */}
+        <OtaUpdater restartable={PUBLIC_RESTARTABLE} />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

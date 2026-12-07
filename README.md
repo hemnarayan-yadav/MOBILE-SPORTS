@@ -71,7 +71,7 @@ KHELSCORE_APP=control npx expo start --dev-client --clear        # bash
 $env:KHELSCORE_APP='control'; npx expo start --dev-client --clear  # PowerShell
 ```
 
-Switching app on one Metro needs `--clear`: the route tree is fixed when files are transformed. Its EAS project is not created yet (`KHELSCORE_APP=control npx eas-cli init`, then its id goes into `APPS.control.easProjectId`); until then it has no OTA updates and no EAS build profile.
+Switching app on one Metro needs `--clear`: the route tree is fixed when files are transformed. Its EAS project is `@khelscore/khelscore-control` (`APPS.control.easProjectId`). It takes over-the-air updates the way the public app does, but never restarts into one while a match is being set up or scored (`src/hooks/useOtaUpdate.js`).
 
 ## Conventions
 

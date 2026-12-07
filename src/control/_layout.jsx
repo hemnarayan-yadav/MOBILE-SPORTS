@@ -1,9 +1,11 @@
 // KhelScore Control — the organisers' app (KHELSCORE_APP=control, app.config.js).
 // This directory is its whole route tree: expo-router bundles only the screens
 // under it, so none of the public app's screens or start-up work (push, the
-// sign-in prompts, OTA and store-update checks) is part of this app. Everything
-// below the routes — API client, socket, i18n, theme, the shared components —
-// is the same src/ the public app uses.
+// sign-in prompts, store-update checks) is part of this app. Over-the-air
+// updates are (owner, 2026-12-07), and never restart it while a match is being
+// set up or scored (hooks/useOtaUpdate.js). Everything below the routes — API
+// client, socket, i18n, theme, the shared components — is the same src/ the
+// public app uses.
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -12,9 +14,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import OtaUpdater from '../components/common/OtaUpdater.jsx';
 import NotOrganiser from '../components/control/auth/NotOrganiser.jsx';
 import { useAuthBootstrap } from '../hooks/useAuthBootstrap.js';
 import { isOrganiser, useControlGate } from '../hooks/useControlGate.js';
+import { CONTROL_RESTARTABLE } from '../hooks/useOtaUpdate.js';
 import i18n from '../i18n/index.js';
 import { startAppLifecycle } from '../lib/appLifecycle.js';
 import { liveStorageDriver } from '../lib/liveStorageDriver.js';
@@ -82,6 +86,7 @@ export default function ControlLayout() {
             <Stack.Screen name="match/[id]/index" options={{ animation: 'none' }} />
           </Stack>
         )}
+        <OtaUpdater restartable={CONTROL_RESTARTABLE} />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

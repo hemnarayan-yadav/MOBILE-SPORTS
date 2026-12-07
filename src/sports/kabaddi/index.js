@@ -22,6 +22,7 @@ const TEAM_STAT_ROWS = Object.freeze([
   'tacklePoints',
   'allOutPoints',
   'technicalPoints',
+  'extraPoints',
   'superRaids',
   'superTackles',
 ]);

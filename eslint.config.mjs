@@ -24,6 +24,9 @@ const reactNativeGlobals = {
   clearInterval: 'readonly',
   requestAnimationFrame: 'readonly',
   cancelAnimationFrame: 'readonly',
+  // Installed with the timers (Libraries/Core/setUpTimers); the live store tells
+  // its listeners in one with it.
+  queueMicrotask: 'readonly',
   // Installed by Expo's runtime (expo/src/winter); the ported scoring engine
   // copies its state with it.
   structuredClone: 'readonly',

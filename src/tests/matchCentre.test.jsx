@@ -4,8 +4,9 @@
 const mockSocket = { connected: true };
 jest.mock('../hooks/useMatchSocket.js', () => ({ useMatchSocket: () => mockSocket }));
 
-import { configure, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, configure, fireEvent, screen, within } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { Dimensions } from 'react-native';
 import MatchScreen from '../app/match/[id].jsx';
 import { getSportUI } from '../sports/index.js';
 import completed from './fixtures/match-completed.json';
@@ -65,6 +66,26 @@ describe('live match', () => {
     expect(within(row).getByText('2')).toBeTruthy();
   });
 
+  // The points the other side gave away, so the rows add up to the score.
+  it('shows the extra points the snapshot counts', async () => {
+    const counted = structuredClone(live);
+    counted.live.teamStats.A.extraPoints = 0;
+    counted.live.teamStats.B.extraPoints = 0;
+    await openMatch(counted);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
+    expect(
+      screen.getByLabelText(`Extra points: ${live.teamA.shortName} 0, ${live.teamB.shortName} 0`),
+    ).toBeTruthy();
+  });
+
+  // A snapshot from a server older than the row: nothing to show, not a 0.
+  it('leaves out a statistic the snapshot does not carry', async () => {
+    await openMatch(live);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
+    expect(screen.getByLabelText(/^Technical points:/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Extra points:/)).toBeNull();
+  });
+
   // The controller's two corrections. Neither scores anything, so the feed has
   // to say in words what was changed.
   it('reads the controller’s corrections in the feed', async () => {
@@ -88,10 +109,90 @@ describe('live match', () => {
     ).toBeTruthy();
   });
 
+  // Owner, 2026-12-07: with team A's raider on the mat the board said "Next
+  // raid: A". The engine moves `nextRaidingTeam` on only when the raid ends.
+  it('names the other side as next while a raid is on', async () => {
+    expect(live.live.currentRaid.team).toBe(live.live.nextRaidingTeam);
+    await openMatch(live);
+    expect(screen.getByText(`Next raid: ${live.teamB.shortName}`)).toBeTruthy();
+    expect(screen.queryByText(`Next raid: ${live.teamA.shortName}`)).toBeNull();
+  });
+
+  it('puts do-or-die on the raid being played', async () => {
+    const doOrDie = structuredClone(live);
+    doOrDie.live.teams.A.doOrDieNext = true;
+    await openMatch(doOrDie);
+    const raider = nameOf(live, live.live.currentRaid.raider);
+    expect(screen.getByText(`${raider} is raiding · Do-or-die`)).toBeTruthy();
+    expect(screen.getByText(`Next raid: ${live.teamB.shortName}`)).toBeTruthy();
+  });
+
+  // Owner, 2026-12-07: "SONA is raiding", nothing more — no seconds counted.
+  it('names the raider on the mat, with no seconds', async () => {
+    await openMatch(live);
+    const line = screen.getByTestId('raid-status');
+    const raider = nameOf(live, live.live.currentRaid.raider);
+    expect(within(line).getByText(`${raider} is raiding`)).toBeTruthy();
+    expect(screen.queryByText(/^\d+s$/)).toBeNull();
+  });
+
+  it('keeps the raiding line on the board between raids', async () => {
+    const between = structuredClone(live);
+    between.live.currentRaid = null;
+    between.live.nextRaidingTeam = 'B';
+    await openMatch(between);
+    const line = screen.getByTestId('raid-status');
+    expect(within(line).getByText('Waiting for the raid')).toBeTruthy();
+    expect(screen.queryByText(/^\d+s$/)).toBeNull();
+    expect(screen.getByText(`Next raid: ${live.teamB.shortName}`)).toBeTruthy();
+  });
+
+  it('leaves time added to or taken off the half out of the feed', async () => {
+    const extended = structuredClone(live);
+    extended.live.events = [
+      ...extended.live.events,
+      { type: 'half_extended', half: 1, seconds: 30, at: '2026-09-15T10:12:00.000Z' },
+      { type: 'half_extended', half: 1, seconds: -5, at: '2026-09-15T10:13:00.000Z' },
+    ];
+    await openMatch(extended);
+    expect(screen.queryByText('Time changed')).toBeNull();
+  });
+
+  it('waits for the first raid, not for a match already on', async () => {
+    await openMatch({ ...live, live: { ...live.live, raids: [], events: [], currentRaid: null } });
+    expect(
+      screen.getByText('The raid feed will appear here once the first raid is played.'),
+    ).toBeTruthy();
+  });
+
   it('says when the live connection is being restored', async () => {
     mockSocket.connected = false;
     await openMatch(live);
     expect(screen.getByText('Reconnecting…')).toBeTruthy();
+  });
+
+  // The score and the tabs stay put while the feed under them scrolls.
+  it('scrolls the section alone, under a board that stays put', async () => {
+    await openMatch(live);
+    const section = screen.getByTestId('match-sections');
+    const raid2 = live.live.raids.find((r) => r.raidNumber === 2);
+    expect(within(section).getByText(`Empty raid by ${nameOf(live, raid2.raider)}.`)).toBeTruthy();
+    const score = `${live.teamA.name} 2, ${live.teamB.name} 1`;
+    expect(screen.getByLabelText(score)).toBeTruthy();
+    expect(within(section).queryByLabelText(score)).toBeNull();
+    expect(within(section).queryByRole('tab', { name: 'Lineups' })).toBeNull();
+  });
+
+  it('scrolls as one page on a screen too short to pin the board', async () => {
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, height: 640 } });
+    try {
+      await openMatch(live);
+      expect(screen.queryByTestId('match-sections')).toBeNull();
+      expect(screen.getByLabelText(`${live.teamA.name} 2, ${live.teamB.name} 1`)).toBeTruthy();
+    } finally {
+      await act(async () => Dimensions.set({ window }));
+    }
   });
 });
 
@@ -132,6 +233,13 @@ describe('completed match', () => {
     await openMatch({ ...completed, winner: null, isTie: true, teamBScore: completed.teamAScore });
     expect(screen.queryByText('Winner')).toBeNull();
     expect(screen.getAllByText('Match tied').length).toBeGreaterThan(0);
+  });
+
+  // A result entered afterwards: there is no feed to wait for.
+  it('says when a match kept no raid-by-raid record', async () => {
+    await openMatch({ ...completed, live: { ...completed.live, raids: [], events: [] } });
+    expect(screen.getByText('No raid-by-raid record was kept for this match.')).toBeTruthy();
+    expect(screen.queryByText(/once the first raid/)).toBeNull();
   });
 });
 

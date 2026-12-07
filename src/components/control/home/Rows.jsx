@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { RADII, SPACING } from '../../../theme/tokens.js';
 import { useTheme } from '../../../theme/useTheme.js';
-import { formatDate, formatDateTime } from '../../../utils/format.js';
+import { formatDateRange, formatDateTime } from '../../../utils/format.js';
 import AppText from '../../common/AppText.jsx';
 
 function Row({ onPress, title, lines, status, live = false }) {
@@ -56,10 +56,7 @@ export function MatchRow({ match }) {
 export function TournamentRow({ tournament }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const dates = [tournament.startDate, tournament.endDate]
-    .filter(Boolean)
-    .map(formatDate)
-    .join(' – ');
+  const dates = formatDateRange(tournament.startDate, tournament.endDate);
   return (
     <Row
       onPress={() => router.push(`/tournament/${tournament.id}`)}
