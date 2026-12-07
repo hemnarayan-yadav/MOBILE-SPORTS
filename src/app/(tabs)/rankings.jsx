@@ -1,8 +1,8 @@
 // Rankings — adapted from frontend/src/pages/public/Rankings.jsx: the three
 // player leaderboards and team standings, all-time or for one tournament.
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ const LIMIT = 50;
 const TEAMS = 'teams';
 const ALL_TIME = '';
 const ANYWHERE = Object.freeze({ state: '', district: '' });
+const isBoard = (id) => id === TEAMS || LEADERBOARD_CATEGORIES.includes(id);
 
 function Result({ query, isEmpty, emptyTitle, emptyHint, children }) {
   const { t } = useTranslation();
@@ -54,7 +55,16 @@ function RankingBoards() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const [tab, setTab] = useState(LEADERBOARD_CATEGORIES[0]);
+  // A link may name the board to open on (`/rankings?tab=teams`, from Home's
+  // Top teams). It is read once and then taken off the route: the tab keeps its
+  // params, so left there it would open every later visit on that board too.
+  const { tab: asked } = useLocalSearchParams();
+  const [tab, setTab] = useState(() => (isBoard(asked) ? asked : LEADERBOARD_CATEGORIES[0]));
+  useEffect(() => {
+    if (!isBoard(asked)) return;
+    setTab(asked);
+    router.setParams({ tab: undefined });
+  }, [asked, router]);
   const [tournamentId, setTournamentId] = useState(ALL_TIME);
   // Every state until the reader picks one (owner, 2026-11-30); it used to open
   // on their own district.

@@ -101,7 +101,8 @@ function Overview({ tournament }) {
 
 function Fixtures({ tournamentId }) {
   const { t } = useTranslation();
-  const params = { tournament: tournamentId, limit: FIXTURES_LIMIT, order: 'asc' };
+  // No order: the server puts live first, then the next fixtures, then results.
+  const params = { tournament: tournamentId, limit: FIXTURES_LIMIT };
   const query = useQuery({
     queryKey: qk.matches.list(params),
     queryFn: () => matchesApi.list(params),

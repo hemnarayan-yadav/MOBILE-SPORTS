@@ -407,7 +407,12 @@ function TopTeamsSection({ rows }) {
   const { t } = useTranslation();
   if (!rows?.length) return null;
   return (
-    <Section title={t('home.topTeamsTitle')} actionTo="/rankings" actionLabel={t('common.viewAll')}>
+    // Into the team standings, not the first player board (owner, 2026-12-07).
+    <Section
+      title={t('home.topTeamsTitle')}
+      actionTo="/rankings?tab=teams"
+      actionLabel={t('common.viewAll')}
+    >
       <StandingsTable rows={rows.slice(0, TOP_TEAMS_LIMIT)} />
     </Section>
   );
