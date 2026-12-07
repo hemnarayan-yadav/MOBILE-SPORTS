@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { matchesApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
@@ -37,9 +37,14 @@ const TABS_BY_STATUS = Object.freeze({
   cancelled: ['overview'],
 });
 const SUMMARY_FEED_ITEMS = 5;
+// The score, Follow and the tabs stay on screen and only the section under them
+// scrolls. A window shorter than this would leave that section a sliver, so
+// there the page scrolls as one: a small phone, or the app in split screen.
+const PINNED_HEADER_MIN_HEIGHT = 700;
 
-function MatchView({ match, connected }) {
+function MatchView({ match, connected, topBar }) {
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
   const tabs = TABS_BY_STATUS[match.status] ?? TABS_BY_STATUS.cancelled;
   const [chosenTab, setTab] = useState(null);
   const tab = tabs.includes(chosenTab) ? chosenTab : tabs[0];
@@ -47,8 +52,9 @@ function MatchView({ match, connected }) {
   const directory = useMemo(() => sport.matchDirectory(match), [sport, match]);
   const timeline = useMemo(() => sport.buildTimeline(match.live), [sport, match.live]);
 
-  return (
+  const header = (
     <>
+      {topBar}
       <ScoreBoard match={match} directory={directory} />
       <View style={styles.actions}>
         <FollowButton targetType="match" targetId={match.id} />
@@ -62,6 +68,10 @@ function MatchView({ match, connected }) {
         onChange={setTab}
         label={t('match.sections')}
       />
+    </>
+  );
+  const section = (
+    <>
       {tab === 'feed' ? <RaidFeed match={match} timeline={timeline} directory={directory} /> : null}
       {tab === 'lineups' ? <Lineups match={match} /> : null}
       {tab === 'stats' ? (
@@ -88,6 +98,24 @@ function MatchView({ match, connected }) {
       {match.status !== 'upcoming' && tab !== 'overview' ? <MatchInfo match={match} /> : null}
     </>
   );
+
+  if (height < PINNED_HEADER_MIN_HEIGHT) {
+    return (
+      <ScrollView contentContainerStyle={styles.content}>
+        {header}
+        {section}
+      </ScrollView>
+    );
+  }
+  return (
+    <>
+      <View style={styles.header}>{header}</View>
+      {/* Keyed by tab, so every section opens at its top. */}
+      <ScrollView key={tab} testID="match-sections" contentContainerStyle={styles.section}>
+        {section}
+      </ScrollView>
+    </>
+  );
 }
 
 export default function MatchScreen() {
@@ -97,36 +125,43 @@ export default function MatchScreen() {
   const query = useQuery({ queryKey: qk.matches.detail(id), queryFn: () => matchesApi.get(id) });
   const { connected } = useMatchSocket(id, { viewer: true });
 
-  let body = <LoadingState />;
+  const match = query.data;
+  const matchTitle = match ? `${match.teamA?.name ?? ''} vs ${match.teamB?.name ?? ''}`.trim() : '';
+  const topBar = (
+    <View style={styles.topBar}>
+      <BackHeader />
+      {match ? (
+        <ShareButton
+          path={`/match/${match.id}`}
+          title={matchTitle}
+          label={t('match.shareLabel', { name: matchTitle })}
+        />
+      ) : null}
+    </View>
+  );
+
+  let state = null;
   if (query.isError) {
-    body =
+    state =
       query.error?.status === 404 ? (
         <EmptyState title={t('errors.notFound')} />
       ) : (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       );
-  } else if (query.data) {
-    body = <MatchView match={query.data} connected={connected} />;
+  } else if (!match) {
+    state = <LoadingState />;
   }
-
-  const match = query.data;
-  const matchTitle = match ? `${match.teamA?.name ?? ''} vs ${match.teamB?.name ?? ''}`.trim() : '';
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.topBar}>
-          <BackHeader />
-          {match ? (
-            <ShareButton
-              path={`/match/${match.id}`}
-              title={matchTitle}
-              label={t('match.shareLabel', { name: matchTitle })}
-            />
-          ) : null}
-        </View>
-        {body}
-      </ScrollView>
+      {state ? (
+        <ScrollView contentContainerStyle={styles.content}>
+          {topBar}
+          {state}
+        </ScrollView>
+      ) : (
+        <MatchView match={match} connected={connected} topBar={topBar} />
+      )}
     </SafeAreaView>
   );
 }
@@ -135,5 +170,12 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   screen: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
+  header: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.md,
+    gap: SPACING.md,
+  },
+  section: { paddingHorizontal: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxl },
   actions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
 });

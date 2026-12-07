@@ -14,7 +14,7 @@ import { tournamentsApi } from '../../../api/tournaments.api.js';
 import { SPACING } from '../../../theme/tokens.js';
 import { apiErrorText } from '../../../utils/apiErrors.js';
 import { APPROVED_TEAMS_PARAMS, TOURNAMENT_TRANSITIONS } from '../../../utils/constants.js';
-import { formatDate } from '../../../utils/format.js';
+import { formatDateRange } from '../../../utils/format.js';
 import AppText from '../../common/AppText.jsx';
 import Button from '../../common/Button.jsx';
 import Screen from '../../common/Screen.jsx';
@@ -76,7 +76,7 @@ export default function TournamentScreen({ tournamentId }) {
   }
 
   const item = tournament.data;
-  const dates = [item.startDate, item.endDate].filter(Boolean).map(formatDate).join(' – ');
+  const dates = formatDateRange(item.startDate, item.endDate);
   const nextSteps = TOURNAMENT_TRANSITIONS[item.status] ?? [];
   const teamList = teams.data?.items ?? [];
   const locked = LOCKED_STATUSES.includes(item.status);

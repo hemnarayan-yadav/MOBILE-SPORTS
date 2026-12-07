@@ -39,8 +39,19 @@ export const hasUnsavedLiveWork = unsavedWork;
 // for all of them, told on every change to any session.
 const workListeners = new Set();
 
+// Told a moment later, once for a burst of changes. A session can change while
+// a screen is rendering — the console creates its own during its first render
+// (`liveSessionFor`) — and a listener setting React state right there would be
+// updating another component in the middle of the console's render.
+let workNoticeQueued = false;
+
 const notifyWork = () => {
-  for (const listener of workListeners) listener();
+  if (workNoticeQueued) return;
+  workNoticeQueued = true;
+  queueMicrotask(() => {
+    workNoticeQueued = false;
+    for (const listener of workListeners) listener();
+  });
 };
 
 export function subscribeLiveWork(listener) {

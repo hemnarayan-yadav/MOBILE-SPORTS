@@ -133,4 +133,11 @@ describe('a tournament card', () => {
     await renderWithQuery(<TournamentCard tournament={tournament({ status: 'ongoing' })} />);
     expect(screen.queryByText(/Winner:/)).toBeNull();
   });
+
+  it('gives a one-day tournament its day once', async () => {
+    const day = '2026-10-03T06:30:00.000Z';
+    await renderWithQuery(<TournamentCard tournament={tournament({ startDate: day, endDate: day })} />);
+    expect(screen.getByText('3 Oct 2026')).toBeTruthy();
+    expect(screen.queryByText(/ – /)).toBeNull();
+  });
 });

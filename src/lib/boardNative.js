@@ -8,7 +8,7 @@
 // the rotation, without the backlight held, and with Share quietly absent.
 //
 // So each module is loaded on demand inside a `try`, the way
-// `hooks/useInAppUpdate.js` already loads its own. Importing them at the top of
+// `lib/playUpdates.js` loads the Play update library. Importing them at the top of
 // a screen would throw while the module is being evaluated —
 // `TurboModuleRegistry.getEnforcing(…) could not be found` — and take the whole
 // screen down with it.
