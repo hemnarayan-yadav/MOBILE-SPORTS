@@ -28,7 +28,8 @@ const WEB_PAGES = Object.freeze([
 
 const openWebPage = (path) => WebBrowser.openBrowserAsync(`${env.SITE_URL}${path}`);
 
-function Row({ label, onPress, hint }) {
+// A line between rows, not under the last: the card's own edge closes the list.
+function Row({ label, onPress, hint, last = false }) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -38,6 +39,7 @@ function Row({ label, onPress, hint }) {
       style={({ pressed }) => [
         styles.row,
         { opacity: pressed ? 0.7 : 1, borderBottomColor: colors.border },
+        last && styles.lastRow,
       ]}
     >
       <AppText weight="semibold" style={styles.flex}>
@@ -90,8 +92,13 @@ export default function More() {
           {t('nav.more')}
         </AppText>
         <Card>
-          {appRows.map(([path, label]) => (
-            <Row key={path} label={t(label)} onPress={() => router.push(path)} />
+          {appRows.map(([path, label], index) => (
+            <Row
+              key={path}
+              label={t(label)}
+              last={index === appRows.length - 1}
+              onPress={() => router.push(path)}
+            />
           ))}
         </Card>
         <Card>
@@ -108,11 +115,12 @@ export default function More() {
           {t('app.onWebsite')}
         </AppText>
         <Card>
-          {WEB_PAGES.map(([path, label]) => (
+          {WEB_PAGES.map(([path, label], index) => (
             <Row
               key={path}
               label={t(label)}
               hint={t('app.onWebsite')}
+              last={index === WEB_PAGES.length - 1}
               onPress={() => openWebPage(path)}
             />
           ))}
@@ -132,5 +140,6 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH + 4,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  lastRow: { borderBottomWidth: 0 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
 });

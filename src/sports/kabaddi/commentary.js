@@ -5,13 +5,28 @@
 
 const other = (side) => (side === 'A' ? 'B' : 'A');
 
+// Events the engine records that the feed does not show. An all-out is folded
+// into the raid that caused it; time added to or taken off a half is the
+// controller keeping the clock right, not something that happened on the mat
+// (owner, 2026-12-07). Both stay in the log — the score and undo are built
+// from it — so this is a choice of what to show, and it reaches every match
+// already played.
+export const FEED_HIDDEN_EVENTS = Object.freeze(['all_out', 'half_extended']);
+
 export function buildTimeline(live) {
   if (!live) return [];
   const raids = live.raids.map((raid) => ({ kind: 'raid', key: `raid-${raid.raidNumber}`, at: raid.at, half: raid.half, raid }));
   const events = live.events
-    .filter((event) => event.type !== 'all_out')
+    .filter((event) => !FEED_HIDDEN_EVENTS.includes(event.type))
     .map((event, index) => ({ kind: 'event', key: `event-${index}-${event.type}`, at: event.at, half: event.half, event }));
   return [...raids, ...events].sort((a, b) => new Date(b.at) - new Date(a.at));
+}
+
+// The side whose raid comes next. While a raid is on, the engine still names
+// that raid's side as next — it moves on only when the raid ends — so the
+// viewer looks past it: raids alternate, and the defending side goes next.
+export function nextRaidSide(live) {
+  return live.currentRaid ? other(live.currentRaid.team) : live.nextRaidingTeam;
 }
 
 function raidSentence(raid, { t, playerName, teamName }) {
@@ -75,12 +90,6 @@ export function describeEvent(event, { t, playerName, teamName }) {
       return t('commentary.raidCancelled');
     case 'next_raid_override':
       return t('commentary.nextRaidOverride', { team });
-    // The controller adds time to the half, or takes some back; the event
-    // carries what was actually applied, negative for a cut.
-    case 'half_extended':
-      return (event.seconds ?? 0) < 0
-        ? t('commentary.halfShortened', { count: -event.seconds })
-        : t('commentary.halfExtended', { count: event.seconds ?? 0 });
     // Village matches finish on one last raid the referee calls for.
     case 'last_raid_allowed':
       return t('commentary.lastRaidAllowed');

@@ -11,6 +11,12 @@ function format(value, options) {
 }
 
 export const formatDate = (value) => format(value, { dateStyle: 'medium' });
+
+// The days something runs, as one date when it starts and ends on the same day:
+// "3 Oct 2026", not "3 Oct 2026 – 3 Oct 2026".
+export const formatDateRange = (start, end) =>
+  [...new Set([start, end].filter(Boolean).map(formatDate))].join(' – ');
+
 export const formatDateTime = (value) => format(value, { dateStyle: 'medium', timeStyle: 'short' });
 export const formatTime = (value) => format(value, { timeStyle: 'short' });
 export const formatDay = (value) => format(value, { weekday: 'short', day: 'numeric', month: 'short' });

@@ -48,7 +48,11 @@ export function RaidFeed({ match, timeline, directory, limit }) {
   const { colors } = useTheme();
   const sport = getSportUI(match.sport);
   const items = limit ? timeline.slice(0, limit) : timeline;
-  if (items.length === 0) return <Muted>{t('live.feedEmpty')}</Muted>;
+  // Before the first raid of a live match the feed is still to come; a match
+  // finished without live scoring (a result entered afterwards) has none.
+  if (items.length === 0) {
+    return <Muted>{t(match.status === 'completed' ? 'live.feedNone' : 'live.feedEmpty')}</Muted>;
+  }
   const context = { t, ...directory };
   return (
     <View style={styles.feed} accessibilityLiveRegion="polite">
@@ -126,14 +130,14 @@ function LineupColumn({ match, side }) {
         const state = stateOf(entry.player.id);
         return (
           <PlayerLink key={entry.player.id} id={entry.player.id} style={styles.lineupRow}>
-            <AppText variant="score" tone="brandStrong" style={styles.jersey}>
+            <AppText variant="score" tone="brandStrong" numberOfLines={1} style={styles.jersey}>
               {entry.jerseyNumber}
             </AppText>
             <AppText weight="semibold" numberOfLines={1} style={styles.flex}>
               {entry.player.name}
               {entry.isMatchCaptain ? ' (C)' : ''}
             </AppText>
-            <PlayingRoleBadge role={entry.playingRole} />
+            <PlayingRoleBadge role={entry.playingRole} style={styles.rowBadge} />
             {state ? (
               <View
                 style={[styles.stateDot, { backgroundColor: dot[state] }]}
@@ -198,13 +202,13 @@ function SquadPreview({ teamId }) {
       </AppText>
       {list.map((member) => (
         <View key={member.player.id} style={styles.lineupRow}>
-          <AppText variant="score" tone="brandStrong" style={styles.jersey}>
+          <AppText variant="score" tone="brandStrong" numberOfLines={1} style={styles.jersey}>
             {member.jerseyNumber}
           </AppText>
           <AppText numberOfLines={1} style={styles.flex}>
             {member.player.name}
           </AppText>
-          <PlayingRoleBadge role={member.playingRole} />
+          <PlayingRoleBadge role={member.playingRole} style={styles.rowBadge} />
         </View>
       ))}
     </Card>
@@ -224,7 +228,9 @@ export function TeamStatsCompare({ match }) {
   const { colors } = useTheme();
   const teamStats = match.live?.teamStats;
   if (!teamStats) return null;
-  const rows = getSportUI(match.sport).teamStatRows;
+  // A statistic the snapshot does not carry (a server older than the row) is
+  // left out, not shown as a 0 nobody counted.
+  const rows = getSportUI(match.sport).teamStatRows.filter((key) => key in teamStats.A);
   return (
     <Card>
       <View style={styles.compareHead}>
@@ -390,7 +396,10 @@ const styles = StyleSheet.create({
   group: { gap: SPACING.xs },
   teamTitle: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   lineupRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: 40 },
-  jersey: { width: 32, textAlign: 'center' },
+  // Wide enough for three figures (jerseys run 1–999) in the score face.
+  jersey: { width: 44, textAlign: 'center' },
+  // The badge keeps to its own height; in a row it sits level with the name.
+  rowBadge: { alignSelf: 'center' },
   stateDot: { width: 10, height: 10, borderRadius: 5 },
   compareHead: { flexDirection: 'row', justifyContent: 'space-between' },
   compareRow: { gap: 4 },

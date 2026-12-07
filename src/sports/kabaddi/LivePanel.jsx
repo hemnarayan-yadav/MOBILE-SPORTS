@@ -1,19 +1,15 @@
 // Kabaddi's part of the live scoreboard: who is on court, who raids next (and
-// whether it is do-or-die), and the raid clock. Adapted from CourtStrip in
-// frontend/src/components/match/MatchBits.jsx and ViewerRaidClock in
-// frontend/src/components/live/RaidClock.jsx.
+// whether it is do-or-die), and who is raiding. Adapted from CourtStrip in
+// frontend/src/components/match/MatchBits.jsx and ViewerRaidStatus in
+// frontend/src/components/live/RaidStatus.jsx.
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AppText from '../../components/common/AppText.jsx';
-import { useNow } from '../../hooks/useNow.js';
-import { serverNow } from '../../lib/serverClock.js';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { KABADDI } from '../../utils/constants.js';
-import { clockRemainingSeconds } from '../../utils/format.js';
+import { nextRaidSide } from './commentary.js';
 
-const LOW_SECONDS = 5;
-const RAID_TICK_MS = 250;
 const DOT = 10;
 
 // Seven slots per side: filled while on court, hollow while out.
@@ -42,47 +38,31 @@ function CourtStrip({ team, onCourt, out, align }) {
   );
 }
 
-// Seconds left on the raid, ticking in server time inside this component only.
-function RaidClock({ currentRaid, raidSeconds, directory }) {
+// Who is raiding. It stays on the board for the whole live match (owner,
+// 2026-12-07) and counts no seconds — "SONA is raiding", nothing more (owner,
+// the same day) — so no timer runs for it.
+function RaidStatus({ currentRaid, directory, doOrDie }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const now = useNow(RAID_TICK_MS, Boolean(currentRaid?.runningSince));
-  if (!currentRaid) return null;
-  const remaining = clockRemainingSeconds(currentRaid, raidSeconds, serverNow(now));
-  const ratio = raidSeconds > 0 ? remaining / raidSeconds : 0;
-  const low = remaining <= LOW_SECONDS;
+  const label = currentRaid
+    ? t('live.raiding', { player: directory.playerName(currentRaid.raider) })
+    : t('live.raidWaiting');
   return (
-    <View style={[styles.raid, { backgroundColor: colors.ink2 }]} accessibilityRole="timer">
-      <View style={styles.raidHead}>
-        <AppText
-          variant="small"
-          weight="semibold"
-          tone="onInk"
-          numberOfLines={1}
-          style={styles.flex}
-        >
-          {t('live.raiding', { player: directory.playerName(currentRaid.raider) })}
-        </AppText>
-        <AppText
-          variant="clock"
-          tone={low ? 'live' : 'onInk'}
-        >{`${Math.ceil(remaining)}s`}</AppText>
-      </View>
-      <View style={[styles.track, { backgroundColor: colors.ink }]}>
-        <View
-          style={[
-            styles.bar,
-            { width: `${ratio * 100}%`, backgroundColor: low ? colors.live : colors.brand },
-          ]}
-        />
-      </View>
+    <View style={[styles.raid, { backgroundColor: colors.ink2 }]} testID="raid-status">
+      <AppText weight="semibold" tone="onInk" numberOfLines={1} style={!currentRaid && styles.idle}>
+        {label}
+        {doOrDie ? ` · ${t('live.doOrDie')}` : ''}
+      </AppText>
     </View>
   );
 }
 
+// "Next" is the raid after the one being played (nextRaidSide); the raid on
+// now carries its own do-or-die in the raiding line.
 export default function LivePanel({ match, live, directory }) {
   const { t } = useTranslation();
-  const next = live.nextRaidingTeam;
+  const next = nextRaidSide(live);
+  const current = live.currentRaid;
   return (
     <View style={styles.panel}>
       <View style={styles.row}>
@@ -102,10 +82,10 @@ export default function LivePanel({ match, live, directory }) {
           align="right"
         />
       </View>
-      <RaidClock
-        currentRaid={live.currentRaid}
-        raidSeconds={live.rules.raidClockSeconds}
+      <RaidStatus
+        currentRaid={current}
         directory={directory}
+        doOrDie={Boolean(current && live.teams[current.team]?.doOrDieNext)}
       />
     </View>
   );
@@ -123,9 +103,6 @@ const styles = StyleSheet.create({
   right: { justifyContent: 'flex-end' },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
   next: { flex: 1, textAlign: 'center' },
-  raid: { borderRadius: RADII.md, padding: SPACING.md, gap: SPACING.sm },
-  raidHead: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  flex: { flex: 1 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: 3 },
+  raid: { borderRadius: RADII.md, padding: SPACING.md },
+  idle: { opacity: 0.6 },
 });

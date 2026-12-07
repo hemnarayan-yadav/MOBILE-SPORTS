@@ -8,7 +8,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { IMAGE_WIDTH, sizedImage } from '../../utils/image.js';
-import { formatDate, formatNumber, formatPercent } from '../../utils/format.js';
+import { formatDateRange, formatNumber, formatPercent } from '../../utils/format.js';
 import { locationLabel } from '../../utils/india.js';
 import { medalOf, rankRing, rankTone } from '../../utils/medals.js';
 import AppText from '../common/AppText.jsx';
@@ -18,8 +18,7 @@ import RankFrame from '../ranking/RankFrame.jsx';
 import TeamCrest from '../team/TeamCrest.jsx';
 import { ChampionLine } from './ChampionBanner.jsx';
 
-const dateRange = (tournament) =>
-  `${formatDate(tournament.startDate)} – ${formatDate(tournament.endDate)}`;
+const dateRange = (tournament) => formatDateRange(tournament.startDate, tournament.endDate);
 const place = (item) => [item.venue, item.city].filter(Boolean).join(', ');
 
 // The mat's lines, drawn faintly across the band of a competition without a banner.
@@ -183,9 +182,9 @@ const formDescription = (t, form) =>
     ? `, ${t('standings.formLabel', { results: form.map((result) => t(`team.formLetter.${result}`)).join(', ') })}`
     : '';
 
-// Points table: # · team (with its form under the name) · P W L · points (ties
-// and score difference are in each row's accessible description, as the web
-// hides them on phones).
+// Points table: # · team (with its form under the name) · P W L T · points (the
+// score difference is in each row's accessible description, as the web hides it
+// on phones).
 // The champion of a completed tournament (`championId`) wears a WINNER badge
 // under its name — the final decides it, so it need not be the table's first.
 export function StandingsTable({ rows, championId }) {
@@ -196,6 +195,7 @@ export function StandingsTable({ rows, championId }) {
     ['played', 'P'],
     ['won', 'W'],
     ['lost', 'L'],
+    ['tied', 'T'],
   ];
   return (
     <View style={[styles.table, { backgroundColor: colors.surface, borderColor: colors.border }]}>

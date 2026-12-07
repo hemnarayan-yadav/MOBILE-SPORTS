@@ -150,8 +150,9 @@ module.exports = () => {
     owner: 'khelscore',
     version: app.version,
     // Over-the-air updates (hooks/useOtaUpdate.js). A JavaScript change is
-    // published with `eas update` and the app downloads it by itself; only a
-    // change to the native project still needs a Play Store release.
+    // published with `eas update`; the app downloads it by itself and restarts
+    // into it. Only a change to the native project still needs a Play Store
+    // release.
     //
     // `version` above is also the runtime version: an update only reaches a
     // build whose version name matches, so JavaScript that expects a native
@@ -175,7 +176,9 @@ module.exports = () => {
     updates: {
       ...(app.easProjectId && { url: `https://u.expo.dev/${app.easProjectId}` }),
       // The app never waits on the network to start: whatever is already on
-      // the phone runs now, and anything newer applies at the next start.
+      // the phone runs now, and anything newer that the launch check finds is
+      // put on once it has downloaded (hooks/useOtaUpdate.js). Native config —
+      // changing it would take a store build.
       fallbackToCacheTimeout: 0,
     },
     scheme,

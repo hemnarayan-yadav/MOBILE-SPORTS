@@ -38,3 +38,18 @@ describe('the points table form', () => {
     expect(team.props.accessibilityLabel).toMatch(/ 6$/);
   });
 });
+
+describe('the points table columns', () => {
+  // A tie is a result of its own: counted beside the wins and the losses, so
+  // the three add up to the matches played.
+  it('counts the ties in a column of their own', async () => {
+    const tied = { ...row(1, undefined), played: 9, won: 4, lost: 3, tied: 2, points: 10 };
+    await renderWithQuery(<StandingsTable rows={[tied]} />);
+    expect(screen.getByLabelText('Tied')).toBeTruthy();
+    const numbers = within(screen.getByRole('button'))
+      .getAllByText(/^\d+$/)
+      .map((node) => String(node.props.children));
+    // The rank, then played, won, lost, tied, and the points.
+    expect(numbers).toEqual(['1', '9', '4', '3', '2', '10']);
+  });
+});

@@ -15,13 +15,13 @@ const ROLE_TOKENS = Object.freeze({
   all_rounder: 'allrounder',
 });
 
-export function PlayingRoleBadge({ role }) {
+export function PlayingRoleBadge({ role, style }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const color = colors[ROLE_TOKENS[role]];
   if (!color) return null;
   return (
-    <View style={[styles.role, { borderColor: color }]}>
+    <View style={[styles.role, { borderColor: color }, style]}>
       <AppText variant="label" weight="semibold" style={{ color }}>
         {t(`playingRole.${role}`)}
       </AppText>
