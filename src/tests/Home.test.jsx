@@ -131,6 +131,41 @@ describe('Home (famous people)', () => {
   });
 });
 
+describe('Home (top teams)', () => {
+  it('opens the team standings from "View all", not the first player board', async () => {
+    const row = {
+      rank: 1,
+      team: { id: 't1', name: 'Shiva Raiders', shortName: 'SR' },
+      played: 5,
+      won: 3,
+      lost: 2,
+      tied: 0,
+      scoreDiff: 12,
+      points: 6,
+    };
+    mobileApi.home.mockResolvedValue(homeWith({ topTeams: [row] }));
+    await renderHome();
+
+    await settled();
+    // The last of the screen's sections: the list draws it once scrolled to.
+    const list = screen.getByLabelText('Home');
+    await fireEvent(list, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+    });
+    await fireEvent(list, 'contentSizeChange', 400, 5000);
+    await fireEvent.scroll(list, {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 4000 },
+        contentSize: { width: 400, height: 5000 },
+        layoutMeasurement: { width: 400, height: 800 },
+      },
+    });
+    expect(await screen.findByText('Top teams')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'View all ›' }));
+    expect(router.push).toHaveBeenCalledWith('/rankings?tab=teams');
+  });
+});
+
 describe('Home (tabs that come and go)', () => {
   it('hides a tab with nothing in it, and shows no strip for a single tab', async () => {
     mobileApi.home.mockResolvedValue(
