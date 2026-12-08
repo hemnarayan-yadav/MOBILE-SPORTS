@@ -1,6 +1,8 @@
 // Adapted from frontend/src/components/common/ImageField.jsx: pick an image and
 // it uploads (POST /media/upload) unchanged — no crop, no client-side
 // processing, as on the web. Use with react-hook-form's <Controller>.
+// `announceUpload={false}` leaves the "Uploaded" message to a caller that saves
+// the picture itself and says so (the profile photo).
 //
 // The preview frame says nothing about the file: the upload keeps the picture's
 // own size and aspect ratio. Logos are contained so none of the mark is cut
@@ -46,6 +48,7 @@ export default function ImageField({
   onChange,
   onUploaded,
   error,
+  announceUpload = true,
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -62,7 +65,7 @@ export default function ImageField({
       // The whole asset, for a caller that wants more than the URL (a team
       // logo's suggested accent colour), as on the web.
       onUploaded?.(asset);
-      notify.success(t('media.uploaded'));
+      if (announceUpload) notify.success(t('media.uploaded'));
     },
     onError: (failure) => notify.error(apiErrorText(t, failure)),
   });

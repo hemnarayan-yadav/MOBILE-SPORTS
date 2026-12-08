@@ -1,10 +1,12 @@
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { version: '0.1.0', android: { package: 'in.khelscore.app.dev' } } },
 }));
 
 import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { launchImageLibraryAsync } from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -12,6 +14,7 @@ import { Linking, Platform, Text } from 'react-native';
 import Profile from '../app/dashboard/profile.jsx';
 import UpdateGate from '../components/common/UpdateGate.jsx';
 import { AUTH_STATUS, useAuthStore } from '../store/authStore.js';
+import { useNoticeStore } from '../store/noticeStore.js';
 import { REFRESH_KEY, fail, fakeApi, ok, renderWithQuery, resetSession } from './helpers.jsx';
 
 configure({ asyncUtilTimeout: 5000 });
@@ -47,6 +50,8 @@ const PROFILE = {
   },
   profileState: { profileComplete: true, missingFields: [] },
 };
+const UPLOADED = 'https://cdn.test/me.jpg';
+const notice = () => useNoticeStore.getState().notice?.message;
 let api;
 
 beforeEach(() => {
@@ -61,6 +66,9 @@ function profileApi(account = PROFILE) {
     if (url === '/users/me') return ok(account);
     if (url === '/otp/config') return ok({ available: true, flow: 'code', channel: 'whatsapp' });
     if (url === '/media/config') return ok({ enabled: true, maxImageMb: 5, maxVideoMb: 50 });
+    if (url === '/media/upload') return ok({ url: UPLOADED }, 201);
+    const jersey = url.match(/^\/teams\/(\w+)\/jersey$/);
+    if (method === 'patch' && jersey) return ok({ teamId: jersey[1], jerseyNumber: body.jerseyNumber });
     if (method === 'patch' && url === '/users/me/notification-preferences') {
       return ok({
         ...account,
@@ -139,8 +147,10 @@ describe('Profile', () => {
         weightKg: 72,
         dob: '1999-04-21',
       });
-      // The number is only ever changed through its own OTP flow.
+      // The number is only ever changed through its own OTP flow, and the
+      // photo saves on its own.
       expect(call.body.phone).toBeUndefined();
+      expect(call.body.avatarUrl).toBeUndefined();
     });
   });
 
@@ -231,6 +241,101 @@ describe('Profile', () => {
 // Deleting the account from the app (M4). Google Play requires the app itself
 // to offer it, so the whole flow is here. Mobile confirms deletion with an OTP
 // to the number on the account — the password confirmation path is gone.
+// The photo is not part of the details form: picking or removing it saves it
+// straight away (owner, 2026-12-08).
+describe('Profile photo', () => {
+  const patches = () => api.calls.filter((c) => c.method === 'patch' && c.url === '/users/me');
+
+  it('saves a picked photo at once, with no Save button in between', async () => {
+    useAuthStore.getState().setSession({ user: PROFILE, accessToken: 'at' });
+    api = profileApi();
+    launchImageLibraryAsync.mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///me.jpg', mimeType: 'image/jpeg', fileName: 'me.jpg', fileSize: 1000 }],
+    });
+    await renderWithQuery(<Profile />);
+
+    const upload = await screen.findByRole('button', { name: 'Upload' });
+    await waitFor(() => expect(upload).toBeEnabled());
+    await fireEvent.press(upload);
+
+    await waitFor(() => expect(patches()).toHaveLength(1));
+    expect(patches()[0].body).toEqual({ avatarUrl: UPLOADED });
+    await waitFor(() => expect(notice()).toBe('Photo saved'));
+  });
+
+  it('removes the photo at once, and leaves what is typed in the form alone', async () => {
+    const withPhoto = { ...PROFILE, avatarUrl: UPLOADED };
+    useAuthStore.getState().setSession({ user: withPhoto, accessToken: 'at' });
+    api = profileApi(withPhoto);
+    await renderWithQuery(<Profile />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '72');
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => expect(patches()).toHaveLength(1));
+    expect(patches()[0].body).toEqual({ avatarUrl: '' });
+    await waitFor(() => expect(notice()).toBe('Photo removed'));
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('72');
+  });
+});
+
+// A player sets the number they wear in each of their teams on the profile.
+describe('My teams', () => {
+  const TEAMS = [
+    { team: { id: 't1', name: 'Durg Tigers', logoUrl: null }, jerseyNumber: '07' },
+    { team: { id: 't2', name: 'Bhilai Bulls', logoUrl: null }, jerseyNumber: '10' },
+  ];
+  const withTeams = (teams) => ({ ...PROFILE, profile: { ...PROFILE.profile, jerseyNumber: '24', teams } });
+
+  it('lists each team with the number worn there, apart from the profile number', async () => {
+    const account = withTeams(TEAMS);
+    useAuthStore.getState().setSession({ user: account, accessToken: 'at' });
+    api = profileApi(account);
+    await renderWithQuery(<Profile />);
+
+    expect((await screen.findByLabelText('Shirt number in Durg Tigers')).props.value).toBe('07');
+    expect(screen.getByLabelText('Shirt number in Bhilai Bulls').props.value).toBe('10');
+    expect(screen.getByLabelText('Jersey number').props.value).toBe('24');
+  });
+
+  it("saves one team's number on its own", async () => {
+    const account = withTeams(TEAMS);
+    useAuthStore.getState().setSession({ user: account, accessToken: 'at' });
+    api = profileApi(account);
+    await renderWithQuery(<Profile />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Shirt number in Bhilai Bulls'), '9');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save Bhilai Bulls' }));
+
+    await waitFor(() => expect(notice()).toBe('Bhilai Bulls: number 9 saved'));
+    const saves = api.calls.filter((c) => c.method === 'patch' && c.url.endsWith('/jersey'));
+    expect(saves).toEqual([expect.objectContaining({ url: '/teams/t2/jersey', body: { jerseyNumber: '9' } })]);
+  });
+
+  it('refuses a number that is not a jersey number, and sends nothing', async () => {
+    const account = withTeams(TEAMS);
+    useAuthStore.getState().setSession({ user: account, accessToken: 'at' });
+    api = profileApi(account);
+    await renderWithQuery(<Profile />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Shirt number in Durg Tigers'), 'ab');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save Durg Tigers' }));
+
+    await waitFor(() => expect(screen.getByText('Jersey number must be 1 to 3 digits')).toBeTruthy());
+    expect(api.calls.some((c) => c.url.endsWith('/jersey'))).toBe(false);
+  });
+
+  it('shows no team section for a player in no squad', async () => {
+    useAuthStore.getState().setSession({ user: withTeams([]), accessToken: 'at' });
+    api = profileApi(withTeams([]));
+    await renderWithQuery(<Profile />);
+
+    await screen.findByLabelText('Jersey number');
+    expect(screen.queryByText('My teams')).toBeNull();
+  });
+});
+
 describe('Delete account', () => {
   const openSheet = async () => {
     const buttons = await screen.findAllByRole('button', { name: 'Delete my account' });

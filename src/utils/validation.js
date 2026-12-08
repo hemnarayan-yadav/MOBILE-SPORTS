@@ -199,7 +199,8 @@ export function profileSchemaFor(role, { hasPhone = false, hasEmail = false, cur
       name: personNameField(currentName),
       email: mustKeepEmail ? emailField : optionalField(emailField),
       phone: mustKeepPhone ? requiredPhoneField : optionalField(phoneField),
-      avatarUrl: optionalField(urlField),
+      // The photo is not part of this form: it saves the moment it is uploaded
+      // (app/dashboard/profile.jsx, PhotoSection).
       // The player half of the account (PATCH /users/me writes it to the
       // player profile). An organiser has no player profile, so the form does
       // not show these and the schema does not ask for them.
@@ -264,6 +265,8 @@ export const playerProfileSchemaFor = (currentName) =>
   withLocation(z.object({ name: personNameField(currentName), ...profileFields }));
 export const playerProfileSchema = playerProfileSchemaFor();
 export const membershipSchema = z.object({ jerseyNumber: jerseyField, playingRole: roleField });
+// The number a player wears in one of their own squads (profile, My teams).
+export const ownJerseySchema = z.object({ jerseyNumber: jerseyField });
 
 // A player who has no account yet, added straight into the squad
 // (POST /teams/:teamId/players/direct). Name, number and jersey are required;

@@ -26,10 +26,11 @@ import TeamInvitations from '../../components/team/TeamInvitations.jsx';
 import TeamJoinRequests from '../../components/team/TeamJoinRequests.jsx';
 import { openInvitations, useTeamInvitations } from '../../hooks/useTeamInvitations.js';
 import { useTeamJoinRequests } from '../../hooks/useTeamJoinRequests.js';
+import { useAuthStore } from '../../store/authStore.js';
 import { notify } from '../../store/noticeStore.js';
 import { SPACING } from '../../theme/tokens.js';
 import { apiErrorText } from '../../utils/apiErrors.js';
-import { KABADDI } from '../../utils/constants.js';
+import { KABADDI, TEAM_ADMIN_ROLES } from '../../utils/constants.js';
 import { blankToNull } from '../../utils/validation.js';
 
 const OPTIONAL_PROFILE_FIELDS = ['photoUrl', 'dob', 'hometown', 'bio'];
@@ -85,6 +86,9 @@ function PlayingSeven({ team, onSaved }) {
 // demand because the squad list does not carry the whole profile.
 function EditProfileSheet({ playerId, onClose, onSaved }) {
   const { t } = useTranslation();
+  // A player with an account sets their own photo; a Manager or Super Admin may
+  // still replace it (the API's rule, players.service.updatePlayer).
+  const canReplaceOwnPhoto = useAuthStore((s) => TEAM_ADMIN_ROLES.includes(s.user?.role));
   const player = useQuery({
     queryKey: qk.players.detail(playerId),
     queryFn: () => playersApi.get(playerId),
@@ -108,6 +112,7 @@ function EditProfileSheet({ playerId, onClose, onSaved }) {
         <PlayerForm
           mode="profile"
           defaultValues={toPlayerFormValues(player.data)}
+          photoLocked={player.data.isClaimed === true && !canReplaceOwnPhoto}
           onSubmit={(values) => save.mutate(values)}
           submitting={save.isPending}
           submitLabel={t('common.saveChanges')}
