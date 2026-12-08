@@ -49,7 +49,7 @@
   },
   "src/api/teams.api.js": {
     "source": "src/api/teams.api.js",
-    "sha256": "0c04249c3d4bbb34dbd4cdd9c1c934de441f914f6a79dfc2a1c7d81ca8e2abcf"
+    "sha256": "df140ef001922e9c4ffe58779446a1b7c6056887bd4ff6f07027d339381b5e28"
   },
   "src/api/tournaments.api.js": {
     "source": "src/api/tournaments.api.js",
@@ -97,7 +97,7 @@
   },
   "src/app/captain/squad.jsx": {
     "source": "src/pages/dashboard/captain/SquadManagement.jsx",
-    "sha256": "76a7c4fb8b7ef9b5855b45e123819da14c9842b2dd6a542e01ee0a2544bdcb5e"
+    "sha256": "a6f52732e698ed0224ad8900613cdee69eb8838be46ea9df532b26a0033336f4"
   },
   "src/app/captain/team.jsx": {
     "source": "src/pages/dashboard/captain/CaptainPages.jsx",
@@ -117,7 +117,7 @@
   },
   "src/app/dashboard/profile.jsx": {
     "source": "src/pages/dashboard/Profile.jsx",
-    "sha256": "964620326a5d3862fa03e4d33a25bd1622fcc76aa6751032880e4d653c4d1b98"
+    "sha256": "5faeb1bb85586181b2f6f81a42024d45630a74125b8d60c3900750e2af021a8e"
   },
   "src/app/join/[token].jsx": {
     "source": "src/pages/public/JoinTeam.jsx",
@@ -209,7 +209,7 @@
   },
   "src/components/common/ImageField.jsx": {
     "source": "src/components/common/ImageField.jsx",
-    "sha256": "7d10aa4763a41826aafd284a30d0fa1dcf0cf3dd2f0fbae90ea9f521c6c38a40"
+    "sha256": "5deb532571b8848d6421c8683542cbb22a5e828e130cda11ad840453faf0730b"
   },
   "src/components/common/Layout.jsx": {
     "source": "src/components/common/Layout.jsx",
@@ -269,7 +269,7 @@
   },
   "src/components/player/PlayerForm.jsx": {
     "source": "src/components/player/PlayerForm.jsx",
-    "sha256": "d9143690ef2362ff41eeb6c01d8f8ce7509e1f8e25aaa4accc2b8ac22d55f7a3"
+    "sha256": "1742a1f3754490fda156b229f3cfb240d8dcd16232379a220e88a257b79a4aab"
   },
   "src/components/player/formPoints.js": {
     "source": "src/components/player/formPoints.js",
@@ -577,7 +577,7 @@
   },
   "src/utils/validation.js": {
     "source": "src/utils/validation.js",
-    "sha256": "653d351a059a6b9f57c3fd56ce3c1d847c896825b6aa170bae439bffd922bfac"
+    "sha256": "591c4266505de798b2f46e8253da76fd491a2def674c584652af900098d4038a"
   },
   "src/lib/boardCalls.js": {
     "source": "src/scoreboard/boardCalls.js",

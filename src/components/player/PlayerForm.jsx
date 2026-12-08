@@ -19,6 +19,7 @@ import {
   toLocationValues,
 } from '../../utils/validation.js';
 import AppText from '../common/AppText.jsx';
+import Avatar from '../common/Avatar.jsx';
 import Button from '../common/Button.jsx';
 import DateField from '../common/DateField.jsx';
 import ImageField from '../common/ImageField.jsx';
@@ -84,12 +85,29 @@ function Field({ control, name, label, hint, error, ...inputProps }) {
   );
 }
 
+// A player with an account sets their own photo, so a captain sees it but
+// cannot change it.
+function LockedPhoto({ src, name }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.lockedPhoto}>
+      <Avatar src={src || null} name={name} size="lg" />
+      <AppText variant="small" tone="muted" style={styles.flex}>
+        {t('player.photoOwn')}
+      </AppText>
+    </View>
+  );
+}
+
+// photoLocked shows the photo without letting it change, and leaves it out of
+// what is sent.
 export default function PlayerForm({
   mode = 'profile',
   defaultValues,
   onSubmit,
   submitting,
   submitLabel,
+  photoLocked = false,
 }) {
   const { t } = useTranslation();
   const initial = defaultValues ?? {
@@ -117,10 +135,15 @@ export default function PlayerForm({
 
   // The form holds the location flat; the API takes it nested. The jersey-only
   // and invite forms never show it, and their endpoints refuse an extra field.
-  const submit = ({ state, district, ...values }) =>
-    onSubmit(
-      showProfile ? { ...values, location: toLocationPayload({ state, district }) } : values,
-    );
+  // A locked photo is the player's own and is never sent.
+  const submit = ({ state, district, ...values }) => {
+    if (!showProfile) return onSubmit(values);
+    const { photoUrl: _lockedPhoto, ...withoutPhoto } = values;
+    return onSubmit({
+      ...(photoLocked ? withoutPhoto : values),
+      location: toLocationPayload({ state, district }),
+    });
+  };
 
   return (
     <View style={styles.form}>
@@ -166,21 +189,25 @@ export default function PlayerForm({
       ) : null}
       {showProfile ? (
         <>
-          <Controller
-            control={control}
-            name="photoUrl"
-            render={({ field }) => (
-              <ImageField
-                label={t('player.photo')}
-                kind="player_photo"
-                round
-                name={watch('name')}
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.photoUrl}
-              />
-            )}
-          />
+          {photoLocked ? (
+            <LockedPhoto src={initial.photoUrl} name={initial.name} />
+          ) : (
+            <Controller
+              control={control}
+              name="photoUrl"
+              render={({ field }) => (
+                <ImageField
+                  label={t('player.photo')}
+                  kind="player_photo"
+                  round
+                  name={watch('name')}
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.photoUrl}
+                />
+              )}
+            />
+          )}
           {/* The bounds are the API's own rule (players.validation.js accepts
               an age from 10 to 60), so the calendar cannot offer a date the
               server would refuse. */}
@@ -248,5 +275,7 @@ export default function PlayerForm({
 const styles = StyleSheet.create({
   form: { gap: SPACING.md },
   role: { gap: SPACING.xs },
+  lockedPhoto: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  flex: { flex: 1 },
   textarea: { minHeight: 80, textAlignVertical: 'top', paddingTop: SPACING.sm },
 });
