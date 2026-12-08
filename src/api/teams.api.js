@@ -34,6 +34,9 @@ export const teamsApi = {
   // The squad's own player asking to leave, and changing their mind.
   requestLeave: (teamId) => apiClient.post(`/teams/${teamId}/leave`).then(unwrap),
   cancelLeave: (teamId) => apiClient.delete(`/teams/${teamId}/leave`).then(unwrap),
+  // The signed-in player's own number in one of their squads.
+  setOwnJersey: (teamId, jerseyNumber) =>
+    apiClient.patch(`/teams/${teamId}/jersey`, { jerseyNumber }).then(unwrap),
   // The captain turning a leave request down; the player stays in the squad.
   declineLeave: (teamId, playerId) =>
     apiClient.delete(`/teams/${teamId}/players/${playerId}/leave-request`).then(unwrap),

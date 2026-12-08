@@ -1,5 +1,6 @@
 {
   "common": {
+    "save": "सेव करें",
     "loading": "लोड हो रहा है...",
     "error": "कुछ गड़बड़ हो गई",
     "errorHint": "अपना इंटरनेट देखें और फिर से कोशिश करें।",
@@ -404,7 +405,8 @@
     "captainRequired": "खिलाड़ियों में से एक को कप्तान चुनें",
     "captainNotUnique": "टीम में सिर्फ़ एक ही कप्तान होता है",
     "captainNotEligible": "यह खिलाड़ी कप्तान नहीं बन सकता — शायद वह पहले से किसी टीम का कप्तान है।",
-    "teamMembersRequired": "टीम में कम से कम एक खिलाड़ी जोड़ें"
+    "teamMembersRequired": "टीम में कम से कम एक खिलाड़ी जोड़ें",
+    "playerSetsOwnPhoto": "यह खिलाड़ी अपनी फ़ोटो खुद लगाता है"
   },
   "approvals": {
     "remove": "हटाएँ",
@@ -464,7 +466,7 @@
     "emailResetHint": "आपके ईमेल पर वन-टाइम कोड भेजेंगे, फिर नया पासवर्ड सेट करें।",
     "emailResetSubmit": "वेरिफाई करके पासवर्ड बदलें",
     "useAnotherPhone": "नंबर बदलें",
-    "jerseyHint": "वह नंबर जिससे आप पहचाने जाते हैं। टीम में खेलने वाला नंबर आपका कप्तान तय करता है।"
+    "jerseyHint": "वह नंबर जिससे आप पहचाने जाते हैं। हर टीम के लिए अलग नंबर बाद में अपनी प्रोफ़ाइल पर रख सकते हैं।"
   },
   "otp": {
     "title": "कोड डालें",
@@ -540,7 +542,14 @@
       "phone": "मोबाइल नंबर",
       "email": "ईमेल",
       "jerseyNumber": "जर्सी नंबर"
-    }
+    },
+    "photoSaved": "फ़ोटो सेव हो गई",
+    "photoRemoved": "फ़ोटो हटा दी गई",
+    "photoHint": "चुनते ही सेव हो जाती है। आपकी टीमों, मैचों और रैंकिंग में यही फ़ोटो दिखेगी।",
+    "myTeams": "मेरी टीमें",
+    "myTeamsHint": "हर टीम में आपका जर्सी नंबर। यहाँ रखा नंबर सिर्फ़ उसी टीम के लिए है; कप्तान भी इसे बदल सकता है।",
+    "teamJerseySaved": "{{team}}: नंबर {{number}} सेव हो गया",
+    "teamJerseyLabel": "{{team}} में जर्सी नंबर"
   },
   "location": {
     "state": "राज्य",
@@ -814,29 +823,9 @@
       },
       "soundOn": "आवाज़ चालू है",
       "soundOff": "आवाज़ बंद है",
-      "voices": "अनाउंसमेंट",
-      "playVoice": "आवाज़ {{number}} चलाएँ, {{name}}",
-      "voice": {
-        "oneMinute": "1 मिनट",
-        "secondHalfStart": "दूसरा हाफ़ शुरू",
-        "threeMinutes": "3 मिनट",
-        "allOut": "ऑल आउट",
-        "halfTime": "हाफ़-टाइम",
-        "injuryTimeout": "इंजरी टाइमआउट",
-        "lastPlayer": "आख़िरी खिलाड़ी",
-        "lastRaid": "आख़िरी रेड",
-        "lastRaidOfHalf": "हाफ़ की आख़िरी रेड",
-        "matchEnd": "मैच खत्म",
-        "reviewSuccess": "रिव्यू सफल",
-        "reviewUnsuccess": "रिव्यू असफल",
-        "scoresLevel": "स्कोर बराबर",
-        "substitution": "सब्स्टिट्यूशन",
-        "superRaid": "सुपर रेड",
-        "superTackle": "सुपर टैकल",
-        "timeoutEnd": "टाइमआउट खत्म",
-        "timeoutStart": "टाइमआउट शुरू",
-        "tossDone": "टॉस हो गया"
-      }
+      "entrySong": "एंट्री गाना: चलाने के लिए दो बार दबाएँ",
+      "home": "होम स्क्रीन",
+      "homeLine": "Free Scoreboard"
     },
     "signInLabel": "साइन इन",
     "accountLabel": "अकाउंट",
@@ -1263,7 +1252,8 @@
     "formNoteBelow_one": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} कम",
     "formNoteBelow_other": "{{date}}: {{count}} पॉइंट · औसत से {{diff}} कम",
     "formNoteEqual_one": "{{date}}: {{count}} पॉइंट · ठीक औसत पर",
-    "formNoteEqual_other": "{{date}}: {{count}} पॉइंट · ठीक औसत पर"
+    "formNoteEqual_other": "{{date}}: {{count}} पॉइंट · ठीक औसत पर",
+    "photoOwn": "यह खिलाड़ी अपनी फ़ोटो खुद लगाता है।"
   },
   "jerseys": {
     "title": "टूर्नामेंट जर्सी नंबर",

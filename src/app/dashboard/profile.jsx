@@ -1,5 +1,5 @@
-// My profile — adapted from frontend/src/pages/dashboard/Profile.jsx: details
-// and photo, the email (confirmed by code), the phone (changed only through
+// My profile — adapted from frontend/src/pages/dashboard/Profile.jsx: the photo
+// (saved the moment it is picked), details, the number worn in each team, the email (confirmed by code), the phone (changed only through
 // OTP), notification preferences, language and theme, and signing out.
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,8 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { authApi } from '../../api/auth.api.js';
 import { qk } from '../../api/queryKeys.js';
+import { teamsApi } from '../../api/teams.api.js';
 import { usersApi } from '../../api/users.api.js';
 import AppText from '../../components/common/AppText.jsx';
+import Avatar from '../../components/common/Avatar.jsx';
 import Button from '../../components/common/Button.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 import { LanguageSwitcher, ThemeToggle } from '../../components/common/Controls.jsx';
@@ -23,7 +25,7 @@ import Screen from '../../components/common/Screen.jsx';
 import StateDistrictFields from '../../components/common/StateDistrictFields.jsx';
 import Sheet from '../../components/common/Sheet.jsx';
 import { ErrorState, LoadingState } from '../../components/common/States.jsx';
-import TextField from '../../components/common/TextField.jsx';
+import TextField, { FieldMessages } from '../../components/common/TextField.jsx';
 import { env } from '../../config/env.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePushPermission } from '../../hooks/usePush.js';
@@ -40,6 +42,7 @@ import { JERSEY_MAX_LENGTH, ORGANISER_ROLES, OTP_CHANNELS, ROLES } from '../../u
 import { formatPhone, splitPhone } from '../../utils/countries.js';
 import {
   changePhoneSchema,
+  ownJerseySchema,
   profileSchemaFor,
   toLocationPayload,
   toLocationValues,
@@ -87,7 +90,6 @@ function toFormValues(account) {
     name: account.name,
     email: account.email ?? '',
     phone: account.phone ?? '',
-    avatarUrl: account.avatarUrl ?? '',
     jerseyNumber: toText(player.jerseyNumber),
     heightCm: toText(player.heightCm),
     weightKg: toText(player.weightKg),
@@ -95,6 +97,11 @@ function toFormValues(account) {
     ...toLocationValues(account.location),
   };
 }
+
+// The details form starts again from the server's values whenever those values
+// change — after its own save — but not when something it does not edit is saved
+// beside it (the photo, a squad number), which would throw away what is typed.
+const formKeyOf = (account) => JSON.stringify(toFormValues(account));
 
 // Keeps the auth store and the cached profile in step after any account edit.
 function useApplyProfile() {
@@ -163,6 +170,123 @@ function SavedJerseys({ numbers, current, onPick }) {
   );
 }
 
+// The photo saves the moment it is picked or removed (owner, 2026-12-08): it is
+// not part of the details form, so no Save button stands between the two. For a
+// player it is the photo every squad, match and ranking shows, in every team
+// (backend players/playerPhoto.js).
+function PhotoSection({ profile }) {
+  const { t } = useTranslation();
+  const applyProfile = useApplyProfile();
+  const save = useMutation({
+    mutationFn: (avatarUrl) => usersApi.updateMe({ avatarUrl }),
+    onSuccess: (updated) => {
+      applyProfile(updated);
+      notify.success(t(updated.avatarUrl ? 'profile.photoSaved' : 'profile.photoRemoved'));
+    },
+    onError: (error) => notify.error(apiErrorText(t, error)),
+  });
+  // The picture being saved is shown at once; a failed save goes back to the old one.
+  const shown = save.isPending ? save.variables : (profile.avatarUrl ?? '');
+  return (
+    <ImageField
+      label={t('profile.avatarUrl')}
+      hint={ORGANISER_ROLES.includes(profile.role) ? undefined : t('profile.photoHint')}
+      kind="avatar"
+      round
+      name={profile.name}
+      value={shown}
+      onChange={(url) => save.mutate(url)}
+      announceUpload={false}
+    />
+  );
+}
+
+// One squad the player is in, with the number they wear there. The captain can
+// change it too; whichever change is made last stands.
+function TeamJerseyRow({ row }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const queryClient = useQueryClient();
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm({
+    resolver: zodResolver(ownJerseySchema),
+    defaultValues: { jerseyNumber: toText(row.jerseyNumber) },
+  });
+  const save = useMutation({
+    mutationFn: ({ jerseyNumber }) => teamsApi.setOwnJersey(row.team.id, jerseyNumber),
+    onSuccess: ({ jerseyNumber }) => {
+      reset({ jerseyNumber });
+      notify.success(t('profile.teamJerseySaved', { team: row.team.name, number: jerseyNumber }));
+      queryClient.invalidateQueries({ queryKey: qk.me });
+      queryClient.invalidateQueries({ queryKey: qk.teams.detail(row.team.id) });
+    },
+    onError: (error) => notify.error(apiErrorText(t, error)),
+  });
+  return (
+    <View style={styles.teamItem}>
+      <View style={styles.teamRow}>
+        <Avatar src={row.team.logoUrl} name={row.team.name} size="sm" />
+        <AppText weight="semibold" numberOfLines={1} style={styles.flex}>
+          {row.team.name}
+        </AppText>
+        <Controller
+          control={control}
+          name="jerseyNumber"
+          render={({ field }) => (
+            <TextField
+              label={t('profile.teamJerseyLabel', { team: row.team.name })}
+              labelHidden
+              keyboardType="number-pad"
+              maxLength={JERSEY_MAX_LENGTH}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              style={styles.teamJersey}
+              inputStyle={[
+                styles.teamJerseyInput,
+                errors.jerseyNumber && { borderColor: colors.danger },
+              ]}
+            />
+          )}
+        />
+        <Button
+          variant="secondary"
+          disabled={!isDirty}
+          loading={save.isPending}
+          accessibilityLabel={`${t('common.save')} ${row.team.name}`}
+          style={styles.teamSave}
+          onPress={handleSubmit((values) => save.mutate(values))}
+        >
+          {t('common.save')}
+        </Button>
+      </View>
+      {/* Under the row, not under the narrow field, so the message has room. */}
+      <FieldMessages error={errors.jerseyNumber} />
+    </View>
+  );
+}
+
+// The number this player wears in each squad they are in (owner, 2026-12-08):
+// 07 in one team, 10 in another, while the profile keeps the one they are known
+// by. A tournament may still hand out its own.
+function TeamJerseys({ teams }) {
+  const { t } = useTranslation();
+  return (
+    <Section title={t('profile.myTeams')}>
+      <AppText variant="small" tone="muted">
+        {t('profile.myTeamsHint')}
+      </AppText>
+      {teams.map((row) => (
+        <TeamJerseyRow key={row.team.id} row={row} />
+      ))}
+    </Section>
+  );
+}
+
 function ProfileForm({ profile }) {
   const { t } = useTranslation();
   const applyProfile = useApplyProfile();
@@ -200,21 +324,6 @@ function ProfileForm({ profile }) {
 
   return (
     <View style={styles.stack}>
-      <Controller
-        control={control}
-        name="avatarUrl"
-        render={({ field }) => (
-          <ImageField
-            label={t('profile.avatarUrl')}
-            kind="avatar"
-            round
-            name={watch('name')}
-            value={field.value}
-            onChange={(url) => field.onChange(url)}
-            error={errors.avatarUrl}
-          />
-        )}
-      />
       <Controller
         control={control}
         name="name"
@@ -733,10 +842,14 @@ export default function Profile() {
         <>
           <Section title={t('profile.details')}>
             <CompletionStatus profile={profile} />
-            <ProfileForm key={profile.updatedAt} profile={profile} />
+            <PhotoSection profile={profile} />
+            <ProfileForm key={formKeyOf(profile)} profile={profile} />
             <EmailSection profile={profile} />
             <PhoneSection profile={profile} />
           </Section>
+          {profile.profile?.teams?.length > 0 ? (
+            <TeamJerseys teams={profile.profile.teams} />
+          ) : null}
           <Section title={t('profile.notifications')}>
             <NotificationPreferences profile={profile} />
           </Section>
@@ -783,6 +896,13 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   pushBlocked: { gap: SPACING.xs, marginTop: SPACING.xs },
   flex: { flex: 1 },
+  teamItem: { gap: SPACING.xs },
+  teamRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  teamJersey: { width: 72 },
+  teamJerseyInput: { textAlign: 'center' },
+  // A button's label grows to fill it, so beside the team name it is given a
+  // width of its own; otherwise it takes the row and the name has none.
+  teamSave: { width: 96, paddingHorizontal: SPACING.sm },
   savedJerseys: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
   jerseyChip: {
     borderRadius: RADII.full,
