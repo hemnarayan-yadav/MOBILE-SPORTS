@@ -578,5 +578,9 @@
   "src/utils/validation.js": {
     "source": "src/utils/validation.js",
     "sha256": "653d351a059a6b9f57c3fd56ce3c1d847c896825b6aa170bae439bffd922bfac"
+  },
+  "src/lib/boardCalls.js": {
+    "source": "src/scoreboard/boardCalls.js",
+    "sha256": "cbb27655174bf9bca7c62372f89c819c6b371632c4090abd6d10a90f2d9df1df"
   }
 }

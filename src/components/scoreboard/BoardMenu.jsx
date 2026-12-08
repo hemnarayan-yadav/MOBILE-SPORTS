@@ -1,19 +1,16 @@
 // The board's settings menu, opened from the operator's ••• button, after the
 // owner's "menu only" design: the board's settings in a card along the foot of
-// the board. The announcer's calls are not in it — they stay on the board
-// itself (BoardVoices.jsx).
+// the board.
 //
 // It is a card drawn over the board rather than the app's sheet or a modal: no
 // header, nothing dimmed and no slide, so it opens at once and the board stays
-// readable behind it — and it stops short of the calls' row (`keepClear`, the
-// height left free at the foot), so the calls can still be seen and tapped
-// while it is open. A tap elsewhere, or the system back gesture (handled by the
+// readable behind it. A tap elsewhere, or the system back gesture (handled by the
 // board), closes it.
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { stopVoice } from '../../lib/boardSounds.js';
+import { stopCall } from '../../lib/boardSounds.js';
 import { useBoardStore } from '../../store/boardStore.js';
 import { fontFamily } from '../../theme/fonts.js';
 import {
@@ -36,7 +33,6 @@ export default function BoardMenu({
   inPlay,
   phaseAction,
   onNewMatch,
-  keepClear = 0,
 }) {
   const { t, i18n } = useTranslation();
   const theme = useBoardStore((s) => s.theme);
@@ -58,12 +54,12 @@ export default function BoardMenu({
   if (!open) return null;
 
   const toggleSound = () => {
-    if (sound) stopVoice();
+    if (sound) stopCall();
     setSound(!sound);
   };
 
   return (
-    <View style={[styles.root, { bottom: keepClear }]}>
+    <View style={styles.root}>
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={onClose}
@@ -245,7 +241,7 @@ function HalfField({ label, seconds, palette, fonts, onChange }) {
 }
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', top: 0, left: 0, right: 0, justifyContent: 'flex-end' },
+  root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
   foot: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 6 },
   card: {
     borderRadius: 20,
