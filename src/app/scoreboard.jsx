@@ -15,9 +15,11 @@
 // makes "hide the buttons" honest — the controls' height is reserved whether
 // they are drawn or not, so the board on the monitor does not move when they
 // go. Everything is sized from the screen's shorter side and held clear of the
-// edges a television crops. Under it, always shown, runs the row of the
-// announcer's calls (components/scoreboard/BoardVoices.jsx); the settings are
-// behind the operator's ••• (components/scoreboard/BoardMenu.jsx).
+// edges a television crops. The announcer's calls make themselves at the
+// moments they name (lib/boardCalls.js); each team has its entry song beside
+// its name, and the operator's row a home screen
+// (components/scoreboard/BoardScreens.jsx); the settings are behind its •••
+// (components/scoreboard/BoardMenu.jsx).
 //
 // Two looks, from the owner's design: Clean and Night
 // (components/scoreboard/boardTheme.js).
@@ -36,7 +38,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Button from '../components/common/Button.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
@@ -45,13 +47,22 @@ import Sheet from '../components/common/Sheet.jsx';
 import TextField from '../components/common/TextField.jsx';
 import BoardControls from '../components/scoreboard/BoardControls.jsx';
 import BoardMenu from '../components/scoreboard/BoardMenu.jsx';
+import { BoardEntry, BoardHome } from '../components/scoreboard/BoardScreens.jsx';
 import BoardSide from '../components/scoreboard/BoardSide.jsx';
-import BoardVoices, { VOICE_ROW_HEIGHT } from '../components/scoreboard/BoardVoices.jsx';
 import ResultCard from '../components/scoreboard/ResultCard.jsx';
 import { BoardMatchClock, BoardRaidRing } from '../components/scoreboard/BoardClocks.jsx';
 import { boardPalette, boardScale } from '../components/scoreboard/boardTheme.js';
 import { holdScreenOn, lockOrientation, releaseScreen } from '../lib/boardNative.js';
-import { playBoardSound, preloadBoardSounds, releaseBoardSounds } from '../lib/boardSounds.js';
+import { callForClockTap, callForEnding, useTimedCalls } from '../lib/boardCalls.js';
+import {
+  playBoardSound,
+  playCall,
+  playEntry,
+  preloadBoardSounds,
+  releaseBoardSounds,
+  stopCall,
+  stopEntry,
+} from '../lib/boardSounds.js';
 import { watchBoard } from '../lib/boardUsageNotes.js';
 import { shareResultCard } from '../lib/shareResultCard.js';
 import { useAuthStore } from '../store/authStore.js';
@@ -68,9 +79,15 @@ const STEP = 1;
 // How long after the board opens its sounds are loaded: past the first frames.
 const PRELOAD_AFTER_MS = 300;
 
+// Makes a call a tap owes, if it owes one and the board's sound is on.
+function announce(call) {
+  if (call && useBoardStore.getState().sound) playCall(call);
+}
+
 export default function ScoreboardScreen() {
   const { t } = useTranslation();
   const dimensions = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   // That a match was run, noted on this phone only; the app sends it later.
   useEffect(() => watchBoard(useBoardStore, () => useAuthStore.getState().user?.id), []);
@@ -99,14 +116,23 @@ export default function ScoreboardScreen() {
   const [confirmNew, setConfirmNew] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [lit, setLit] = useState(null);
+  const [entrySide, setEntrySide] = useState(null);
+  const [homeOpen, setHomeOpen] = useState(false);
   const cardRef = useRef(null);
   const litTimer = useRef(null);
 
+  useTimedCalls({ phase, clock, halfSeconds, sound });
+
   const palette = useMemo(() => boardPalette(theme), [theme]);
-  // The board is sized from what is left above the calls' row.
+  // Sized from the room inside the safe area the board is drawn in, so a
+  // status bar or a camera cut-out does not push its foot off the screen.
   const scale = useMemo(
-    () => boardScale({ width: dimensions.width, height: dimensions.height - VOICE_ROW_HEIGHT }),
-    [dimensions],
+    () =>
+      boardScale({
+        width: dimensions.width - insets.left - insets.right,
+        height: dimensions.height - insets.top - insets.bottom,
+      }),
+    [dimensions, insets],
   );
   const running = Boolean(clock?.runningSince);
   const inPlay = isInPlay(phase);
@@ -126,9 +152,8 @@ export default function ScoreboardScreen() {
       await lockOrientation(true);
       if (!cancelled) await holdScreenOn(KEEP_AWAKE_TAG);
     })();
-    // Every take loaded just after the board is up, so no tap — a cue or a
-    // call from the row — waits for its file, and opening the board does not
-    // wait for the takes.
+    // Every take loaded just after the board is up, so no tap, call or song
+    // waits for its file, and opening the board does not wait for the takes.
     const preload = setTimeout(preloadBoardSounds, PRELOAD_AFTER_MS);
     return () => {
       cancelled = true;
@@ -187,6 +212,34 @@ export default function ScoreboardScreen() {
   const addB = useCallback(() => addPoint('B', STEP), [addPoint]);
   const removeB = useCallback(() => addPoint('B', -STEP), [addPoint]);
 
+  // The second half's first start is announced; so is a half or a match ended
+  // by hand before its clock ran out (lib/boardCalls.js).
+  const onClockTap = useCallback(() => {
+    const call = callForClockTap(useBoardStore.getState());
+    toggleMatchClock();
+    announce(call);
+  }, [toggleMatchClock]);
+  const endWithCall = useCallback((end) => {
+    const call = callForEnding(useBoardStore.getState(), Date.now());
+    end();
+    announce(call);
+  }, []);
+
+  // A team's entry: its screen comes up, and its song plays while the sound is
+  // on; the screen goes when the song ends or the ✕ is tapped.
+  const openEntry = useCallback((side) => {
+    setEntrySide(side);
+    if (!useBoardStore.getState().sound) return;
+    playEntry(side, () => setEntrySide((open) => (open === side ? null : open)));
+  }, []);
+  const closeEntry = useCallback(() => {
+    stopEntry();
+    setEntrySide(null);
+  }, []);
+  const entryA = useCallback(() => openEntry('A'), [openEntry]);
+  const entryB = useCallback(() => openEntry('B'), [openEntry]);
+  const closeHome = useCallback(() => setHomeOpen(false), []);
+
   // One tap on the raid: start it, or put it back to thirty.
   const onRaidTap = useCallback(() => {
     if (!inPlay) return;
@@ -196,9 +249,9 @@ export default function ScoreboardScreen() {
 
   const phaseAction =
     phase === BOARD_PHASES.FIRST
-      ? { label: t('app.board.endHalf'), onPress: endHalf }
+      ? { label: t('app.board.endHalf'), onPress: () => endWithCall(endHalf) }
       : phase === BOARD_PHASES.SECOND
-        ? { label: t('app.board.endMatch'), onPress: endMatch }
+        ? { label: t('app.board.endMatch'), onPress: () => endWithCall(endMatch) }
         : null;
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -223,11 +276,13 @@ export default function ScoreboardScreen() {
     scoreLabel: t('app.board.score'),
     addLabel: t('app.board.addPoint'),
     removeLabel: t('app.board.removePoint'),
+    entryLabel: t('app.board.entrySong'),
     palette,
     scale,
     onAdd: side === 'A' ? addA : addB,
     onRemove: side === 'A' ? removeA : removeB,
     onRename: () => openRename(side),
+    onEntry: side === 'A' ? entryA : entryB,
   });
 
   const clockFace = (
@@ -288,7 +343,7 @@ export default function ScoreboardScreen() {
                 It is disabled between the halves and at full time, when
                 there is no half for a tap to start. */}
             <Pressable
-              onPress={toggleMatchClock}
+              onPress={onClockTap}
               disabled={!inPlay}
               accessibilityRole="button"
               accessibilityState={{ disabled: !inPlay }}
@@ -323,10 +378,12 @@ export default function ScoreboardScreen() {
                   doOrDieShort: t('app.board.doOrDieShort'),
                   siren: t('app.board.siren'),
                   sirenShort: t('app.board.sirenShort'),
+                  home: t('app.board.home'),
                   menu: t('app.board.settings'),
                 }}
                 onDoOrDie={() => fireCue('doOrDie')}
                 onSiren={() => fireCue('siren')}
+                onHome={() => setHomeOpen(true)}
                 onMenu={() => setMenuOpen(true)}
               />
             </View>
@@ -335,17 +392,11 @@ export default function ScoreboardScreen() {
           <BoardSide {...sideProps('B')} />
         </View>
 
-        {/* The announcer's calls, always on the board, under it. */}
-        <View style={{ paddingHorizontal: scale.gutter, paddingBottom: scale.gutterV }}>
-          <BoardVoices palette={palette} muted={!sound} />
-        </View>
-
         <BoardMenu
           open={menuOpen}
           onClose={closeMenu}
           palette={palette}
           inPlay={inPlay}
-          keepClear={VOICE_ROW_HEIGHT + scale.gutterV}
           phaseAction={
             phaseAction && {
               label: phaseAction.label,
@@ -414,7 +465,6 @@ export default function ScoreboardScreen() {
         <Button onPress={commitName}>{t('common.done')}</Button>
       </Sheet>
 
-
       <ConfirmDialog
         open={confirmNew}
         title={t('app.board.newMatch')}
@@ -423,9 +473,20 @@ export default function ScoreboardScreen() {
         onCancel={() => setConfirmNew(false)}
         onConfirm={() => {
           setConfirmNew(false);
+          stopCall();
           newMatch();
         }}
       />
+
+      {homeOpen ? <BoardHome palette={palette} onClose={closeHome} /> : null}
+
+      {entrySide ? (
+        <BoardEntry
+          name={teams[entrySide].name || t(entrySide === 'A' ? 'app.board.teamA' : 'app.board.teamB')}
+          accent={entrySide === 'A' ? palette.teamA : palette.teamB}
+          onClose={closeEntry}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

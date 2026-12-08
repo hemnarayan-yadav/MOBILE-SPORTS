@@ -115,10 +115,18 @@ export const OVERSCAN = 0.05;
  * it vertically is where the extra room for the score and the wordmark came
  * from.
  */
+// Below this width-to-height ratio the score's buttons sit under it rather than
+// beside it (owner, 2026-12-08). A phone, and a 16:9 or 16:10 tablet, keep them
+// beside it; a 4:3 tablet's narrow cards put them under.
+const STEPS_BELOW_ASPECT = 1.4;
+
 export function boardScale({ width, height }) {
   const short = Math.min(width, height);
   const ring = Math.round(short * 0.38);
   return {
+    // On a squarer screen the cards are narrow, and the + and − beside the score
+    // would take two fifths of one; there they go under it.
+    stepsBelow: width / height < STEPS_BELOW_ASPECT,
     gutter: Math.round(short * OVERSCAN),
     gutterV: Math.round(short * OVERSCAN * 0.5),
     logo: Math.round(short * 0.095),
@@ -139,5 +147,7 @@ export function boardScale({ width, height }) {
     // A tap target never shrinks below what a thumb needs.
     control: Math.max(40, Math.round(short * 0.085)),
     step: Math.max(36, Math.round(short * 0.072)),
+    // The entry-song button beside each team's name.
+    entry: Math.max(32, Math.round(short * 0.05)),
   };
 }

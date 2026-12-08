@@ -19,11 +19,13 @@ const showSide = async (score) => {
       scoreLabel="Score"
       addLabel="Add a point"
       removeLabel="Take a point back"
+      entryLabel="Entry song: tap twice to play"
       palette={boardPalette(BOARD_THEMES.CLEAN)}
       scale={scale}
       onAdd={jest.fn()}
       onRemove={jest.fn()}
       onRename={jest.fn()}
+      onEntry={jest.fn()}
     />,
   );
   await act(async () => {});

@@ -1,10 +1,12 @@
-// One team's half of the board: the name, the score, and the two buttons that
-// move it.
+// One team's half of the board: the name, with the team's entry-song button
+// beside it, the score, and the two buttons that move it.
 //
-// **Name at the top, the score below it, flanked by its buttons** — the + at
-// the card's left edge and the − at its right, both level with the score (the
-// owner's layout). With no row of buttons under it, the score takes the whole
-// height the name leaves, which is what lets it be as large as it is.
+// **Name at the top, the score below it, with its buttons** — level with the
+// score on either side (the owner's layout), or, on a squarer screen where the
+// card is narrow (`scale.stepsBelow`), in a row under it so the score has the
+// card's whole width. The two cards mirror each other (owner, 2026-12-07): the
+// + sits at the board's outer edge on both — the left card's left, the right
+// card's right — and the − at the edge nearer the middle.
 //
 // Memoized, and given nothing but primitives and stable callbacks, so a ticking
 // clock never repaints it. The score is the largest thing on the screen because
@@ -13,8 +15,8 @@
 // Scoring is one point at a time, on the owner's decision — a raid worth three
 // is three taps, which is one rule to remember instead of three buttons to aim
 // at — with a minus for the tap that should not have happened.
-//
-import { memo, useCallback, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { memo, useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const DISPLAY = 'BarlowCondensed_700Bold';
@@ -24,6 +26,16 @@ const QUIET = 0.25;
 // score that would not fit between its buttons at full size — "10" on a narrow
 // phone, say — is drawn smaller rather than cut short with an ellipsis.
 const FIGURE_WIDTH = 0.52;
+// The score is always sized for at least two figures, so it keeps one size
+// from 0 to 99 instead of shrinking as it reaches ten.
+const MIN_FIGURES = 2;
+// A capital of the display face, with the name's letter spacing, takes about
+// half its type size; a name that would not fit beside its song button at full
+// size is drawn smaller, never cut short.
+const NAME_LETTER_WIDTH = 0.56;
+// Two taps this close together play the entry song; one alone does nothing,
+// so a brush of the button never starts it in the middle of a raid.
+const DOUBLE_TAP_MS = 400;
 
 function StepButton({ label, accessibilityLabel, onPress, size, borderColor, color }) {
   return (
@@ -50,6 +62,40 @@ function StepButton({ label, accessibilityLabel, onPress, size, borderColor, col
   );
 }
 
+function EntryButton({ label, onPlay, size, color }) {
+  const lastTap = useRef(0);
+  const onPress = () => {
+    const now = Date.now();
+    if (now - lastTap.current < DOUBLE_TAP_MS) {
+      lastTap.current = 0;
+      onPlay();
+    } else {
+      lastTap.current = now;
+    }
+  };
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID="board-entry-song"
+      hitSlop={8}
+      style={({ pressed }) => ({
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: 1,
+        borderColor: color,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 1 : QUIET,
+      })}
+    >
+      <Ionicons name="musical-notes" size={Math.round(size * 0.5)} color={color} />
+    </Pressable>
+  );
+}
+
 const BoardSide = memo(function BoardSide({
   side,
   name,
@@ -58,20 +104,58 @@ const BoardSide = memo(function BoardSide({
   scoreLabel,
   addLabel,
   removeLabel,
+  entryLabel,
   palette,
   scale,
   onAdd,
   onRemove,
   onRename,
+  onEntry,
 }) {
   const accent = side === 'A' ? palette.teamA : palette.teamB;
-  // The score's box width, measured once per layout (not per tick or tap).
+  // The left card lays out left to right, the right card mirrored.
+  const outward = side === 'A' ? 'row' : 'row-reverse';
+
+  // The score's box and the name's row, each measured once per layout (not per
+  // tick or tap).
   const [boxWidth, setBoxWidth] = useState(0);
+  const [headWidth, setHeadWidth] = useState(0);
   const onBoxLayout = useCallback((event) => setBoxWidth(event.nativeEvent.layout.width), []);
-  const figures = String(score).length;
+  const onHeadLayout = useCallback((event) => setHeadWidth(event.nativeEvent.layout.width), []);
+
+  const figures = Math.max(MIN_FIGURES, String(score).length);
   const scoreSize = boxWidth
     ? Math.min(scale.score, Math.floor(boxWidth / (figures * FIGURE_WIDTH)))
     : scale.score;
+
+  const shownName = (name || placeholder).toUpperCase();
+  const nameGap = scale.gutter * 0.15;
+  const namePadding = scale.gutter * 0.3;
+  const nameRoom = headWidth - 2 * namePadding - scale.entry - nameGap;
+  const nameSize = headWidth
+    ? Math.min(scale.teamName, Math.floor(nameRoom / (Math.max(shownName.length, 1) * NAME_LETTER_WIDTH)))
+    : scale.teamName;
+
+  const addButton = (
+    <StepButton
+      label="+"
+      accessibilityLabel={addLabel}
+      onPress={onAdd}
+      size={scale.step}
+      borderColor={accent}
+      color={accent}
+    />
+  );
+  const removeButton = (
+    <StepButton
+      label="−"
+      accessibilityLabel={removeLabel}
+      onPress={onRemove}
+      size={scale.step}
+      borderColor={palette.control}
+      color={palette.controlText}
+    />
+  );
 
   return (
     <View
@@ -85,52 +169,62 @@ const BoardSide = memo(function BoardSide({
         },
       ]}
     >
-      <View style={styles.head}>
-        <Pressable
-          onPress={onRename}
-          accessibilityRole="button"
-          accessibilityLabel={name || placeholder}
-          hitSlop={8}
-        >
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: DISPLAY,
-              fontSize: scale.teamName,
-              lineHeight: scale.teamName * 1.05,
-              letterSpacing: scale.teamName * 0.06,
-              color: name ? palette.text : palette.faint,
-              textAlign: 'center',
-            }}
-          >
-            {(name || placeholder).toUpperCase()}
-          </Text>
-        </Pressable>
+      {/* The name, its accent rule under it, and the song button on its outer
+          side; the three are centred on the card as one. */}
+      <View style={[styles.head, { paddingHorizontal: namePadding }]} onLayout={onHeadLayout}>
+        <View style={{ flexDirection: outward, alignItems: 'center', gap: nameGap, maxWidth: '100%' }}>
+          <EntryButton label={entryLabel} onPlay={onEntry} size={scale.entry} color={accent} />
+          <View style={styles.nameColumn}>
+            <Pressable
+              onPress={onRename}
+              accessibilityRole="button"
+              accessibilityLabel={name || placeholder}
+              hitSlop={8}
+            >
+              <Text
+                numberOfLines={1}
+                style={{
+                  fontFamily: DISPLAY,
+                  fontSize: nameSize,
+                  // A fixed line, so a long name drawn smaller leaves both scores level.
+                  lineHeight: scale.teamName * 1.05,
+                  letterSpacing: nameSize * 0.06,
+                  color: name ? palette.text : palette.faint,
+                  textAlign: 'center',
+                }}
+              >
+                {shownName}
+              </Text>
+            </Pressable>
 
-        {/* The design's accent rule under the name. */}
-        <View
-          style={{
-            width: scale.teamName,
-            height: 5,
-            borderRadius: 3,
-            backgroundColor: accent,
-            marginTop: 5,
-          }}
-        />
+            {/* The design's accent rule under the name. */}
+            <View
+              style={{
+                width: scale.teamName,
+                height: 5,
+                borderRadius: 3,
+                backgroundColor: accent,
+                marginTop: 5,
+              }}
+            />
+          </View>
+        </View>
       </View>
 
-      {/* The score takes whatever the name leaves, with the + level with it at
-          the left edge and the − at the right. */}
-      <View style={[styles.scoreRow, { paddingHorizontal: scale.gutter * 0.6 }]}>
-        <StepButton
-          label="+"
-          accessibilityLabel={addLabel}
-          onPress={onAdd}
-          size={scale.step}
-          borderColor={accent}
-          color={accent}
-        />
-        <View style={styles.scoreBox} onLayout={onBoxLayout}>
+      {/* The score takes whatever the name leaves, with the + at the card's
+          outer edge and the − at its inner one. */}
+      <View
+        style={[
+          styles.scoreArea,
+          {
+            flexDirection: scale.stepsBelow ? 'column' : outward,
+            alignItems: scale.stepsBelow ? 'stretch' : 'center',
+            paddingHorizontal: scale.gutter * 0.3,
+          },
+        ]}
+      >
+        {scale.stepsBelow ? null : addButton}
+        <View style={styles.scoreBox} onLayout={onBoxLayout} testID="board-score-box">
           <Text
             accessibilityLabel={`${scoreLabel}: ${score}`}
             numberOfLines={1}
@@ -146,14 +240,17 @@ const BoardSide = memo(function BoardSide({
             {score}
           </Text>
         </View>
-        <StepButton
-          label="−"
-          accessibilityLabel={removeLabel}
-          onPress={onRemove}
-          size={scale.step}
-          borderColor={palette.control}
-          color={palette.controlText}
-        />
+        {scale.stepsBelow ? (
+          <View
+            testID="board-steps-below"
+            style={{ flexDirection: outward, justifyContent: 'space-between' }}
+          >
+            {addButton}
+            {removeButton}
+          </View>
+        ) : (
+          removeButton
+        )}
       </View>
     </View>
   );
@@ -169,7 +266,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   head: { alignItems: 'center', alignSelf: 'stretch' },
-  scoreRow: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center' },
+  nameColumn: { alignItems: 'center', minWidth: 0, flexShrink: 1 },
+  scoreArea: { flex: 1, alignSelf: 'stretch' },
   scoreBox: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
 });
 

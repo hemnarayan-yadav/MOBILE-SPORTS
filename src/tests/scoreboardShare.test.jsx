@@ -17,11 +17,11 @@ jest.mock('../lib/boardSounds.js', () => ({
   stopCountdown: jest.fn(),
   releaseBoardSounds: jest.fn(),
   preloadBoardSounds: jest.fn(),
-  BOARD_VOICES: [],
-  playingVoice: () => null,
-  subscribeVoice: () => () => {},
-  stopVoice: jest.fn(),
-  toggleVoice: jest.fn(),
+  BOARD_CALLS: jest.requireActual('../lib/boardSounds.js').BOARD_CALLS,
+  playCall: jest.fn(),
+  stopCall: jest.fn(),
+  playEntry: jest.fn(),
+  stopEntry: jest.fn(),
 }));
 
 import { act, fireEvent, render } from '@testing-library/react-native';

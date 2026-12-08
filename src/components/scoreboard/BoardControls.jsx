@@ -1,4 +1,5 @@
-// The operator's row, centred under the raid ring: the two cues and the ⋯ menu.
+// The operator's row, centred under the raid ring: the two cues, the home
+// screen and the ⋯ menu.
 //
 // There is no play/pause button here. The clock itself is the control — tapping
 // it starts and stops the half — which is one less thing on a screen the crowd
@@ -9,10 +10,12 @@
 // one lights it in its own colour for as long as the take runs, so the operator
 // can see the tap landed from across a ground — whether or not the sound is on.
 //
-// All three wear a short face — DOD, S, ••• — at one fixed width, so the row is
-// three identical squares the thumb can find without reading them. The full
-// words stay as each button's accessibility label, which is what a screen
-// reader announces and what the tests reach for.
+// All four wear a short face — DOD, S, a house, ••• — as one size of square, so
+// the row is four identical buttons the thumb can find without reading them,
+// and no wider than the half clock above it, so it never narrows the teams'
+// cards. The full words stay as each button's accessibility label, which is
+// what a screen reader announces and what the tests reach for.
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -27,7 +30,7 @@ function Cue({ label, face, onPress, lit, scale, borderColor, textColor, litBg, 
       accessibilityLabel={label}
       hitSlop={10}
       style={({ pressed }) => ({
-        width: scale.control * 1.2,
+        width: scale.control,
         height: scale.control,
         borderRadius: 10,
         borderWidth: 1,
@@ -52,6 +55,30 @@ function Cue({ label, face, onPress, lit, scale, borderColor, textColor, litBg, 
   );
 }
 
+function QuietButton({ label, onPress, scale, palette, testID, children }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      hitSlop={10}
+      style={({ pressed }) => ({
+        width: scale.control,
+        height: scale.control,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: palette.control,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 1 : QUIET,
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 const BoardControls = memo(function BoardControls({
   palette,
   scale,
@@ -59,10 +86,11 @@ const BoardControls = memo(function BoardControls({
   labels,
   onDoOrDie,
   onSiren,
+  onHome,
   onMenu,
 }) {
   return (
-    <View style={[styles.row, { height: scale.control, gap: scale.control * 0.3 }]}>
+    <View style={[styles.row, { height: scale.control, gap: scale.control * 0.25 }]}>
       <Cue
         label={labels.doOrDie}
         face={labels.doOrDieShort}
@@ -85,25 +113,12 @@ const BoardControls = memo(function BoardControls({
         litBg={palette.sirenOn}
         litText={palette.sirenOnText}
       />
-      <Pressable
-        onPress={onMenu}
-        accessibilityRole="button"
-        accessibilityLabel={labels.menu}
-        testID="board-menu"
-        hitSlop={10}
-        style={({ pressed }) => ({
-          width: scale.control * 1.2,
-          height: scale.control,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: palette.control,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: pressed ? 1 : QUIET,
-        })}
-      >
+      <QuietButton label={labels.home} onPress={onHome} scale={scale} palette={palette} testID="board-home">
+        <Ionicons name="home-outline" size={Math.round(scale.label * 1.3)} color={palette.controlText} />
+      </QuietButton>
+      <QuietButton label={labels.menu} onPress={onMenu} scale={scale} palette={palette} testID="board-menu">
         <Text style={{ fontSize: scale.label * 1.1, fontWeight: '700', color: palette.controlText }}>•••</Text>
-      </Pressable>
+      </QuietButton>
     </View>
   );
 });
