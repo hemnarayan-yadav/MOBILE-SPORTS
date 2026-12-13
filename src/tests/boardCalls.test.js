@@ -9,7 +9,6 @@ jest.mock('../lib/boardSounds.js', () => ({
 import { act, renderHook } from '@testing-library/react-native';
 import {
   LATE_CALL_MS,
-  callForClockTap,
   callForEnding,
   nextTimedCall,
   useTimedCalls,
@@ -52,17 +51,15 @@ describe('which call is owed', () => {
     expect(nextTimedCall(running('fullTime', 200), T0)).toBeNull();
   });
 
-  it('announces only the second half’s very first start', () => {
-    expect(callForClockTap(stopped('second', 600))).toBe(BOARD_CALLS.SECOND_HALF_START);
-    expect(callForClockTap(stopped('second', 500))).toBeNull();
-    expect(callForClockTap(stopped('first', 600))).toBeNull();
+  it('calls the second half’s start at End Half, whatever is left on the clock', () => {
+    expect(callForEnding(stopped('first', 100), T0)).toBe(BOARD_CALLS.SECOND_HALF_START);
+    expect(callForEnding(stopped('first', 0), T0)).toBe(BOARD_CALLS.SECOND_HALF_START);
   });
 
-  it('calls a half or a match ended by hand, unless its clock already ran out', () => {
-    expect(callForEnding(stopped('first', 100), T0)).toBe(BOARD_CALLS.HALF_TIME);
+  it('calls match end at End Match, unless its clock already ran out', () => {
     expect(callForEnding(stopped('second', 100), T0)).toBe(BOARD_CALLS.MATCH_END);
-    expect(callForEnding(stopped('first', 0), T0)).toBeNull();
     expect(callForEnding(stopped('second', 0), T0)).toBeNull();
+    expect(callForEnding(stopped('fullTime', 100), T0)).toBeNull();
   });
 });
 

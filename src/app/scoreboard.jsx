@@ -53,7 +53,7 @@ import ResultCard from '../components/scoreboard/ResultCard.jsx';
 import { BoardMatchClock, BoardRaidRing } from '../components/scoreboard/BoardClocks.jsx';
 import { boardPalette, boardScale } from '../components/scoreboard/boardTheme.js';
 import { holdScreenOn, lockOrientation, releaseScreen } from '../lib/boardNative.js';
-import { callForClockTap, callForEnding, useTimedCalls } from '../lib/boardCalls.js';
+import { callForEnding, useTimedCalls } from '../lib/boardCalls.js';
 import {
   playBoardSound,
   playCall,
@@ -212,13 +212,8 @@ export default function ScoreboardScreen() {
   const addB = useCallback(() => addPoint('B', STEP), [addPoint]);
   const removeB = useCallback(() => addPoint('B', -STEP), [addPoint]);
 
-  // The second half's first start is announced; so is a half or a match ended
-  // by hand before its clock ran out (lib/boardCalls.js).
-  const onClockTap = useCallback(() => {
-    const call = callForClockTap(useBoardStore.getState());
-    toggleMatchClock();
-    announce(call);
-  }, [toggleMatchClock]);
+  // End Half announces the second half's start; End Match announces the end
+  // when the match is ended before its clock ran out (lib/boardCalls.js).
   const endWithCall = useCallback((end) => {
     const call = callForEnding(useBoardStore.getState(), Date.now());
     end();
@@ -343,7 +338,7 @@ export default function ScoreboardScreen() {
                 It is disabled between the halves and at full time, when
                 there is no half for a tap to start. */}
             <Pressable
-              onPress={onClockTap}
+              onPress={toggleMatchClock}
               disabled={!inPlay}
               accessibilityRole="button"
               accessibilityState={{ disabled: !inPlay }}

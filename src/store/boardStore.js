@@ -91,19 +91,25 @@ export const useBoardStore = create(
           },
         })),
 
-      // Starting or stopping the half also holds the raid clock: a raid cannot
-      // be running while the match is not.
+      // The raid clock runs only while the half does: stopping the half holds
+      // a raid where it is, and starting it again carries that raid on.
       toggleMatchClock: () =>
         set((state) => {
           if (!isInPlay(state.phase)) return {};
           const now = Date.now();
           const clock = toggleClock(state.clock, now);
-          return { clock, raid: clock.runningSince ? state.raid : pauseClock(state.raid, now) };
+          if (!clock.runningSince) return { clock, raid: pauseClock(state.raid, now) };
+          const heldRaid = !state.raid.runningSince && state.raid.elapsedMs > 0;
+          return { clock, raid: heldRaid ? startClock(state.raid, now) : state.raid };
         }),
 
-      // One raid, from its start. Tapping again restarts it, which is what a
-      // scorer wants when the next raider is already on the mat.
-      startRaid: () => set((state) => (isInPlay(state.phase) ? { raid: startClock(resetClock()) } : {})),
+      // One raid, from its start — only while the half's clock is running.
+      // Tapping again restarts it, which is what a scorer wants when the next
+      // raider is already on the mat.
+      startRaid: () =>
+        set((state) =>
+          isInPlay(state.phase) && state.clock.runningSince ? { raid: startClock(resetClock()) } : {},
+        ),
       clearRaid: () => set({ raid: resetClock() }),
 
       // Time added or taken off the half being played (see boardClock.js).
