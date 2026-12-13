@@ -1,5 +1,5 @@
-// Push notifications on the phone: registering this installation, the
-// permission asked the first time the app is opened, tapping a notification, and what the
+// Push notifications on the phone: registering this installation, the card
+// that asks to allow them, tapping a notification, and what the
 // app does while the Expo project id or the permission is missing.
 
 // The EAS project id lives in the app config; tests set it per case.
@@ -30,11 +30,16 @@ jest.mock('expo-notifications', () => ({
       { id, ...config },
     ];
   }),
-  getPermissionsAsync: jest.fn(async () => ({ status: notifications.permission })),
+  // As Android 13+ answers: a phone never asked is "denied" with canAskAgain
+  // still true; a refusal the phone keeps is "denied" with canAskAgain false.
+  getPermissionsAsync: jest.fn(async () => ({
+    status: notifications.permission === 'undetermined' ? 'denied' : notifications.permission,
+    canAskAgain: notifications.permission !== 'denied',
+  })),
   requestPermissionsAsync: jest.fn(async () => {
     // Android only ever prompts once; after a refusal it answers immediately.
     if (notifications.permission === 'undetermined') notifications.permission = 'granted';
-    return { status: notifications.permission };
+    return { status: notifications.permission, canAskAgain: notifications.permission !== 'denied' };
   }),
   getExpoPushTokenAsync: jest.fn(async () => {
     if (notifications.tokenError) throw notifications.tokenError;
@@ -56,14 +61,15 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { AppState, Linking } from 'react-native';
 import FollowButton from '../components/common/FollowButton.jsx';
+import PushAsk, { ASK_DELAY_MS } from '../components/home/PushAsk.jsx';
 import PushReminder from '../components/home/PushReminder.jsx';
 import {
   useNotificationTaps,
-  usePushFirstAsk,
+  usePushAsk,
   usePushPermission,
   usePushRegistration,
   unregisterThisDevice,
@@ -110,7 +116,8 @@ beforeEach(() => {
     tapListener: null,
     lastResponse: null,
   });
-  useUiStore.setState({ pushAsked: false, pushReminderHiddenAt: null });
+  useUiStore.setState({ pushAsked: false, pushAskLaterAt: null, pushReminderHiddenAt: null });
+  useIsFocused.mockReturnValue(true);
 });
 afterEach(() => api?.restore());
 
@@ -235,55 +242,138 @@ describe('without an Expo project or a reachable service', () => {
   });
 });
 
-describe('asking the first time the app is opened', () => {
-  const open = () => renderHook(() => usePushFirstAsk(), { wrapper });
-  const asked = () => useUiStore.getState().pushAsked;
+describe('the card that asks to allow notifications', () => {
+  const ALLOW = 'Allow notifications';
+  const LATER = 'Not now';
+  const TITLE = 'Never miss a match';
+  const ui = () => useUiStore.getState();
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-  it('asks before anybody signs in, once there is a channel to ask for', async () => {
+  const show = async (props) => {
+    await renderWithQuery(<PushAsk {...props} />);
+    await waitFor(() => expect(Notifications.getPermissionsAsync).toHaveBeenCalled());
+  };
+
+  it('comes up on the first open, before the phone is asked anything', async () => {
     api = fakeApi(() => ok({ registered: true }));
-    await open();
-    await waitFor(() => expect(asked()).toBe(true));
-    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
-    // Nobody to register yet: signing in does that.
+    await show();
+    expect(await screen.findByText(TITLE)).toBeTruthy();
+    expect(screen.getByText('The moment a match goes live')).toBeTruthy();
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('asks the phone on "Allow", once, and registers nobody until a sign-in', async () => {
+    api = fakeApi(() => ok({ registered: true }));
+    await show();
+    await fireEvent.press(await screen.findByText(ALLOW));
+    await waitFor(() => expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1));
+    expect(ui().pushAsked).toBe(true);
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
     expect(api.calls).toEqual([]);
+  });
+
+  it('shows no "Notifications are off" behind the phone’s question', async () => {
+    api = fakeApi(() => ok({ registered: true }));
+    signedIn();
+    let answer;
+    Notifications.requestPermissionsAsync.mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    await renderWithQuery(
+      <>
+        <PushReminder />
+        <PushAsk />
+      </>,
+    );
+    // The press is done only once the phone has answered.
+    const pressing = fireEvent.press(await screen.findByText(ALLOW));
+    await waitFor(() => expect(answer).toEqual(expect.any(Function)));
+    // The phone's question is open: the card has gone, and nothing is behind it.
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+    expect(screen.queryByText('Notifications are off')).toBeNull();
+    expect(ui().pushAsked).toBe(false);
+
+    // "Don't allow", for good: now the reminder is right.
+    notifications.permission = 'denied';
+    await act(async () => answer({ status: 'denied', canAskAgain: false }));
+    await pressing;
+    expect(await screen.findByText('Notifications are off')).toBeTruthy();
+    expect(ui().pushAsked).toBe(true);
   });
 
   it('registers at once for somebody already signed in', async () => {
     api = fakeApi(() => ok({ registered: true }));
     signedIn();
-    await open();
+    await show();
+    await fireEvent.press(await screen.findByText(ALLOW));
     await waitFor(() => expect(api.calls.some((c) => c.url === '/push/devices')).toBe(true));
   });
 
-  it('asks once, whatever the answer', async () => {
-    Notifications.requestPermissionsAsync.mockImplementationOnce(async () => ({ status: 'denied' }));
-    await open();
-    await waitFor(() => expect(asked()).toBe(true));
-    await open();
-    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
-  });
+  it('keeps the phone’s question for later on "Not now", and asks once more a week on', async () => {
+    await show();
+    await fireEvent.press(await screen.findByText(LATER));
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(ui().pushAsked).toBe(false);
+    expect(ui().pushAskLaterAt).toEqual(expect.any(Number));
+    await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
 
-  it('asks nothing where the phone allows them already, has refused, or the build cannot', async () => {
-    for (const permission of ['granted', 'denied']) {
-      useUiStore.setState({ pushAsked: false });
-      notifications.permission = permission;
-      await open();
-      await waitFor(() => expect(asked()).toBe(true));
-    }
-    useUiStore.setState({ pushAsked: false });
-    appConfig.extra = {};
-    await open();
-    expect(asked()).toBe(false);
+    // Within the week: nothing, though the phone would still ask.
+    const { result } = await renderHook(() => usePushAsk(), { wrapper });
+    await act(async () => {});
+    expect(result.current.due).toBe(false);
+
+    // A week on it is due again, and a second "Not now" is the last.
+    await act(async () => useUiStore.setState({ pushAskLaterAt: Date.now() - WEEK - 1000 }));
+    await waitFor(() => expect(result.current.due).toBe(true));
+    await act(async () => result.current.later());
+    expect(ui().pushAsked).toBe(true);
     expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
-  it('is asked again at the next start when asking failed', async () => {
+  it('is not shown where the phone allows them already or has refused, or the build cannot', async () => {
+    for (const permission of ['granted', 'denied']) {
+      useUiStore.setState({ pushAsked: false });
+      notifications.permission = permission;
+      const { result } = await renderHook(() => usePushAsk(), { wrapper });
+      await waitFor(() => expect(ui().pushAsked).toBe(true));
+      expect(result.current.due).toBe(false);
+    }
+    useUiStore.setState({ pushAsked: false });
+    notifications.permission = 'undetermined';
+    appConfig.extra = {};
+    const { result } = await renderHook(() => usePushAsk(), { wrapper });
+    await act(async () => {});
+    expect(result.current.due).toBe(false);
+    expect(ui().pushAsked).toBe(false);
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('waits while another screen is in front of Home', async () => {
+    useIsFocused.mockReturnValue(false);
+    await show();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ASK_DELAY_MS + 200));
+    });
+    expect(screen.queryByText(TITLE)).toBeNull();
+  });
+
+  it('waits while a newer version is being offered', async () => {
+    await show({ held: true });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ASK_DELAY_MS + 200));
+    });
+    expect(screen.queryByText(TITLE)).toBeNull();
+  });
+
+  it('is asked again at the next start when the phone could not be read', async () => {
     Notifications.getPermissionsAsync.mockImplementationOnce(async () => {
       throw new Error('no service');
     });
-    await open();
+    const { result } = await renderHook(() => usePushAsk(), { wrapper });
     await waitFor(() => expect(Notifications.getPermissionsAsync).toHaveBeenCalled());
-    expect(asked()).toBe(false);
+    await act(async () => {});
+    expect(result.current.due).toBe(false);
+    expect(ui().pushAsked).toBe(false);
   });
 
   it('is not asked by following any more', async () => {

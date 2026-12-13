@@ -18,7 +18,7 @@ import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
 import { useLoginGate } from '../hooks/useLoginGate.js';
 import { useNotificationSocket } from '../hooks/useNotificationSocket.js';
 import { PUBLIC_RESTARTABLE } from '../hooks/useOtaUpdate.js';
-import { useNotificationTaps, usePushFirstAsk, usePushRegistration } from '../hooks/usePush.js';
+import { useNotificationTaps, usePushRegistration } from '../hooks/usePush.js';
 import i18n from '../i18n/index.js';
 import { startAppLifecycle } from '../lib/appLifecycle.js';
 import { startAnalytics } from '../lib/analytics.js';
@@ -49,13 +49,13 @@ startAnalytics();
 // whether somebody is signed in. Push
 // hangs off the session: this device is registered while somebody is signed
 // in, a tapped notification opens what it is about, and one that arrives while
-// the app is open is shown as a notice.
+// the app is open is shown as a notice. Permission is asked for on the home
+// screen (components/home/PushAsk.jsx), not here.
 function SessionBootstrap() {
   useAuthBootstrap();
   useLoginGate();
   useInAppUpdate();
   useAccountPrompts();
-  usePushFirstAsk();
   usePushRegistration();
   useNotificationTaps();
   useNotificationSocket();
