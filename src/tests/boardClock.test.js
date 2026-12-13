@@ -121,6 +121,7 @@ describe('the scoreboard state', () => {
     board().setHalfMinutes(1, DEFAULT_HALF_MINUTES);
     board().setHalfMinutes(2, DEFAULT_HALF_MINUTES);
   });
+  afterEach(() => jest.restoreAllMocks());
 
   it('starts a match at nothing, in the first half, with ten-minute halves', () => {
     expect(board().teams.A.score).toBe(0);
@@ -142,14 +143,33 @@ describe('the scoreboard state', () => {
   });
 
   it('holds the raid clock when the match clock stops', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(T0);
     board().toggleMatchClock();
     board().startRaid();
     expect(isRunning(board().raid)).toBe(true);
 
+    // Twelve seconds into the raid.
+    now.mockReturnValue(T0 + 12_000);
     board().toggleMatchClock();
     expect(isRunning(board().clock)).toBe(false);
     // A raid cannot be running while the match is not.
     expect(isRunning(board().raid)).toBe(false);
+
+    // Starting the half again carries the held raid on from where it stopped.
+    const held = board().raid.elapsedMs;
+    board().toggleMatchClock();
+    expect(isRunning(board().raid)).toBe(true);
+    expect(board().raid.elapsedMs).toBe(held);
+    expect(held).toBe(12_000);
+  });
+
+  it('sends no raider while the half clock is stopped', () => {
+    board().startRaid();
+    expect(board().raid).toEqual(IDLE_CLOCK);
+
+    // An idle raid stays idle when the half starts.
+    board().toggleMatchClock();
+    expect(board().raid).toEqual(IDLE_CLOCK);
   });
 
   it('restarts the raid from thirty on every tap', () => {

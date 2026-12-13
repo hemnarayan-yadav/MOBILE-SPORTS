@@ -68,13 +68,13 @@ it('plays a team’s song on a double tap, and calls the second half’s start o
   await press(songA);
   expect(playEntry).toHaveBeenCalledWith('A', expect.any(Function));
 
-  // The second half's first start is announced; a restart is not.
+  // The second half's start is End Half's call (boardCalls.test.js): starting
+  // and stopping its clock calls nothing.
   await press(view.getByTestId('board-clock-toggle'));
-  expect(playCall).toHaveBeenCalledWith('secondHalfStart');
   await act(async () => {
     jest.advanceTimersByTime(1000);
   });
   await press(view.getByTestId('board-clock-toggle'));
   await press(view.getByTestId('board-clock-toggle'));
-  expect(playCall).toHaveBeenCalledTimes(1);
+  expect(playCall).not.toHaveBeenCalled();
 });
