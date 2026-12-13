@@ -24,10 +24,15 @@ export const useUiStore = create(
     (set) => ({
       theme: currentSystemScheme(),
       language: null,
-      // Whether this installation has been asked to allow notifications, the
-      // first time it was opened. False on an app updated from a build that
-      // asked at the first follow, so everybody is asked once.
+      // Whether this installation is done with the card that asks to allow
+      // notifications (components/home/PushAsk.jsx): it was answered, said
+      // "Not now" to twice, or the phone needed no asking. False on an app
+      // updated from a build that asked at the first follow, so everybody is
+      // asked once.
       pushAsked: false,
+      // When that card was first put off with "Not now", so it asks once more
+      // a week later (hooks/usePush.js `usePushAsk`).
+      pushAskLaterAt: null,
       // When the home screen's "notifications are off" was last closed.
       pushReminderHiddenAt: null,
       hasHydrated: false,
@@ -36,6 +41,7 @@ export const useUiStore = create(
       },
       setLanguage: (language) => set({ language }),
       setPushAsked: () => set({ pushAsked: true }),
+      putPushAskOff: (at) => set({ pushAskLaterAt: at }),
       hidePushReminder: (at) => set({ pushReminderHiddenAt: at }),
       // The app version somebody said “later” to. Kept so the same update is
       // not offered on every screen, and forgotten the moment a newer one is
@@ -46,10 +52,18 @@ export const useUiStore = create(
     {
       name: UI_STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ theme, language, pushAsked, pushReminderHiddenAt, updateSkipped }) => ({
+      partialize: ({
         theme,
         language,
         pushAsked,
+        pushAskLaterAt,
+        pushReminderHiddenAt,
+        updateSkipped,
+      }) => ({
+        theme,
+        language,
+        pushAsked,
+        pushAskLaterAt,
         pushReminderHiddenAt,
         updateSkipped,
       }),

@@ -26,10 +26,12 @@ import { APP_VERSION, openStore } from './UpdateGate.jsx';
 
 const CONFIG_STALE_MS = 30 * 60_000;
 
-export default function UpdatePrompt() {
-  const { t } = useTranslation();
+/**
+ * The newer version this prompt is offering, or null. Also read by the home
+ * screen, so the notifications card (home/PushAsk.jsx) waits its turn.
+ */
+export function useOfferedUpdate() {
   const skipped = useUiStore((state) => state.updateSkipped);
-  const skipUpdate = useUiStore((state) => state.skipUpdate);
   const config = useQuery({
     queryKey: qk.mobile.config,
     queryFn: mobileApi.config,
@@ -39,10 +41,18 @@ export default function UpdatePrompt() {
 
   const latest = config.data?.latestVersion?.[Platform.OS] ?? null;
   // Nothing published, this build is current, or this version was already set
-  // aside — in all three the screen says nothing.
+  // aside — in all three nothing is offered.
   if (!latest || !isVersionOlder(APP_VERSION, latest) || !isVersionOlder(skipped ?? '0.0.0', latest)) {
     return null;
   }
+  return latest;
+}
+
+export default function UpdatePrompt() {
+  const { t } = useTranslation();
+  const skipUpdate = useUiStore((state) => state.skipUpdate);
+  const latest = useOfferedUpdate();
+  if (!latest) return null;
 
   return (
     <Sheet open onClose={() => skipUpdate(latest)} title={t('app.updateAvailableTitle')}>

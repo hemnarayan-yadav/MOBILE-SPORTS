@@ -63,10 +63,20 @@ export async function ensureChannels(t) {
   );
 }
 
-/** `granted` | `denied` | `undetermined` — what the system says right now. */
+/**
+ * `granted` | `denied` | `undetermined` — whether notifications may be shown,
+ * and if not, whether the phone would still ask.
+ *
+ * `undetermined` is read from `canAskAgain`, not from the status: on Android 13
+ * and later a phone that was never asked reports `denied` — its notifications
+ * are off until they are allowed — with `canAskAgain` still true (expo-notifications
+ * NotificationPermissionsModule). Going by the status alone, nobody on those
+ * phones was ever asked (found on the owner's phone, 2026-12-13).
+ */
 export async function permissionStatus() {
-  const { status } = await Notifications.getPermissionsAsync();
-  return status;
+  const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+  if (status === 'granted') return 'granted';
+  return canAskAgain ? 'undetermined' : 'denied';
 }
 
 /**

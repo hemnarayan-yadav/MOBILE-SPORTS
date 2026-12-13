@@ -19,12 +19,13 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import UserAvatar from '../../components/common/UserAvatar.jsx';
 import { completionTone, computeProfileCompletion } from '../../utils/profileCompletion.js';
 import FeaturedStrip from '../../components/home/FeaturedStrip.jsx';
+import PushAsk from '../../components/home/PushAsk.jsx';
 import PushReminder from '../../components/home/PushReminder.jsx';
 import TabbedSection from '../../components/home/TabbedSection.jsx';
 import MatchCard from '../../components/match/MatchCard.jsx';
 import AutoCarousel from '../../components/notice/AutoCarousel.jsx';
 import { NewsCard, NoticeCard } from '../../components/notice/NoticeBits.jsx';
-import UpdatePrompt from '../../components/common/UpdatePrompt.jsx';
+import UpdatePrompt, { useOfferedUpdate } from '../../components/common/UpdatePrompt.jsx';
 import MyJoinRequests from '../../components/team/MyJoinRequests.jsx';
 import { LeaderboardList, StandingsTable, TournamentCard } from '../../components/tournament/TournamentBits.jsx';
 import { AUTH_STATUS, useAuthStore } from '../../store/authStore.js';
@@ -428,6 +429,7 @@ export default function Home() {
   // so signing in or changing district redraws the screen rather than serving
   // somebody else's.
   const area = useAuthStore((s) => s.user?.area ?? null);
+  const offeredUpdate = useOfferedUpdate();
   const query = useQuery({
     queryKey: qk.homeFor(area),
     queryFn: () => mobileApi.home(area ? { state: area.state, district: area.district } : null),
@@ -472,6 +474,9 @@ export default function Home() {
       {/* A newer release, offered once. The gate above this screen handles the
           other case: an app too old to be used at all. */}
       <UpdatePrompt />
+      {/* Notifications are asked for here, once the update offer is out of
+          the way. */}
+      <PushAsk held={Boolean(offeredUpdate)} />
       {query.isPending ? (
         <View style={styles.content}>
           <Header />
