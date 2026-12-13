@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Linking, Platform } from 'react-native';
 import { pushApi } from '../api/push.api.js';
@@ -69,40 +69,84 @@ export function usePushRegistration() {
   }, [status, language, t]);
 }
 
+// "Not now" puts the card off for a week, once; the second "Not now" is final
+// and the home screen's reminder takes over (components/home/PushReminder).
+export const ASK_AGAIN_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
- * Asks to allow notifications the first time the app is opened, before anybody
- * signs in (owner, 2026-12-01; it used to wait for the first follow, so most
- * people were never asked). Once per installation: the answer is the phone's to
- * keep, and the home screen offers the way back (components/home/PushReminder).
+ * The app's own card asking to allow notifications, shown on the home screen
+ * before the phone's question (owner, 2026-12-13: "jaise bade bade app handle
+ * karte hai"). Android shows its question twice at most and then answers "no"
+ * by itself, so the phone is asked only once somebody has chosen "Allow" on the
+ * card — a "Not now" keeps that question for later instead of spending it.
  *
- * Mounted once, by the root layout, after the splash screen and the saved
- * preferences — so it never asks again because they had not loaded yet.
+ * `due` is whether the card is to be shown: never where the phone needs no
+ * asking (every Android before 13 allows notifications by itself) or has
+ * already refused, and never twice in the same week.
  */
-export function usePushFirstAsk() {
+export function usePushAsk() {
   const { t, i18n } = useTranslation();
   const asked = useUiStore((s) => s.pushAsked);
+  const laterAt = useUiStore((s) => s.pushAskLaterAt);
   const setAsked = useUiStore((s) => s.setPushAsked);
-  const asking = useRef(false);
+  const putOff = useUiStore((s) => s.putPushAskOff);
+  const [undetermined, setUndetermined] = useState(false);
+  // "Allow" closes the card at once; the installation counts as asked only once
+  // the phone has answered, so the home screen's reminder never appears behind
+  // the phone's question.
+  const [answering, setAnswering] = useState(false);
+  // Read once, when the card's screen opens: a card that becomes due while
+  // somebody is reading has to wait for the next visit to the home screen.
+  const [openedAt] = useState(Date.now);
 
   useEffect(() => {
-    if (asked || asking.current || !isPushSupported()) return;
-    asking.current = true;
+    if (asked || !isPushSupported()) return undefined;
+    let live = true;
     (async () => {
       // Android only shows its question to an app that has a channel.
       await ensureChannels(t).catch(() => {});
-      if ((await permissionStatus()) === 'undetermined' && (await requestPermission())) {
-        // Somebody already signed in is registered at once; anybody else is
-        // when they sign in (usePushRegistration).
-        if (useAuthStore.getState().status === AUTH_STATUS.AUTHENTICATED) {
-          await registerThisDevice(i18n.language);
-        }
-      }
-      setAsked();
+      const status = await permissionStatus();
+      if (!live) return;
+      if (status === 'undetermined') setUndetermined(true);
+      else setAsked();
     })().catch(() => {
-      // Not asked after all: the next start tries again.
-      asking.current = false;
+      // The phone could not be asked what it allows: the next start tries again.
     });
-  }, [asked, setAsked, t, i18n.language]);
+    return () => {
+      live = false;
+    };
+  }, [asked, setAsked, t]);
+
+  const due =
+    !asked &&
+    !answering &&
+    undetermined &&
+    (laterAt === null || openedAt - laterAt >= ASK_AGAIN_AFTER_MS);
+
+  const allow = useCallback(async () => {
+    setAnswering(true);
+    try {
+      // Somebody already signed in is registered at once; anybody else is
+      // when they sign in (usePushRegistration).
+      if (
+        (await requestPermission()) &&
+        useAuthStore.getState().status === AUTH_STATUS.AUTHENTICATED
+      ) {
+        await registerThisDevice(i18n.language);
+      }
+    } catch {
+      // The phone's question did not open: the home screen's reminder offers it.
+    } finally {
+      setAsked();
+    }
+  }, [setAsked, i18n.language]);
+
+  const later = useCallback(() => {
+    if (laterAt === null) putOff(Date.now());
+    else setAsked();
+  }, [laterAt, putOff, setAsked]);
+
+  return { due, allow, later };
 }
 
 /** Withdraws this device; called while signing out, before the session ends. */

@@ -1,7 +1,8 @@
 // "Notifications are off" — on the home screen, for somebody who said no when
-// the app asked (hooks/usePush.js `usePushFirstAsk`) or switched them off in the
+// the app asked (home/PushAsk.jsx) or switched them off in the
 // phone's settings. Closing it puts it away for a month, not for good.
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { usePushPermission } from '../../hooks/usePush.js';
@@ -21,11 +22,29 @@ export default function PushReminder() {
   const hiddenAt = useUiStore((s) => s.pushReminderHiddenAt);
   const hide = useUiStore((s) => s.hidePushReminder);
   const permission = usePushPermission();
+  const { refresh } = permission;
+  // The phone is read again whenever the question is settled (home/PushAsk.jsx),
+  // and nothing shows until that reading is in: the one taken before the
+  // phone's question would put "Notifications are off" behind a fresh "Allow".
+  const [readFor, setReadFor] = useState(asked);
+  useEffect(() => {
+    let live = true;
+    refresh()
+      .then(() => {
+        if (live) setReadFor(asked);
+      })
+      .catch(() => {
+        // The phone could not be read: the strip stays away rather than guess.
+      });
+    return () => {
+      live = false;
+    };
+  }, [asked, refresh]);
 
   // Nothing while the first question is still to be asked or the answer is not
   // known: a reminder must not race the dialog it is about.
   const off = permission.canAsk || permission.blocker === 'denied';
-  if (!signedIn || !asked || !off) return null;
+  if (!signedIn || !asked || readFor !== asked || !off) return null;
   if (hiddenAt && Date.now() - hiddenAt < REMIND_AFTER_MS) return null;
 
   // Where the phone would no longer show its own question, only its settings can
