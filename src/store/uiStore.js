@@ -52,6 +52,14 @@ export const useUiStore = create(
     {
       name: UI_STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
+      // Version 1 (2026-12-13) asks every installation about notifications once
+      // more. Up to 1.9.1 the app read Android 13's "never asked" as a refusal,
+      // so it marked most phones asked without ever asking them
+      // (lib/push/expoPush.js `permissionStatus`). The card's own rules still
+      // decide: a phone that allows them or has refused for good sees nothing.
+      version: 1,
+      migrate: (persisted, version) =>
+        version < 1 ? { ...persisted, pushAsked: false, pushAskLaterAt: null } : persisted,
       partialize: ({
         theme,
         language,
