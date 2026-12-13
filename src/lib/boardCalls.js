@@ -4,10 +4,10 @@
 // The announcer's calls, made by the board itself at the moments they name —
 // nobody taps them (the owner's decision, 2026-12-07):
 //
-//   2nd half start — the second half's clock started for the first time
+//   half time      — the first half's clock runs out
+//   2nd half start — End Half is tapped (the owner's change, 2026-12-13)
 //   3 minutes      — three minutes left in the second half
 //   1 minute       — one minute left in the second half
-//   half time      — the first half's clock runs out, or the half is ended early
 //   match end      — the second half's clock runs out, or the match is ended early
 //
 // Speed: nothing here runs on a clock's tick. A running half arms **one**
@@ -48,22 +48,15 @@ export function nextTimedCall(state, now, below = Infinity) {
   return next ? { ...next, inMs: remainingMs - next.at * 1000 } : null;
 }
 
-/** The call a tap on the half clock owes: the second half's very first start. */
-export function callForClockTap(state) {
-  const { phase, clock } = state;
-  const fresh = !clock?.runningSince && (clock?.elapsedMs ?? 0) === 0;
-  return phase === BOARD_PHASES.SECOND && fresh ? BOARD_CALLS.SECOND_HALF_START : null;
-}
-
 /**
- * The call ending the half (or the match) by hand owes — none when its clock
- * has already run out, because the call was made then.
+ * The call ending the half (or the match) by hand owes: End Half always calls
+ * the second half's start; End Match calls match end unless its clock already
+ * ran out, because the call was made then.
  */
 export function callForEnding(state, now) {
-  if (clockRemainingSeconds(state.clock, halfLength(state), now) <= 0) return null;
-  if (state.phase === BOARD_PHASES.FIRST) return BOARD_CALLS.HALF_TIME;
-  if (state.phase === BOARD_PHASES.SECOND) return BOARD_CALLS.MATCH_END;
-  return null;
+  if (state.phase === BOARD_PHASES.FIRST) return BOARD_CALLS.SECOND_HALF_START;
+  if (state.phase !== BOARD_PHASES.SECOND) return null;
+  return clockRemainingSeconds(state.clock, halfLength(state), now) > 0 ? BOARD_CALLS.MATCH_END : null;
 }
 
 /** Makes the running half's calls on time, while the board's sound is on. */
