@@ -445,7 +445,7 @@
   },
   "src/sports/kabaddi/rules.js": {
     "source": "src/sports/kabaddi/rules.js",
-    "sha256": "ff0597f76d72416cce3b4fe69a9c3f1c5c353a697f0fcdef3bc34f1e44634fa0"
+    "sha256": "cb87e2cef431f51b6552404b82cfdd69274708f33db2277e3d735c87c2fb04a7"
   },
   "src/store/authStore.js": {
     "source": "src/store/authStore.js",
@@ -533,7 +533,7 @@
   },
   "src/utils/constants.js": {
     "source": "src/utils/constants.js",
-    "sha256": "43dd3c56976df28555ea57a2617bf84ee3598fa47909840ab17c4cd2cccd1e15"
+    "sha256": "247e844ad641050d4520184d18e2d2477ddebb6314c3f64c16042d633bfae554"
   },
   "src/utils/countries.js": {
     "source": "src/utils/countries.js",

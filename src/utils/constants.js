@@ -98,7 +98,9 @@ export const APPROVED_TEAMS_PARAMS = Object.freeze({ status: 'approved', limit: 
 // Kabaddi rules the UI needs before a match exists (the API stays authoritative).
 export const KABADDI = Object.freeze({
   playersOnCourt: 7,
-  maxSubstitutes: 5,
+  // No cap of its own: every squad player beyond the starting seven may sit on
+  // the bench (maxTeamSquadSize − playersOnCourt).
+  maxSubstitutes: 18,
   minSquadSize: 7,
   maxTeamSquadSize: 25,
 });
