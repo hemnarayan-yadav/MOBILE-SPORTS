@@ -6,6 +6,7 @@
 //
 //   half time      — the first half's clock runs out
 //   2nd half start — End Half is tapped (the owner's change, 2026-12-13)
+//   5 minutes      — five minutes left in the second half (added 2026-12-18)
 //   3 minutes      — three minutes left in the second half
 //   1 minute       — one minute left in the second half
 //   match end      — the second half's clock runs out, or the match is ended early
@@ -22,6 +23,7 @@ import { BOARD_CALLS, playCall } from './boardSounds.js';
 const TIMED_CALLS = Object.freeze({
   [BOARD_PHASES.FIRST]: [{ at: 0, call: BOARD_CALLS.HALF_TIME }],
   [BOARD_PHASES.SECOND]: [
+    { at: 300, call: BOARD_CALLS.FIVE_MINUTES },
     { at: 180, call: BOARD_CALLS.THREE_MINUTES },
     { at: 60, call: BOARD_CALLS.ONE_MINUTE },
     { at: 0, call: BOARD_CALLS.MATCH_END },

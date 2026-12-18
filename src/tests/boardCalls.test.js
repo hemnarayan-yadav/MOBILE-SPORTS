@@ -31,8 +31,13 @@ const stopped = (phase, left) => ({
 });
 
 describe('which call is owed', () => {
-  it('owes the second half three minutes, one minute and match end, in turn', () => {
+  it('owes the second half five minutes, three minutes, one minute and match end, in turn', () => {
     expect(nextTimedCall(running('second', 600), T0)).toEqual({
+      at: 300,
+      call: BOARD_CALLS.FIVE_MINUTES,
+      inMs: 300_000,
+    });
+    expect(nextTimedCall(running('second', 600), T0, 300)).toEqual({
       at: 180,
       call: BOARD_CALLS.THREE_MINUTES,
       inMs: 420_000,
@@ -93,6 +98,16 @@ describe('the running half’s timer', () => {
       BOARD_CALLS.ONE_MINUTE,
       BOARD_CALLS.MATCH_END,
     ]);
+  });
+
+  it('calls five minutes once, then three minutes, in the second half only', async () => {
+    await watch(running('second', 301));
+    await wait(1000);
+    expect(calls()).toEqual([BOARD_CALLS.FIVE_MINUTES]);
+    await wait(119_000);
+    expect(calls()).toEqual([BOARD_CALLS.FIVE_MINUTES]);
+    await wait(1000);
+    expect(calls()).toEqual([BOARD_CALLS.FIVE_MINUTES, BOARD_CALLS.THREE_MINUTES]);
   });
 
   it('calls half time as the first half runs out', async () => {
