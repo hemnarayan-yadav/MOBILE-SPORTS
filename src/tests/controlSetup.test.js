@@ -8,6 +8,7 @@ import {
   setupPayload,
   setupReady,
 } from '../components/control/setup/lineup.js';
+import { KABADDI } from '../utils/constants.js';
 
 const member = (id, isPlayingSeven = false) => ({ player: { id, name: id }, isPlayingSeven });
 const squad = (prefix, count, seven = 0) =>
@@ -24,12 +25,14 @@ describe('a tap cycles a player through the lineup', () => {
     expect(side).toEqual(empty);
   });
 
+  // The bench has no cap of its own: a full squad of 25 is seven and eighteen.
   it('fills the seven first, then the bench, then takes nobody more', () => {
+    const oneTooMany = KABADDI.playersOnCourt + KABADDI.maxSubstitutes + 1;
     let side = empty;
-    for (let i = 1; i <= 13; i += 1) side = cycle(side, `p${i}`);
+    for (let i = 1; i <= oneTooMany; i += 1) side = cycle(side, `p${i}`);
     expect(side.starting).toHaveLength(7);
-    expect(side.substitutes).toHaveLength(5);
-    expect(cycle(side, 'p13')).toBe(side);
+    expect(side.substitutes).toHaveLength(18);
+    expect(cycle(side, `p${oneTooMany}`)).toBe(side);
   });
 });
 

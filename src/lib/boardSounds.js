@@ -1,4 +1,4 @@
-// The scoreboard's sounds: three cues, the announcer's five calls and the two
+// The scoreboard's sounds: three cues, the announcer's six calls and the two
 // entry songs.
 //
 // The cues are the takes the website's big display uses (frontend/public/audio
@@ -10,7 +10,7 @@
 //   siren     — tapped, end of a half or a called stoppage
 //   do-or-die — tapped, the raid that has to produce
 //   countdown — automatic, the last ten seconds of a raid (10 → 1)
-//   calls     — the announcer's five calls (assets/audio/voices), made by the
+//   calls     — the announcer's six calls (assets/audio/voices), made by the
 //               board itself at the moments of the match they name
 //               (lib/boardCalls.js), one at a time
 //   entry     — each team's entry song (assets/audio/entry), played from its
@@ -32,12 +32,14 @@ import entryOne from '../../assets/audio/entry/entry-1.mp3';
 import entryTwo from '../../assets/audio/entry/entry-2.mp3';
 import oneMinute from '../../assets/audio/voices/1m.mp3';
 import secondHalfStart from '../../assets/audio/voices/2nd-half-start.mp3';
+import fiveMinutes from '../../assets/audio/voices/5m.mp3';
 import threeMinutes from '../../assets/audio/voices/3m.mp3';
 import halfTime from '../../assets/audio/voices/half-time.mp3';
 import matchEnd from '../../assets/audio/voices/match-end.mp3';
 
 export const BOARD_CALLS = Object.freeze({
   SECOND_HALF_START: 'secondHalfStart',
+  FIVE_MINUTES: 'fiveMinutes',
   THREE_MINUTES: 'threeMinutes',
   ONE_MINUTE: 'oneMinute',
   HALF_TIME: 'halfTime',
@@ -46,6 +48,7 @@ export const BOARD_CALLS = Object.freeze({
 
 const CALL_TAKES = Object.freeze({
   [BOARD_CALLS.SECOND_HALF_START]: secondHalfStart,
+  [BOARD_CALLS.FIVE_MINUTES]: fiveMinutes,
   [BOARD_CALLS.THREE_MINUTES]: threeMinutes,
   [BOARD_CALLS.ONE_MINUTE]: oneMinute,
   [BOARD_CALLS.HALF_TIME]: halfTime,
