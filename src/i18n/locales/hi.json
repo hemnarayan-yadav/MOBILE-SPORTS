@@ -478,6 +478,7 @@
     "verify": "जाँचें",
     "resend": "नया कोड भेजें",
     "resendIn": "{{seconds}} सेकंड में नया कोड भेजें",
+    "alreadySent": "यह कोड आपके WhatsApp में पहले ही आ चुका है — उसे यहाँ डालें।",
     "newCodeSent": "नया कोड भेजा जा रहा है।",
     "sentTo_email": "{{destination}} पर भेजा गया कोड डालें।"
   },

@@ -1,0 +1,7 @@
+{
+  "name": "whatsapp-otp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp zero-tap / one-tap sign-in codes for the KhelScore Android app (Meta's WhatsApp OTP Android SDK).",
+  "main": "index.js"
+}

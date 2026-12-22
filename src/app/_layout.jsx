@@ -18,6 +18,7 @@ import { useInAppUpdate } from '../hooks/useInAppUpdate.js';
 import { useLoginGate } from '../hooks/useLoginGate.js';
 import { useNotificationSocket } from '../hooks/useNotificationSocket.js';
 import { PUBLIC_RESTARTABLE } from '../hooks/useOtaUpdate.js';
+import { usePendingSignIn } from '../hooks/usePendingSignIn.js';
 import { useNotificationTaps, usePushRegistration } from '../hooks/usePush.js';
 import i18n from '../i18n/index.js';
 import { startAppLifecycle } from '../lib/appLifecycle.js';
@@ -54,6 +55,7 @@ startAnalytics();
 function SessionBootstrap() {
   useAuthBootstrap();
   useLoginGate();
+  usePendingSignIn();
   useInAppUpdate();
   useAccountPrompts();
   usePushRegistration();

@@ -1,6 +1,8 @@
 // Adapted from frontend/src/components/otp/OtpCodeSheet.jsx: the same states,
-// limits and error handling, rendered as a native bottom sheet.
+// limits and error handling, rendered as a native bottom sheet — and a code
+// WhatsApp hands straight to the app is filled in and checked by itself.
 import { useMutation } from '@tanstack/react-query';
+import { onWhatsAppCode, takeWhatsAppCode } from '../../../modules/whatsapp-otp/index.js';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -8,6 +10,7 @@ import { useNow } from '../../hooks/useNow.js';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { apiErrorText } from '../../utils/apiErrors.js';
+import { OTP_CHANNELS } from '../../utils/constants.js';
 import AppText from '../common/AppText.jsx';
 import Button from '../common/Button.jsx';
 import Sheet from '../common/Sheet.jsx';
@@ -45,7 +48,8 @@ export default function OtpCodeSheet({
   const [challengeId, setChallengeId] = useState(challenge.challengeId);
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
-  const [notice, setNotice] = useState(null);
+  // A code the phone had already received: say so, so nobody waits for another.
+  const [notice, setNotice] = useState(challenge.alreadySent ? 'otp.alreadySent' : null);
   const [codeClosed, setCodeClosed] = useState(false);
   const [sendingStopped, setSendingStopped] = useState(false);
   const [resendAt, setResendAt] = useState(() => resendDeadline(challenge));
@@ -94,6 +98,26 @@ export default function OtpCodeSheet({
     if (code.length >= CODE_MIN_LENGTH && !codeClosed) check.mutate({ challengeId, code });
   };
 
+  // WhatsApp handed the code to the app (zero-tap, or "Autofill" in WhatsApp —
+  // modules/whatsapp-otp): it is filled in and checked at once, nothing to type
+  // or tap. One that arrived while the app was closed is waiting when the box
+  // opens again.
+  const autofill = useRef(null);
+  autofill.current = (whatsappCode) => {
+    if (codeClosed || check.isPending) return;
+    setCode(whatsappCode);
+    check.mutate({ challengeId, code: whatsappCode });
+  };
+  useEffect(() => {
+    if (channel !== OTP_CHANNELS.WHATSAPP) return undefined;
+    const take = () => {
+      const whatsappCode = takeWhatsAppCode();
+      if (whatsappCode) autofill.current(whatsappCode);
+    };
+    take();
+    return onWhatsAppCode(take);
+  }, [channel]);
+
   return (
     <Sheet open onClose={onCancel} title={t('otp.title')}>
       <AppText tone="muted">{t('otp.sentTo', { destination: sentTo, context: channel })}</AppText>
@@ -107,7 +131,9 @@ export default function OtpCodeSheet({
           onSubmitEditing={submit}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
-          autoComplete="sms-otp"
+          // Android offers codes from text messages here. Ours come on WhatsApp
+          // or by email, so the only codes it could offer are somebody else's.
+          autoComplete={channel === OTP_CHANNELS.SMS ? 'sms-otp' : 'off'}
           maxLength={CODE_MAX_LENGTH}
           style={[
             styles.input,
