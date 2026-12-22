@@ -95,7 +95,8 @@ export function MatchResultBand({ match }) {
         </AppText>
         <View style={styles.teamRow}>
           <TeamCrest team={result.winner} size="sm" />
-          <AppText variant="title" display numberOfLines={2} style={styles.flex}>
+          {/* Three lines: a long name and its margin need them on a narrow screen. */}
+          <AppText variant="title" display numberOfLines={3} style={styles.flex}>
             {wonByText(t, result)}
           </AppText>
         </View>

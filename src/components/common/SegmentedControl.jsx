@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { MIN_TOUCH, RADII } from '../../theme/tokens.js';
+import { MIN_TOUCH, RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import AppText from './AppText.jsx';
 
@@ -22,7 +22,12 @@ export default function SegmentedControl({ label, value, onChange, options }) {
             accessibilityState={{ checked: active }}
             style={[styles.segment, active && { backgroundColor: colors.surface }]}
           >
-            <AppText weight="semibold" tone={active ? 'text' : 'muted'}>
+            <AppText
+              weight="semibold"
+              tone={active ? 'text' : 'muted'}
+              numberOfLines={2}
+              style={styles.label}
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -40,5 +45,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADII.sm,
+    // A long option (a team's full name) wraps inside its own segment rather
+    // than running past it (owner, 2026-12-22).
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
   },
+  label: { textAlign: 'center' },
 });

@@ -22,7 +22,8 @@
     "saveChanges": "सेव करें",
     "share": "शेयर करें",
     "shareImage": "{{name}} की तस्वीर शेयर करें",
-    "imageShareFailed": "तस्वीर शेयर नहीं हो सकी। फिर कोशिश करें।"
+    "imageShareFailed": "तस्वीर शेयर नहीं हो सकी। फिर कोशिश करें।",
+    "loadMore": "और देखें"
   },
   "theme": {
     "label": "थीम",
@@ -858,6 +859,9 @@
     "createTeamSubtitle": "स्क्वॉड सेट करें और टूर्नामेंट खेलना शुरू करें।",
     "myTeamTitle": "मेरी टीम",
     "myTeamSubtitle": "स्क्वॉड और मैच।",
+    "followInstagram": "Instagram पर फ़ॉलो करें",
+    "instagramTitle": "Instagram पर KhelScore को फ़ॉलो करें",
+    "instagramLabel": "Instagram पर KhelScore खोलें",
     "organiserNoTeam": "यह अकाउंट टूर्नामेंट संभालता है, इसकी अपनी कोई टीम नहीं है। ऑर्गनाइज़र वाले टूल वेबसाइट पर हैं।",
     "updateTitle": "KhelScore अपडेट करें",
     "updateBody": "ऐप का यह वर्ज़न अब नहीं चलता। आगे बढ़ने के लिए नया वर्ज़न इंस्टॉल करें।",
@@ -919,6 +923,7 @@
     "bonus": "{{raider}} ने बोनस पॉइंट ले लिया।",
     "empty": "{{raider}} की खाली रेड।",
     "doOrDieFail": "{{raider}} डू-ऑर-डाई रेड में आउट हो गया।",
+    "safeAfterSelfOut": "{{raider}} सेफ़ लौटा — रेड के दौरान डिफ़ेंस का खिलाड़ी सेल्फ़-आउट हो गया।",
     "doOrDieTag": "डू-ऑर-डाई!",
     "superRaid": "सुपर रेड!",
     "allOut": "ऑल आउट — {{team}} पूरी साफ़!",
@@ -1122,7 +1127,12 @@
     "championTitle": "विजेता",
     "championNamed": "विजेता: {{team}}",
     "playerOfTournament": "प्लेयर ऑफ़ द टूर्नामेंट",
-    "shareLabel": "{{name}} शेयर करें"
+    "shareLabel": "{{name}} शेयर करें",
+    "allPlayers": "सभी खिलाड़ी",
+    "allPlayersHint": "इस टूर्नामेंट में जिसने भी पॉइंट बनाए, वो सब।",
+    "sortTotal": "कुल",
+    "sortRaid": "रेड",
+    "sortTackle": "टैकल"
   },
   "team": {
     "accentColor": "टीम का रंग",

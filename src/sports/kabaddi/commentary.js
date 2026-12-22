@@ -47,6 +47,9 @@ function raidSentence(raid, { t, playerName, teamName }) {
     if (raid.touchPoints > 0) return t('commentary.touch', { raider, count: raid.touchPoints });
     return t('commentary.bonus', { raider });
   }
+  // A defender walked out while it was on: a point for the raid, so the raider
+  // is safe even in a do-or-die raid (see the engine's `selfOutCountsForRaid`).
+  if (raid.defenderSelfOut) return t('commentary.safeAfterSelfOut', { raider });
   return t(raid.isDoOrDie ? 'commentary.doOrDieFail' : 'commentary.empty', { raider });
 }
 

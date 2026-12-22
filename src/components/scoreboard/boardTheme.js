@@ -94,6 +94,17 @@ export function raidTone(palette, remaining, running) {
   return palette.raidUrgent;
 }
 
+// The smallest type the board ever asks for. Android refuses a text size that
+// is not positive — with letter spacing set it throws ("FontSize should be a
+// positive value") and the app closes — and a size worked out from a measured
+// box can reach zero or below: a team card measured in the portrait frame drawn
+// before the landscape lock lands is narrower than its name needs. Every size
+// the board computes passes through `typeSize`, so none can go under this.
+export const MIN_TYPE = 8;
+
+/** A computed text size, never below MIN_TYPE and never NaN. */
+export const typeSize = (size) => (Number.isFinite(size) ? Math.max(MIN_TYPE, size) : MIN_TYPE);
+
 // Televisions crop the edge of what they are sent — older sets by as much as
 // five percent — so nothing the board draws goes nearer the edge than this.
 export const OVERSCAN = 0.05;
@@ -130,20 +141,20 @@ export function boardScale({ width, height }) {
     gutter: Math.round(short * OVERSCAN),
     gutterV: Math.round(short * OVERSCAN * 0.5),
     logo: Math.round(short * 0.095),
-    pill: Math.round(short * 0.055),
-    clock: Math.round(short * 0.18),
+    pill: typeSize(Math.round(short * 0.055)),
+    clock: typeSize(Math.round(short * 0.18)),
     ring,
     // Sized from the ring rather than the screen, so the number always sits
     // inside its own circle whatever the screen is.
-    raidNumber: Math.round(ring * 0.52),
-    raidLabel: Math.round(short * 0.026),
-    teamName: Math.round(short * 0.082),
+    raidNumber: typeSize(Math.round(ring * 0.52)),
+    raidLabel: typeSize(Math.round(short * 0.026)),
+    teamName: typeSize(Math.round(short * 0.082)),
     // The biggest thing on the board by a distance, because it is the one
     // thing being read from the far side of a ground. The card lays itself
     // out name on top and the score below it, flanked by its + and −, so the
     // score takes all the height the name leaves.
-    score: Math.round(short * 0.56),
-    label: Math.round(short * 0.026),
+    score: typeSize(Math.round(short * 0.56)),
+    label: typeSize(Math.round(short * 0.026)),
     // A tap target never shrinks below what a thumb needs.
     control: Math.max(40, Math.round(short * 0.085)),
     step: Math.max(36, Math.round(short * 0.072)),

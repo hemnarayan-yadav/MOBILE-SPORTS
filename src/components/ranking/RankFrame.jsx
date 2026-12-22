@@ -1,9 +1,9 @@
 // Adapted from frontend/src/components/ranking/RankFrame.jsx — the artwork and
 // the numbers it carries are the web's; the layout is React Native's.
 //
-// The podium frame the top three wear: the supplied drawing, with the player's
-// photo — or a team's crest — in the ring at its centre. The rank is part of
-// the picture, so a row that wears one needs no rank badge beside it.
+// The podium frame the top three players wear: the supplied drawing, with the
+// player's photo in the ring at its centre. Teams show a plain crest, and every
+// row keeps its rank badge beside the frame (owner, 2026-12-22).
 //
 // The artwork says where its own ring is: a 512 canvas whose inner rim is a
 // circle of radius 157 centred at (256, 226). Those are the numbers below, so
@@ -25,7 +25,7 @@ const RING_CENTRE_Y = 226;
 const HOLE = (RING_RADIUS * 2) / CANVAS;
 const CENTRE_Y = RING_CENTRE_Y / CANVAS;
 
-export default function RankFrame({ rank, src, name, size = 72, children }) {
+export default function RankFrame({ rank, src, name, size = 72 }) {
   const { t } = useTranslation();
   const frame = FRAMES[rank];
   if (!frame) return null;
@@ -51,7 +51,7 @@ export default function RankFrame({ rank, src, name, size = 72, children }) {
           },
         ]}
       >
-        {children ?? <Avatar src={src} name={name} px={inner} ring="none" />}
+        <Avatar src={src} name={name} px={inner} ring="none" />
       </View>
       <SvgXml xml={frame} width={size} height={size} style={styles.art} pointerEvents="none" />
     </View>

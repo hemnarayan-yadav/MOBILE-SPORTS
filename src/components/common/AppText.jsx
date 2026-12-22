@@ -15,6 +15,13 @@ const VARIANTS = Object.freeze({
   clock: { fontSize: 14, lineHeight: 18, weight: 'bold', display: true },
 });
 
+// The furthest the phone's own text-size setting may enlarge the app's text.
+// Many phones here are set to a large font or display size, and at full scale
+// names and numbers ran into each other on fixed-width rows. 1.3× still serves
+// somebody who needs larger text (owner, 2026-12-22); a caller may pass its
+// own `maxFontSizeMultiplier`.
+export const MAX_FONT_SCALE = 1.3;
+
 const isPlainText = (child) => typeof child === 'string' || typeof child === 'number';
 
 // Android measures bold Devanagari a hair narrower than it draws it, so text
@@ -52,6 +59,7 @@ export default function AppText({
   const family = fontFamily({ language: i18n.language, weight: weight ?? base.weight, display });
   return (
     <Text
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       {...props}
       style={[
         { fontFamily: family, fontSize, lineHeight: hindi ? hindiLineHeight : lineHeight, color: colors[tone] ?? colors.text },

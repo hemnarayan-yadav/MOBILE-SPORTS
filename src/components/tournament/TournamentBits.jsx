@@ -2,7 +2,7 @@
 // components/ranking/LeaderboardList.jsx.
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { RADII, SPACING } from '../../theme/tokens.js';
@@ -139,10 +139,6 @@ export function TournamentHero({ tournament, actions }) {
 
 // The medal rule itself is in utils/medals.js, so this badge and every
 // leaderboard that draws a row around it agree on what rank 1–3 looks like.
-// Big enough that the frame's ring holds an `xs` crest, small enough to
-// leave the table its compact rows.
-const PODIUM_FRAME = 44;
-
 export function RankBadge({ rank }) {
   const { colors } = useTheme();
   const tone = rankTone(rank, colors);
@@ -187,16 +183,25 @@ const formDescription = (t, form) =>
 // on phones).
 // The champion of a completed tournament (`championId`) wears a WINNER badge
 // under its name — the final decides it, so it need not be the table's first.
+//
+// The four number columns, the rank and the points take some 232 dp between
+// them, which on a narrow screen (a small phone, or a large display size) left
+// the team a crest and no name. Below COMPACT_BELOW the counts move to a line
+// of their own under the name instead (owner, 2026-12-22).
+const COMPACT_BELOW = 380;
+
 export function StandingsTable({ rows, championId }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const compact = useWindowDimensions().width < COMPACT_BELOW;
   const cols = [
     ['played', 'P'],
     ['won', 'W'],
     ['lost', 'L'],
     ['tied', 'T'],
   ];
+  const numberCells = compact ? [] : cols;
   return (
     <View style={[styles.table, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.tr, { backgroundColor: colors.surface2 }]}>
@@ -206,7 +211,7 @@ export function StandingsTable({ rows, championId }) {
         <AppText variant="label" tone="muted" style={styles.flex}>
           {t('standings.team')}
         </AppText>
-        {cols.map(([key, short]) => (
+        {numberCells.map(([key, short]) => (
           <AppText
             key={key}
             variant="label"
@@ -228,48 +233,57 @@ export function StandingsTable({ rows, championId }) {
           accessibilityRole="button"
           accessibilityLabel={`${row.rank}. ${row.team.name}: ${t('standings.played')} ${row.played}, ${t('standings.won')} ${row.won}, ${t('standings.lost')} ${row.lost}, ${t('standings.tied')} ${row.tied}, ${t('standings.scoreDiff')} ${row.scoreDiff}, ${t('stats.points')} ${row.points}${row.team.id === championId ? `, ${t('standings.winner')}` : ''}${formDescription(t, row.form)}`}
           style={[
-            styles.tr,
+            styles.trBlock,
             { borderTopColor: colors.border, backgroundColor: rankTone(row.rank, colors).row },
             styles.rowBorder,
           ]}
         >
-          <View style={styles.rankCol}>
-            <RankBadge rank={row.rank} />
-          </View>
-          <View style={[styles.flex, styles.teamCell]}>
-            {/* The top three wear the same podium frame the players do: a
-                table is where a season is read, and first place should look
-                like first place here too. */}
-            {medalOf(row.rank) ? (
-              <RankFrame rank={row.rank} name={row.team.name} size={PODIUM_FRAME}>
-                <TeamCrest team={row.team} size="xs" />
-              </RankFrame>
-            ) : (
-              <TeamCrest team={row.team} size="xs" />
-            )}
-            <View style={styles.flex}>
-              <AppText weight="bold" numberOfLines={1}>
-                {row.team.shortName ?? row.team.name}
-              </AppText>
-              {row.team.id === championId ? (
-                <View style={[styles.winner, { backgroundColor: colors.brandBtn }]}>
-                  <Ionicons name="trophy" size={12} color={colors.onBrand} />
-                  <AppText variant="label" weight="bold" style={{ color: colors.onBrand }}>
-                    {t('standings.winner')}
-                  </AppText>
-                </View>
-              ) : null}
-              <FormChips form={row.form} />
+          <View style={styles.trLine}>
+            <View style={styles.rankCol}>
+              <RankBadge rank={row.rank} />
             </View>
-          </View>
-          {cols.map(([key]) => (
-            <AppText key={key} style={styles.num}>
-              {row[key]}
+            <View style={[styles.flex, styles.teamCell]}>
+              {/* A plain crest: the podium frame is the players' alone, and the
+                  rank badge already carries the medal (owner, 2026-12-22). */}
+              <TeamCrest team={row.team} size="xs" />
+              <View style={styles.flex}>
+                <AppText weight="bold" numberOfLines={1}>
+                  {row.team.shortName ?? row.team.name}
+                </AppText>
+                {/* The full name, small, under the short one (owner, 2026-12-22). */}
+                {row.team.shortName && row.team.shortName !== row.team.name ? (
+                  <AppText variant="small" tone="muted" numberOfLines={1}>
+                    {row.team.name}
+                  </AppText>
+                ) : null}
+                {row.team.id === championId ? (
+                  <View style={[styles.winner, { backgroundColor: colors.brandBtn }]}>
+                    <Ionicons name="trophy" size={12} color={colors.onBrand} />
+                    <AppText variant="label" weight="bold" style={{ color: colors.onBrand }}>
+                      {t('standings.winner')}
+                    </AppText>
+                  </View>
+                ) : null}
+              </View>
+            </View>
+            {numberCells.map(([key]) => (
+              <AppText key={key} style={styles.num}>
+                {row[key]}
+              </AppText>
+            ))}
+            <AppText variant="score" numberOfLines={1} style={styles.pts}>
+              {row.points}
             </AppText>
-          ))}
-          <AppText variant="score" style={styles.pts}>
-            {row.points}
-          </AppText>
+          </View>
+          {compact ? (
+            <AppText variant="small" tone="muted" style={styles.underRank}>
+              {cols.map(([key, short]) => `${short} ${row[key]}`).join(' · ')}
+            </AppText>
+          ) : null}
+          {/* The form gets a line of its own, under the crest and the name: in
+              the name's column, five chips were wider than a phone leaves it
+              and ran over P and W (owner, 2026-12-22). */}
+          <FormChips form={row.form} />
         </Pressable>
       ))}
     </View>
@@ -299,6 +313,9 @@ export function LeaderboardList({ entries, category, compact = false }) {
               { backgroundColor: rankTone(entry.rank, colors).row },
             ]}
           >
+            {/* The podium keeps its number too, so the list reads 1, 2, 3, 4 …
+                down one column (owner, 2026-12-22). */}
+            <RankBadge rank={entry.rank} />
             {medalOf(entry.rank) ? (
               <RankFrame
                 rank={entry.rank}
@@ -307,15 +324,12 @@ export function LeaderboardList({ entries, category, compact = false }) {
                 size={compact ? 64 : 76}
               />
             ) : (
-              <>
-                <RankBadge rank={entry.rank} />
-                <Avatar
-                  src={entry.player.photoUrl}
-                  name={entry.player.name}
-                  size={compact ? 'sm' : 'md'}
-                  ring={rankRing(entry.rank)}
-                />
-              </>
+              <Avatar
+                src={entry.player.photoUrl}
+                name={entry.player.name}
+                size={compact ? 'sm' : 'md'}
+                ring={rankRing(entry.rank)}
+              />
             )}
             <View style={styles.flex}>
               <AppText weight="semibold" numberOfLines={1}>
@@ -371,6 +385,8 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     minHeight: 52,
   },
+  trBlock: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.md },
+  trLine: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: 28 },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth },
   rankCol: { width: 34 },
   teamCell: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
@@ -384,9 +400,11 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     marginVertical: 2,
   },
-  num: { width: 24, textAlign: 'center' },
-  pts: { width: 44, textAlign: 'right' },
-  form: { flexDirection: 'row', gap: 3, marginTop: 4 },
+  num: { width: 26, textAlign: 'center' },
+  pts: { width: 46, textAlign: 'right' },
+  // Lined up under the crest: past the rank column and its gap.
+  form: { flexDirection: 'row', gap: 3, marginTop: 6, marginLeft: 34 + SPACING.sm },
+  underRank: { marginTop: 4, marginLeft: 34 + SPACING.sm },
   formChip: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   formLetter: { fontSize: 9, lineHeight: 11, fontWeight: '700' },
   leader: {

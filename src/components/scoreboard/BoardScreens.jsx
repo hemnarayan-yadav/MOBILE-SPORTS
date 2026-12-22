@@ -37,6 +37,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Logo from '../common/Logo.jsx';
+import { typeSize } from './boardTheme.js';
 
 const DISPLAY = 'BarlowCondensed_700Bold';
 const STAGE = '#05070D';
@@ -179,8 +180,8 @@ export const BoardEntry = memo(function BoardEntry({ name, accent, onClose }) {
   const streak = useMemo(() => new Animated.Value(0), []);
 
   const letters = [...name.toUpperCase()];
-  const size = Math.round(
-    Math.min(height * 0.34, (width * 0.88) / (Math.max(letters.length, 4) * LETTER_WIDTH)),
+  const size = typeSize(
+    Math.round(Math.min(height * 0.34, (width * 0.88) / (Math.max(letters.length, 4) * LETTER_WIDTH))),
   );
   const stagger = Math.min(LETTER_STAGGER_MS, LETTER_BUDGET_MS / letters.length);
 
@@ -311,7 +312,7 @@ export const BoardHome = memo(function BoardHome({ palette, onClose }) {
     timing(shown, 1, 450, Easing.out(Easing.ease)).start();
   }, [shown]);
   const logoWidth = Math.min(width * 0.7, height * 1.2);
-  const lineSize = Math.round(Math.min(height * 0.07, width * 0.06));
+  const lineSize = typeSize(Math.round(Math.min(height * 0.07, width * 0.06)));
 
   return (
     <Modal

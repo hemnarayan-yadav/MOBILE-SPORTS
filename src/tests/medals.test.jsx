@@ -182,17 +182,18 @@ describe('the badge', () => {
 describe('a player leaderboard', () => {
   // The owner's rule of 2026-10-26: the crown frames are the podium's, and
   // everybody else in the ten is told apart by the rim around their picture.
-  it('crowns the top three, who need no badge, and rims 4 to 10', async () => {
+  // Since 2026-12-22 the podium keeps its numbered badge too, so the list
+  // reads 1, 2, 3, 4 … down one column.
+  it('crowns the top three, who keep their number, and rims 4 to 10', async () => {
     await renderWithQuery(
       <LeaderboardList entries={[1, 2, 3, 4, 11].map(entry)} category="best_raider" />,
     );
 
-    // The frame carries its own numeral, so the row has no rank badge: the
-    // only "1" on the podium rows is inside the artwork.
     expect(screen.getByLabelText('Rank 1: Player 1')).toBeTruthy();
     expect(screen.getByLabelText('Rank 3: Player 3')).toBeTruthy();
-    expect(screen.queryByText('1')).toBeNull();
-    // 4 and 11 keep the numbered badge.
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('3')).toBeTruthy();
     expect(screen.getByText('4')).toBeTruthy();
     expect(screen.getByText('11')).toBeTruthy();
     expect(screen.queryByLabelText('Rank 4: Player 4')).toBeNull();
@@ -224,6 +225,16 @@ describe('the points table', () => {
     expect(colorOf(0)).toBe('rgba(190, 150, 30, 0.12)');
     expect(colorOf(1)).toBe(COLORS.light.brandSoft);
     expect(colorOf(2)).toBe('transparent');
+  });
+
+  // The podium frame is the players' alone; a team row shows a plain crest,
+  // and its short name with the full one small under it (owner, 2026-12-22).
+  it('puts no frame on a team, and names it in full under the short name', async () => {
+    await renderWithQuery(<StandingsTable rows={[1, 2, 3].map(standingsRow)} />);
+
+    expect(screen.queryByLabelText(/^Rank \d: /)).toBeNull();
+    expect(screen.getByText('Team 1')).toBeTruthy();
+    expect(screen.getAllByText('T1').length).toBeGreaterThan(0);
   });
 });
 
