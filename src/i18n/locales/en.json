@@ -478,6 +478,7 @@
     "verify": "Verify",
     "resend": "Send a new code",
     "resendIn": "Send a new code in {{seconds}}s",
+    "alreadySent": "This code is already in your WhatsApp — type it here.",
     "newCodeSent": "A new code is on its way.",
     "sentTo_email": "Enter the code we emailed to {{destination}}."
   },

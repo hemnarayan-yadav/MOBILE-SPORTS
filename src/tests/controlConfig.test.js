@@ -11,6 +11,8 @@ const PUBLIC_ONLY = [
   'expo-sharing',
   'expo-screen-orientation',
   'expo-web-browser',
+  // modules/whatsapp-otp: organisers sign in with email, never a WhatsApp code.
+  'whatsapp-otp',
 ];
 
 function configFor(app, appEnv = 'staging') {

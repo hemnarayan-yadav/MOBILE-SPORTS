@@ -4,6 +4,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -15,6 +16,7 @@ import Screen from '../../components/common/Screen.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useGuestScreen } from '../../hooks/useGuestScreen.js';
 import { usePhoneVerification } from '../../hooks/usePhoneVerification.js';
+import { pendingSignIn } from '../../lib/pendingSignIn.js';
 import { notify } from '../../store/noticeStore.js';
 import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
@@ -57,11 +59,13 @@ function OtpLoginForm({ verify, channel }) {
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(otpLoginSchema), defaultValues: { phone: '' } });
 
-  const onSubmit = async ({ phone }) => {
-    const otpToken = await verify(phone).catch((error) => {
+  // `challenge`: a code already sent, whose box is opened again (see below).
+  const signIn = async (phone, challenge) => {
+    const otpToken = await verify(phone, challenge).catch((error) => {
       notify.error(apiErrorText(t, error));
       return null;
     });
@@ -83,6 +87,24 @@ function OtpLoginForm({ verify, channel }) {
       },
     );
   };
+  const onSubmit = ({ phone }) => signIn(phone);
+
+  // The app was closed while the code was on its way (lib/pendingSignIn.js):
+  // the same number and the same code box come back, for the code already in
+  // WhatsApp, instead of a fresh start that sends another.
+  const restore = useRef(signIn);
+  restore.current = signIn;
+  useEffect(() => {
+    let cancelled = false;
+    pendingSignIn().then((pending) => {
+      if (cancelled || !pending) return;
+      setValue('phone', pending.phone);
+      restore.current(pending.phone, { ...pending.challenge, alreadySent: true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setValue]);
 
   return (
     <View style={styles.form}>
@@ -110,7 +132,7 @@ function OtpLoginForm({ verify, channel }) {
 export default function Login() {
   const { t } = useTranslation();
   useGuestScreen();
-  const phoneVerification = usePhoneVerification();
+  const phoneVerification = usePhoneVerification({ remember: true });
 
   // When the server has no OTP provider configured, the screen does not pretend
   // there is a fallback — password sign-in has been removed from mobile.

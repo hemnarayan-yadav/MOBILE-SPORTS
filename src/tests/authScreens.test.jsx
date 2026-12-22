@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configure, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
@@ -25,7 +26,8 @@ const OTP_CODE_FLOW = { available: true, flow: 'code', channel: 'whatsapp' };
 const PAST = new Date(Date.now() - 1000).toISOString();
 let api;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   resetSession();
   useAuthStore.setState({ status: AUTH_STATUS.ANONYMOUS });
   jest.clearAllMocks();
@@ -138,6 +140,124 @@ describe('Sign in', () => {
         params: { phone: '+919876543210', otpToken: 'proof-1' },
       }),
     );
+  });
+});
+
+// lib/pendingSignIn.js keeps a code box that is open, so a closed app can come
+// back to it (the 2026-12-22 "asked for the code again and again" report).
+describe('A sign-in code already on its way', () => {
+  const PENDING_KEY = 'khelscore.pendingSignIn';
+  const FUTURE = () => new Date(Date.now() + 5 * 60_000).toISOString();
+  const pendingSaved = async () => JSON.parse(await AsyncStorage.getItem(PENDING_KEY));
+
+  it('keeps the number while the code box is open and forgets it once signed in', async () => {
+    api = authApi();
+    await renderWithQuery(<Login />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Phone number'), '9876543210');
+    startPress(await sendOtpButton());
+    await screen.findByLabelText('Verification code');
+    await waitFor(async () =>
+      expect(await pendingSaved()).toMatchObject({
+        phone: '+919876543210',
+        challenge: { challengeId: 'c1' },
+      }),
+    );
+
+    await verifyCodeInSheet();
+    await waitFor(() => expect(useAuthStore.getState().status).toBe(AUTH_STATUS.AUTHENTICATED));
+    await waitFor(async () => expect(await AsyncStorage.getItem(PENDING_KEY)).toBeNull());
+  });
+
+  it('opens the same code box again after the app was closed, without sending another code', async () => {
+    await AsyncStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({
+        phone: '+919876543210',
+        challenge: { challengeId: 'c-kept', expiresAt: FUTURE(), resendAvailableAt: PAST },
+        savedAt: Date.now() - 60_000,
+      }),
+    );
+    api = authApi();
+    await renderWithQuery(<Login />);
+
+    expect(
+      await screen.findByText('This code is already in your WhatsApp — type it here.'),
+    ).toBeTruthy();
+    await verifyCodeInSheet();
+
+    await waitFor(() => expect(useAuthStore.getState().status).toBe(AUTH_STATUS.AUTHENTICATED));
+    expect(api.calls.some((c) => c.url === '/otp/send')).toBe(false);
+    expect(api.calls.find((c) => c.url === '/otp/verify').body).toEqual({
+      challengeId: 'c-kept',
+      code: '123456',
+    });
+    expect(api.calls.find((c) => c.url === '/auth/otp/login').body).toEqual({
+      phone: '+919876543210',
+      otpToken: 'proof-1',
+    });
+  });
+
+  it('starts fresh when the kept code has already expired', async () => {
+    await AsyncStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({
+        phone: '+919876543210',
+        challenge: { challengeId: 'c-old', expiresAt: PAST, resendAvailableAt: PAST },
+        savedAt: Date.now() - 60_000,
+      }),
+    );
+    api = authApi();
+    await renderWithQuery(<Login />);
+
+    expect(await sendOtpButton()).toBeTruthy();
+    expect(screen.queryByLabelText('Verification code')).toBeNull();
+    await waitFor(async () => expect(await AsyncStorage.getItem(PENDING_KEY)).toBeNull());
+  });
+
+  it('asks the server for a really new code when "Send a new code" is pressed', async () => {
+    let sends = 0;
+    api = authApi({
+      '/otp/send': () => {
+        sends += 1;
+        return ok({ challengeId: `c${sends}`, expiresAt: FUTURE(), resendAvailableAt: PAST }, 201);
+      },
+    });
+    await renderWithQuery(<Login />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Phone number'), '9876543210');
+    startPress(await sendOtpButton());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Send a new code' }));
+
+    await waitFor(() => expect(api.calls.filter((c) => c.url === '/otp/send')).toHaveLength(2));
+    const [first, again] = api.calls.filter((c) => c.url === '/otp/send');
+    expect(first.body).toEqual({ phone: '+919876543210' });
+    expect(again.body).toEqual({ phone: '+919876543210', resend: true });
+    // A closed app comes back to the newest code, with its own resend wait.
+    await waitFor(async () => expect((await pendingSaved()).challenge.challengeId).toBe('c2'));
+  });
+
+  it('says so when the server answers with the code the phone already has', async () => {
+    api = authApi({
+      '/otp/send': () =>
+        ok({ challengeId: 'c1', expiresAt: PAST, resendAvailableAt: PAST, alreadySent: true }, 201),
+    });
+    await renderWithQuery(<Login />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Phone number'), '9876543210');
+    startPress(await sendOtpButton());
+    expect(
+      await screen.findByText('This code is already in your WhatsApp — type it here.'),
+    ).toBeTruthy();
+  });
+
+  it('keeps Android from offering text-message codes for a WhatsApp code', async () => {
+    api = authApi();
+    await renderWithQuery(<Login />);
+
+    await fireEvent.changeText(await screen.findByLabelText('Phone number'), '9876543210');
+    startPress(await sendOtpButton());
+    expect((await screen.findByLabelText('Verification code')).props.autoComplete).toBe('off');
   });
 });
 

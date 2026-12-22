@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'khelscore'
+version = '1.0.0'
+
+android {
+  namespace "khelscore.whatsappotp"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  // Meta's WhatsApp OTP Android SDK: the handshake that lets WhatsApp hand a
+  // sign-in code straight to this app (zero-tap / one-tap).
+  implementation 'com.whatsapp.otp:whatsapp-otp-android-sdk:1.0.0'
+}
