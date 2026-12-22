@@ -49,7 +49,17 @@ function TeamColumn({ team }) {
   const content = (
     <>
       <TeamCrest team={team} size="lg" />
-      <AppText weight="bold" display tone="onInk" numberOfLines={2} style={styles.teamName}>
+      {/* Beside a big score the column is narrow on a small screen: a long name
+          shrinks a little before it would break inside a word. */}
+      <AppText
+        weight="bold"
+        display
+        tone="onInk"
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={styles.teamName}
+      >
         {team?.name}
       </AppText>
     </>

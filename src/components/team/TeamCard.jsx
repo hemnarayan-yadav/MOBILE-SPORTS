@@ -1,10 +1,11 @@
 // Adapted from frontend/src/components/team/TeamCard.jsx: the same card, with
-// the hairline border standing in for the web's hover glow.
+// the hairline border standing in for the web's hover glow, and without the
+// web's court lines, which ran through long names here (owner, 2026-12-22).
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { MIN_TOUCH, RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { sizedImage } from '../../utils/image.js';
@@ -88,10 +89,6 @@ export default function TeamCard({ team }) {
         },
       ]}
     >
-      <Svg width={190} height={110} viewBox="0 0 190 110" fill="none" style={styles.court}>
-        <Path d="M20 -2V92H192M62 -2V92M104 -2V92M150 -2V92" stroke={accent.alpha('base', 0.15)} strokeWidth={2} />
-      </Svg>
-
       <View style={styles.head}>
         <RingedLogo team={team} accent={accent} />
         <View style={styles.flex}>
@@ -137,7 +134,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%' },
   card: { borderWidth: 1, borderRadius: 24, padding: 18, gap: 14, overflow: 'hidden' },
-  court: { position: 'absolute', right: 0, top: 0 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ring: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center' },
   logo: {

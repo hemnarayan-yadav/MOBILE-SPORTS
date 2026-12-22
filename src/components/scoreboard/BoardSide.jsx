@@ -18,6 +18,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { typeSize } from './boardTheme.js';
 
 const DISPLAY = 'BarlowCondensed_700Bold';
 const QUIET = 0.25;
@@ -124,8 +125,10 @@ const BoardSide = memo(function BoardSide({
   const onHeadLayout = useCallback((event) => setHeadWidth(event.nativeEvent.layout.width), []);
 
   const figures = Math.max(MIN_FIGURES, String(score).length);
+  // Both sizes below are worked out from a measured box, which can be too
+  // narrow to give a positive one (see typeSize in boardTheme.js).
   const scoreSize = boxWidth
-    ? Math.min(scale.score, Math.floor(boxWidth / (figures * FIGURE_WIDTH)))
+    ? typeSize(Math.min(scale.score, Math.floor(boxWidth / (figures * FIGURE_WIDTH))))
     : scale.score;
 
   const shownName = (name || placeholder).toUpperCase();
@@ -133,7 +136,9 @@ const BoardSide = memo(function BoardSide({
   const namePadding = scale.gutter * 0.3;
   const nameRoom = headWidth - 2 * namePadding - scale.entry - nameGap;
   const nameSize = headWidth
-    ? Math.min(scale.teamName, Math.floor(nameRoom / (Math.max(shownName.length, 1) * NAME_LETTER_WIDTH)))
+    ? typeSize(
+        Math.min(scale.teamName, Math.floor(nameRoom / (Math.max(shownName.length, 1) * NAME_LETTER_WIDTH))),
+      )
     : scale.teamName;
 
   const addButton = (
@@ -171,7 +176,11 @@ const BoardSide = memo(function BoardSide({
     >
       {/* The name, its accent rule under it, and the song button on its outer
           side; the three are centred on the card as one. */}
-      <View style={[styles.head, { paddingHorizontal: namePadding }]} onLayout={onHeadLayout}>
+      <View
+        style={[styles.head, { paddingHorizontal: namePadding }]}
+        onLayout={onHeadLayout}
+        testID="board-name-row"
+      >
         <View style={{ flexDirection: outward, alignItems: 'center', gap: nameGap, maxWidth: '100%' }}>
           <EntryButton label={entryLabel} onPlay={onEntry} size={scale.entry} color={accent} />
           <View style={styles.nameColumn}>

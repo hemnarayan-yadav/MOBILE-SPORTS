@@ -22,6 +22,7 @@ export const qk = Object.freeze({
     teams: (id, params) => ['tournaments', 'teams', id, params],
     jerseys: (id, teamId) => ['tournaments', 'jerseys', id, teamId],
     stats: (id) => ['tournaments', 'stats', id],
+    players: (id, params) => ['tournaments', 'players', id, params],
   },
   matches: {
     all: ['matches'],

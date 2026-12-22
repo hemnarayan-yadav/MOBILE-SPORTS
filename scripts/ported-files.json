@@ -45,7 +45,7 @@
   },
   "src/api/queryKeys.js": {
     "source": "src/api/queryKeys.js",
-    "sha256": "ff048598929746c2ede323cda0ceb3db9c731b3880b140f007cc09359963cb88"
+    "sha256": "c2fa98003d55d41d1f86310fd6856a52bbe67ab041003babcae3ee21854c4e6b"
   },
   "src/api/teams.api.js": {
     "source": "src/api/teams.api.js",
@@ -53,7 +53,7 @@
   },
   "src/api/tournaments.api.js": {
     "source": "src/api/tournaments.api.js",
-    "sha256": "b5ab1ac9951d897199279fbd0eac5c51db2044d2d36d423a1520ea9c7c7399b8"
+    "sha256": "60d37cd06d68eea68cc3ae052d1343dc277b81e35df68c0734672a400a8205eb"
   },
   "src/api/usage.api.js": {
     "source": "src/api/usage.api.js",
@@ -73,7 +73,7 @@
   },
   "src/app/(tabs)/rankings.jsx": {
     "source": "src/pages/public/Rankings.jsx",
-    "sha256": "90b1ff2e1adbed45f111a4cd37c7433f7b7390348351ced172b39372483fe41a"
+    "sha256": "4066045f3de72252904f10d27edf9c50b1525fe4612579ab1b8932064a5a37e9"
   },
   "src/app/(tabs)/tournaments.jsx": {
     "source": "src/pages/public/Tournaments.jsx",
@@ -165,7 +165,7 @@
   },
   "src/app/tournament/[id].jsx": {
     "source": "src/pages/public/TournamentDetails.jsx",
-    "sha256": "a11230a37f04370b010f932e164c93063447a85c4f8492d57f70097d88839948"
+    "sha256": "f051e9f70f0c0231771a531a618becd8c4fec9fe16625c33a3696ab869bb68bc"
   },
   "src/app/user/create-team.jsx": {
     "source": "src/pages/dashboard/user/CreateTeam.jsx",
@@ -237,11 +237,11 @@
   },
   "src/components/match/MatchCard.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
+    "sha256": "4d0568370697b3b2622d70d01afafbc0df4a723dafa3ee32ae314a2c5a89b4e8"
   },
   "src/components/match/MatchClock.jsx": {
     "source": "src/components/match/MatchBits.jsx",
-    "sha256": "c94a29d3f9509244ca749c4708bb935fe46ac524ac55068d69eca61a0d67226c"
+    "sha256": "4d0568370697b3b2622d70d01afafbc0df4a723dafa3ee32ae314a2c5a89b4e8"
   },
   "src/components/match/MatchSections.jsx": {
     "source": "src/pages/public/MatchDetails.jsx",
@@ -325,7 +325,11 @@
   },
   "src/components/tournament/TournamentBits.jsx": {
     "source": "src/components/tournament/TournamentBits.jsx",
-    "sha256": "2c43e697650f6891fd3df4487f518834f97dde937d14263114402b2de7857322"
+    "sha256": "d5fb825abfecdc941caf24f0812df4dc8e7c1e688cd890f56f28196f9e65663a"
+  },
+  "src/components/tournament/TournamentPlayers.jsx": {
+    "source": "src/components/tournament/TournamentPlayers.jsx",
+    "sha256": "f4acefb66acefc5e64fd60b20fc6f08d9c0abe92435fb1fa4f6841a8fc7076de"
   },
   "src/components/v2/V2Bits.jsx": {
     "source": "src/components/v2/V2Bits.jsx",
@@ -433,7 +437,7 @@
   },
   "src/sports/kabaddi/commentary.js": {
     "source": "src/sports/kabaddi/commentary.js",
-    "sha256": "78e98874259320311ec6f36e51f0a349976d03a41454cb7a7c077970b10dc435"
+    "sha256": "2ccff9c564007457590fb679d46580368de9a7f9f4804499f991307b2016f4d7"
   },
   "src/sports/kabaddi/engine.js": {
     "source": "src/sports/kabaddi/engine.js",

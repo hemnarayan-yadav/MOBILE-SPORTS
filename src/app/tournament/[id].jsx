@@ -11,6 +11,7 @@ import { matchesApi, rankingsApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
 import { tournamentsApi } from '../../api/tournaments.api.js';
 import AppText from '../../components/common/AppText.jsx';
+import Button from '../../components/common/Button.jsx';
 import FollowButton from '../../components/common/FollowButton.jsx';
 import {
   BackHeader,
@@ -26,19 +27,23 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import MatchCard from '../../components/match/MatchCard.jsx';
 import TeamCrest from '../../components/team/TeamCrest.jsx';
 import ChampionBanner from '../../components/tournament/ChampionBanner.jsx';
+import TournamentPlayers from '../../components/tournament/TournamentPlayers.jsx';
 import {
   LeaderboardList,
   StandingsTable,
   TournamentHero,
 } from '../../components/tournament/TournamentBits.jsx';
+import { usePagedQuery } from '../../hooks/usePagedQuery.js';
 import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { LEADERBOARD_CATEGORIES } from '../../utils/constants.js';
 import { formatNumber } from '../../utils/format.js';
 
 const TABS = Object.freeze(['overview', 'fixtures', 'standings', 'teams', 'leaders']);
-const FIXTURES_LIMIT = 50;
-const LEADERS_LIMIT = 10;
+// Fixtures come a page at a time, the next page on "Show more".
+const FIXTURES_PAGE_SIZE = 20;
+// The top three per category; everybody else is in the All players list below.
+const LEADERS_LIMIT = 3;
 
 // Loading, error and empty around a query's data.
 function QueryBlock({ query, isEmpty, emptyTitle, children }) {
@@ -102,18 +107,33 @@ function Overview({ tournament }) {
 function Fixtures({ tournamentId }) {
   const { t } = useTranslation();
   // No order: the server puts live first, then the next fixtures, then results.
-  const params = { tournament: tournamentId, limit: FIXTURES_LIMIT };
-  const query = useQuery({
-    queryKey: qk.matches.list(params),
-    queryFn: () => matchesApi.list(params),
+  const params = { tournament: tournamentId, limit: FIXTURES_PAGE_SIZE };
+  const query = usePagedQuery({
+    queryKey: qk.matches.list({ ...params, paged: true }),
+    fetchPage: ({ page }) => matchesApi.list({ ...params, page }),
   });
   return (
     <QueryBlock
       query={query}
-      isEmpty={(d) => d.items.length === 0}
+      isEmpty={() => query.items.length === 0}
       emptyTitle={t('tournament.noFixtures')}
     >
-      {(data) => data.items.map((match) => <MatchCard key={match.id} match={match} />)}
+      {() => (
+        <>
+          {query.items.map((match) => (
+            <MatchCard key={match.id} match={match} />
+          ))}
+          {query.hasNextPage ? (
+            <Button
+              variant="secondary"
+              loading={query.isFetchingNextPage}
+              onPress={() => query.fetchNextPage()}
+            >
+              {t('common.loadMore')}
+            </Button>
+          ) : null}
+        </>
+      )}
     </QueryBlock>
   );
 }
@@ -221,26 +241,29 @@ function Leaders({ tournamentId }) {
     queryFn: () => rankingsApi.overview(params),
   });
   return (
-    <QueryBlock
-      query={query}
-      isEmpty={(d) => LEADERBOARD_CATEGORIES.every((c) => !d[c]?.entries.length)}
-      emptyTitle={t('rankings.empty')}
-    >
-      {(data) =>
-        LEADERBOARD_CATEGORIES.map((category) => (
-          <View key={category} style={styles.block}>
-            <AppText variant="label" tone="muted">
-              {t(`rankings.category.${category}`)}
-            </AppText>
-            {data[category].entries.length ? (
-              <LeaderboardList entries={data[category].entries} category={category} compact />
-            ) : (
-              <AppText tone="muted">{t('rankings.empty')}</AppText>
-            )}
-          </View>
-        ))
-      }
-    </QueryBlock>
+    <>
+      <QueryBlock
+        query={query}
+        isEmpty={(d) => LEADERBOARD_CATEGORIES.every((c) => !d[c]?.entries.length)}
+        emptyTitle={t('rankings.empty')}
+      >
+        {(data) =>
+          LEADERBOARD_CATEGORIES.map((category) => (
+            <View key={category} style={styles.block}>
+              <AppText variant="label" tone="muted">
+                {t(`rankings.category.${category}`)}
+              </AppText>
+              {data[category].entries.length ? (
+                <LeaderboardList entries={data[category].entries} category={category} compact />
+              ) : (
+                <AppText tone="muted">{t('rankings.empty')}</AppText>
+              )}
+            </View>
+          ))
+        }
+      </QueryBlock>
+      <TournamentPlayers tournamentId={tournamentId} />
+    </>
   );
 }
 

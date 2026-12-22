@@ -10,12 +10,14 @@ import { rankingsApi } from '../../api/matches.api.js';
 import { qk } from '../../api/queryKeys.js';
 import { tournamentsApi } from '../../api/tournaments.api.js';
 import AppText from '../../components/common/AppText.jsx';
+import Button from '../../components/common/Button.jsx';
 import FilterBar, { locationChips } from '../../components/common/FilterBar.jsx';
 import { ListHeader, TabStrip } from '../../components/common/Layout.jsx';
 import SelectSheetField from '../../components/common/SelectSheetField.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/States.jsx';
 import StateDistrictFields from '../../components/common/StateDistrictFields.jsx';
 import { LeaderboardList, StandingsTable } from '../../components/tournament/TournamentBits.jsx';
+import { usePagedQuery } from '../../hooks/usePagedQuery.js';
 import { useTabVisit } from '../../hooks/useTabVisit.js';
 import { MIN_TOUCH, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
@@ -23,22 +25,34 @@ import { LEADERBOARD_CATEGORIES } from '../../utils/constants.js';
 import { formatDateTime } from '../../utils/format.js';
 
 const LIMIT = 50;
+// Boards and the points table come a page at a time, the next on "Show more".
+const PAGE_SIZE = 20;
 const TEAMS = 'teams';
 const ALL_TIME = '';
 const ANYWHERE = Object.freeze({ state: '', district: '' });
 const isBoard = (id) => id === TEAMS || LEADERBOARD_CATEGORIES.includes(id);
 
-function Result({ query, isEmpty, emptyTitle, emptyHint, children }) {
+function Result({ query, emptyTitle, emptyHint, children }) {
   const { t } = useTranslation();
   if (query.isPending) return <LoadingState />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
-  if (isEmpty(query.data)) return <EmptyState title={emptyTitle} hint={emptyHint} />;
+  if (query.items.length === 0) return <EmptyState title={emptyTitle} hint={emptyHint} />;
+  const computedAt = query.data.pages[0]?.computedAt;
   return (
     <>
-      {children(query.data)}
-      {query.data.computedAt ? (
+      {children(query.items)}
+      {query.hasNextPage ? (
+        <Button
+          variant="secondary"
+          loading={query.isFetchingNextPage}
+          onPress={() => query.fetchNextPage()}
+        >
+          {t('common.loadMore')}
+        </Button>
+      ) : null}
+      {computedAt ? (
         <AppText variant="small" tone="muted">
-          {t('rankings.updatedAt', { time: formatDateTime(query.data.computedAt) })}
+          {t('rankings.updatedAt', { time: formatDateTime(computedAt) })}
         </AppText>
       ) : null}
     </>
@@ -75,19 +89,22 @@ function RankingBoards() {
   });
   const playerParams = {
     category: tab,
-    limit: LIMIT,
+    limit: PAGE_SIZE,
     tournament_id: tournamentId,
     state: location.state,
     district: location.district,
   };
-  const players = useQuery({
-    queryKey: qk.rankings.players(playerParams),
-    queryFn: () => rankingsApi.players(playerParams),
+  const players = usePagedQuery({
+    queryKey: qk.rankings.players({ ...playerParams, paged: true }),
+    fetchPage: ({ page }) => rankingsApi.players({ ...playerParams, page }),
+    itemsOf: (page) => page.entries,
     enabled: tab !== TEAMS,
   });
-  const teams = useQuery({
-    queryKey: qk.rankings.teams({ tournament_id: tournamentId }),
-    queryFn: () => rankingsApi.teams({ tournament_id: tournamentId }),
+  const teamParams = { tournament_id: tournamentId, limit: PAGE_SIZE };
+  const teams = usePagedQuery({
+    queryKey: qk.rankings.teams({ ...teamParams, paged: true }),
+    fetchPage: ({ page }) => rankingsApi.teams({ ...teamParams, page }),
+    itemsOf: (page) => page.rows,
     enabled: tab === TEAMS,
   });
 
@@ -141,21 +158,16 @@ function RankingBoards() {
           />
         </FilterBar>
         {tab === TEAMS ? (
-          <Result
-            query={teams}
-            isEmpty={(data) => data.rows.length === 0}
-            emptyTitle={t('standings.empty')}
-          >
-            {(data) => <StandingsTable rows={data.rows} />}
+          <Result query={teams} emptyTitle={t('standings.empty')}>
+            {(rows) => <StandingsTable rows={rows} />}
           </Result>
         ) : (
           <Result
             query={players}
-            isEmpty={(data) => data.entries.length === 0}
             emptyTitle={t('rankings.empty')}
             emptyHint={t('rankings.emptyHint')}
           >
-            {(data) => <LeaderboardList entries={data.entries} category={tab} />}
+            {(entries) => <LeaderboardList entries={entries} category={tab} />}
           </Result>
         )}
       </ScrollView>

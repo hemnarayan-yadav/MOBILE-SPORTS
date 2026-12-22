@@ -7,6 +7,8 @@ export const tournamentsApi = {
   get: (id) => apiClient.get(`/tournaments/${id}`).then(unwrap),
   teams: (id, params) => apiClient.get(`/tournaments/${id}/teams`, { params }).then(unwrap),
   stats: (id) => apiClient.get(`/tournaments/${id}/stats`).then(unwrap),
+  // Everybody who scored in it, a page at a time (`sort`: total, raid or tackle).
+  players: (id, params) => apiClient.get(`/tournaments/${id}/players`, { params }).then(unwrap),
   // The numbers the captain's own squad wears in one competition. (An
   // organiser sets them from the website; the API allows both.)
   jerseys: (id, teamId) => apiClient.get(`/tournaments/${id}/teams/${teamId}/jerseys`).then(unwrap),

@@ -10,6 +10,7 @@ import AppText from '../../components/common/AppText.jsx';
 import { LanguageSwitcher, ThemeToggle } from '../../components/common/Controls.jsx';
 import { Card } from '../../components/common/Layout.jsx';
 import { env } from '../../config/env.js';
+import { openInstagram } from '../../lib/instagram.js';
 import { AUTH_STATUS, useAuthStore } from '../../store/authStore.js';
 import { MIN_TOUCH, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
@@ -100,6 +101,9 @@ export default function More() {
               onPress={() => router.push(path)}
             />
           ))}
+        </Card>
+        <Card>
+          <Row label={t('app.followInstagram')} last onPress={openInstagram} />
         </Card>
         <Card>
           <View style={styles.setting}>

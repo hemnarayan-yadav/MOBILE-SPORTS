@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import UserAvatar from '../../components/common/UserAvatar.jsx';
 import { completionTone, computeProfileCompletion } from '../../utils/profileCompletion.js';
 import FeaturedStrip from '../../components/home/FeaturedStrip.jsx';
+import InstagramCard from '../../components/home/InstagramCard.jsx';
 import PushAsk from '../../components/home/PushAsk.jsx';
 import PushReminder from '../../components/home/PushReminder.jsx';
 import TabbedSection from '../../components/home/TabbedSection.jsx';
@@ -49,6 +50,9 @@ const NEAR_YOU_LIMIT = 3;
 const NOTICE_TAB = Object.freeze({ TOURNAMENTS: 'tournaments', NEWS: 'news' });
 // Cards visible at once in the carousel.
 const HOME_CARDS = 2;
+
+// Whether any of these lists has something in it.
+const hasAny = (...lists) => lists.some((list) => list?.length);
 
 // A signed-in person sees their own avatar (uploaded photo or the first
 // initial on a tinted disc) with a coloured ring + two-digit percentage while
@@ -138,6 +142,8 @@ function Header() {
   const { t } = useTranslation();
   return (
     <View style={styles.header}>
+      {/* On a narrow screen (a large display size) the controls drop under the
+          logo, still on the right, rather than the avatar running off the edge. */}
       <View style={styles.row}>
         <Logo height={30} title={t('nav.brand')} />
         <View style={styles.controls}>
@@ -441,33 +447,68 @@ export default function Home() {
   // they are scrolled to — six sections rendered up front is the difference
   // between Home appearing and Home taking a beat on a low-end phone.
   const sections = [
-    { key: 'header', render: () => <Header /> },
-    // A squad waiting for an answer comes right after the header, before any
-    // shortcut or near-you strip: nobody is in a team until the player accepts
-    // it, so the pending invite is the first thing a signed-in player sees.
-    { key: 'joinRequests', render: () => <MyJoinRequests /> },
+    // The blocks that decide for themselves whether to show share one item: an
+    // empty list item still takes the list's gap, so a signed-out visitor would
+    // otherwise see a hole under the header. A null child of a View takes none.
     {
-      key: 'reminders',
+      key: 'header',
       render: () => (
-        <View style={styles.stack}>
+        <View style={styles.headerStack}>
+          <Header />
+          {/* A squad waiting for an answer comes right after the header, before
+              any shortcut or near-you strip: nobody is in a team until the
+              player accepts it, so the pending invite is the first thing a
+              signed-in player sees. */}
+          <MyJoinRequests />
           <PushReminder />
           <CompleteProfilePrompt />
+          <TeamShortcut />
         </View>
       ),
     },
-    { key: 'shortcut', render: () => <TeamShortcut /> },
-    { key: 'nearYou', render: () => <NearYouSection nearYou={data?.nearYou} /> },
-    { key: 'live', render: () => <LiveSection matches={data?.live} /> },
-    { key: 'featured', render: () => <FeaturedSection people={data?.featured} /> },
-    { key: 'matches', render: () => <MatchesSection matches={data?.matches} /> },
-    { key: 'tournaments', render: () => <TournamentsSection tournaments={data?.tournaments} /> },
+    {
+      key: 'nearYou',
+      shown: hasAny(data?.nearYou?.live, data?.nearYou?.upcoming, data?.nearYou?.tournaments),
+      render: () => <NearYouSection nearYou={data?.nearYou} />,
+    },
+    { key: 'live', shown: hasAny(data?.live), render: () => <LiveSection matches={data?.live} /> },
+    { key: 'instagram', render: () => <InstagramCard /> },
+    {
+      key: 'featured',
+      shown: hasAny(data?.featured),
+      render: () => <FeaturedSection people={data?.featured} />,
+    },
+    {
+      key: 'matches',
+      shown: hasAny(data?.matches?.recent, data?.matches?.upcoming, data?.matches?.completed),
+      render: () => <MatchesSection matches={data?.matches} />,
+    },
+    {
+      key: 'tournaments',
+      shown: hasAny(
+        data?.tournaments?.ongoing,
+        data?.tournaments?.upcoming,
+        data?.tournaments?.completed,
+      ),
+      render: () => <TournamentsSection tournaments={data?.tournaments} />,
+    },
     {
       key: 'notices',
+      shown: hasAny(data?.openTournaments, data?.news),
       render: () => <NoticesSection openTournaments={data?.openTournaments} news={data?.news} />,
     },
-    { key: 'leaders', render: () => <LeadersSection topPlayers={data?.topPlayers} /> },
-    { key: 'topTeams', render: () => <TopTeamsSection rows={data?.topTeams} /> },
-  ];
+    {
+      key: 'leaders',
+      shown: hasAny(...LEADERBOARD_CATEGORIES.map((c) => data?.topPlayers?.[c]?.entries)),
+      render: () => <LeadersSection topPlayers={data?.topPlayers} />,
+    },
+    {
+      key: 'topTeams',
+      shown: hasAny(data?.topTeams),
+      render: () => <TopTeamsSection rows={data?.topTeams} />,
+    },
+    // An empty section is not a list item at all, for the same reason.
+  ].filter((section) => section.shown !== false);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -506,8 +547,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: SPACING.lg, paddingBottom: SPACING.xxl, gap: SPACING.md },
   header: { gap: SPACING.md },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  controls: { flexDirection: 'row', gap: SPACING.sm, alignItems: 'center' },
+  headerStack: { gap: SPACING.md },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: SPACING.sm,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  controls: { flexDirection: 'row', gap: SPACING.sm, alignItems: 'center', marginLeft: 'auto' },
   iconButton: {
     minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
