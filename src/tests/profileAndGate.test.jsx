@@ -199,9 +199,9 @@ describe('Profile', () => {
     );
   });
 
-  // The button sits under Delete account and wears the same danger colour, so
-  // it asks first. Once the sheet is open there are two "Log out" buttons —
-  // the screen's and the sheet's — and the last one is the sheet's.
+  // The button wears the danger colour, so it asks first. Once the sheet is
+  // open there are two "Log out" buttons — the screen's and the sheet's — and
+  // the last one is the sheet's.
   const confirmLogout = async () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Log out' }));
     expect(await screen.findByText(/Log out of KhelScore\?/)).toBeTruthy();
@@ -336,37 +336,21 @@ describe('My teams', () => {
   });
 });
 
+// The app does not delete accounts: a WhatsApp code filled in by itself made
+// it one tap. Only a quiet link to the website's deletion page is left.
 describe('Delete account', () => {
-  const openSheet = async () => {
-    const buttons = await screen.findAllByRole('button', { name: 'Delete my account' });
-    await fireEvent.press(buttons[0]);
-  };
-
-  it('says what is erased and what is kept, and opens the public page on the website', async () => {
+  it('offers no deletion in the app, only a link to the website', async () => {
     useAuthStore.getState().setSession({ user: PROFILE, accessToken: 'at' });
     api = profileApi();
     await renderWithQuery(<Profile />);
 
-    expect(await screen.findByText(/Erased: your name/)).toBeTruthy();
-    expect(screen.getByText(/Kept: the matches, scores and statistics/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'How account deletion works' }));
+    await fireEvent.press(await screen.findByRole('link', { name: 'Delete account' }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
       'https://www.khelscore.in/legal/deletion',
     );
-  });
-
-  it('shows the OTP confirmation path and offers no password field', async () => {
-    useAuthStore.getState().setSession({ user: PROFILE, accessToken: 'at' });
-    api = profileApi();
-    await renderWithQuery(<Profile />);
-
-    await openSheet();
-    expect(screen.queryByLabelText('Password')).toBeNull();
-    // The confirm button is the OTP path; its label comes from
-    // profile.deleteWithOtp.
-    expect(screen.getAllByRole('button', { name: /Verify .* and delete/i }).length).toBeGreaterThan(
-      0,
-    );
+    expect(screen.queryByRole('button', { name: /Delete my account|and delete/i })).toBeNull();
+    expect(screen.queryByText(/Erased: your name/)).toBeNull();
+    expect(api.calls.some((c) => c.url === '/users/me/delete')).toBe(false);
   });
 });
 
