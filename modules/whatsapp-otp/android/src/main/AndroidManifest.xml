@@ -1,0 +1,34 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- WhatsApp and WhatsApp Business: the apps the handshake is sent to. -->
+  <queries>
+    <package android:name="com.whatsapp" />
+    <package android:name="com.whatsapp.w4b" />
+  </queries>
+
+  <application>
+    <!-- Zero-tap: WhatsApp hands the code over in the background. -->
+    <receiver
+      android:name="khelscore.whatsappotp.WhatsAppOtpCodeReceiver"
+      android:enabled="true"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="com.whatsapp.otp.OTP_RETRIEVED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- One-tap: the person taps "Autofill" in WhatsApp; the code is kept and
+         the app brought back. Never shown itself. -->
+    <activity
+      android:name="khelscore.whatsappotp.WhatsAppOtpCodeActivity"
+      android:enabled="true"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:launchMode="standard"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="com.whatsapp.otp.OTP_RETRIEVED" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

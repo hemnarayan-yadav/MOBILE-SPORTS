@@ -28,6 +28,22 @@ describe('commentary for a self-out', () => {
     expect(sentence).not.toContain('commentary.empty');
   });
 
+  it('keeps a do-or-die raider safe when a defender walked out during the raid', () => {
+    const sentence = describeRaid(
+      {
+        outcome: 'empty',
+        isDoOrDie: true,
+        defenderSelfOut: true,
+        raider: 'p1',
+        raidingTeam: 'A',
+        allOutTeams: [],
+      },
+      context,
+    );
+    expect(sentence).toContain('commentary.safeAfterSelfOut');
+    expect(sentence).not.toContain('commentary.doOrDieFail');
+  });
+
   // The app shows the same feed as the web, so it needs the same two words for
   // a tie-breaker; without them it printed the raw key.
   it('describes the tie-breaker being opened and the side it sent through', () => {

@@ -42,6 +42,7 @@ function byDay(matches) {
 
 function MatchRow({ match }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const showScore = match.status === MATCH_STATUS.LIVE || match.status === MATCH_STATUS.COMPLETED;
   const completed = match.status === MATCH_STATUS.COMPLETED;
@@ -51,12 +52,25 @@ function MatchRow({ match }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(`/match/${match.id}`)}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: colors.surface2, opacity: pressed ? 0.7 : 1 },
+      ]}
     >
       <MatchFog teamA={match.teamA} teamB={match.teamB} />
-      <AppText variant="small" tone="muted" style={styles.time}>
-        {formatTime(match.scheduledAt)}
-      </AppText>
+      {/* The time and the status sit above the teams, not in columns beside
+          them: on a narrow screen two side columns left the names two letters
+          and cut the result short (owner, 2026-12-22). */}
+      <View style={styles.meta}>
+        <AppText variant="small" tone="muted" numberOfLines={1} style={styles.flex}>
+          {formatTime(match.scheduledAt)}
+        </AppText>
+        {match.status === MATCH_STATUS.LIVE ? (
+          <Badge tone="live">{t('match.live')}</Badge>
+        ) : (
+          <StatusBadge status={match.status} />
+        )}
+      </View>
       <View style={styles.fixture}>
         <View style={styles.side}>
           <TeamCrest team={match.teamA} size="xs" />
@@ -84,11 +98,6 @@ function MatchRow({ match }) {
         {/* Under the names, not beside them: a long result would leave them no room. */}
         <WinMargin match={match} />
       </View>
-      {match.status === MATCH_STATUS.LIVE ? (
-        <Badge tone="live">{t('match.live')}</Badge>
-      ) : (
-        <StatusBadge status={match.status} />
-      )}
     </Pressable>
   );
 }
@@ -106,8 +115,10 @@ function CompetitionGroup({ group }) {
 
   return (
     <Card>
+      {/* The count goes under the name, not beside it: beside it a long Hindi
+          name was cut to two words on a narrow screen. */}
       <View style={styles.header}>
-        <View style={styles.flex}>
+        <View style={styles.title}>
           {tournament ? (
             <Pressable
               accessibilityRole="button"
@@ -174,26 +185,20 @@ export default function RankedMatches() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-    marginBottom: SPACING.sm,
-  },
-  day: { gap: SPACING.xs, marginTop: SPACING.sm },
+  header: { alignItems: 'flex-start', gap: SPACING.sm, marginBottom: SPACING.sm },
+  title: { alignSelf: 'stretch' },
+  // Each match its own tile, with room between them (owner, 2026-12-22).
+  day: { gap: SPACING.sm, marginTop: SPACING.md },
   row: {
     minHeight: MIN_TOUCH,
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: SPACING.sm,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.md,
     borderRadius: RADII.md,
     overflow: 'hidden',
   },
-  time: { width: 52 },
-  fixture: { flex: 1, gap: SPACING.xs },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  fixture: { gap: SPACING.xs },
   side: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   flex: { flex: 1 },
 });

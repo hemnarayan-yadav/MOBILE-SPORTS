@@ -3,6 +3,7 @@
 // that depends on the sport's rules comes from getSportUI(match.sport).
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { matchesApi } from '../../api/matches.api.js';
@@ -15,6 +16,7 @@ import { formatDateTime, formatTime } from '../../utils/format.js';
 import AppText from '../common/AppText.jsx';
 import Avatar from '../common/Avatar.jsx';
 import Badge from '../common/Badge.jsx';
+import Button from '../common/Button.jsx';
 import { Card } from '../common/Layout.jsx';
 import { LoadingState } from '../common/States.jsx';
 import { PlayingRoleBadge } from '../player/PlayerBits.jsx';
@@ -42,12 +44,18 @@ function Muted({ children }) {
   );
 }
 
-// The raid-by-raid feed, newest first, in readable commentary.
+// The feed opens on its newest raids; "Show more" adds this many older ones.
+// A finished match has a hundred or more, and every live update redraws them.
+export const FEED_PAGE_SIZE = 20;
+
+// The raid-by-raid feed, newest first, in readable commentary. With `limit`
+// (the summary) it is that many and no more.
 export function RaidFeed({ match, timeline, directory, limit }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const [shown, setShown] = useState(FEED_PAGE_SIZE);
   const sport = getSportUI(match.sport);
-  const items = limit ? timeline.slice(0, limit) : timeline;
+  const items = timeline.slice(0, limit ?? shown);
   // Before the first raid of a live match the feed is still to come; a match
   // finished without live scoring (a result entered afterwards) has none.
   if (items.length === 0) {
@@ -103,6 +111,11 @@ export function RaidFeed({ match, timeline, directory, limit }) {
           </View>
         );
       })}
+      {!limit && timeline.length > shown ? (
+        <Button variant="secondary" onPress={() => setShown((count) => count + FEED_PAGE_SIZE)}>
+          {t('common.loadMore')}
+        </Button>
+      ) : null}
     </View>
   );
 }

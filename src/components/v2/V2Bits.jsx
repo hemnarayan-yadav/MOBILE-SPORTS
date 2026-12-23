@@ -12,7 +12,7 @@
 // someone who has asked their phone for less motion.
 import { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { fontFamily } from '../../theme/fonts.js';
 import { SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
@@ -72,7 +72,11 @@ export function V2Toolbar({ actions }) {
   );
 }
 
-/** The card with the accent glow and the court drawn faintly behind it. */
+/**
+ * The card with the accent glow. The app draws no court behind it: stretched
+ * to the card, its lines ran through the name, the pill and the numbers once a
+ * phone's larger text made the card taller (owner, 2026-12-22; the web keeps it).
+ */
 export function HeroCard({ accent, children }) {
   const { colors } = useTheme();
   const pulse = useLoop(GLOW_MS);
@@ -92,17 +96,6 @@ export function HeroCard({ accent, children }) {
         ]}
       />
       <View style={[styles.heroShape, styles.hero, { backgroundColor: colors.surface }]}>
-        <Svg
-          style={StyleSheet.absoluteFill}
-          viewBox="0 0 358 360"
-          preserveAspectRatio="none"
-          fill="none"
-          stroke={accent.alpha('base', 0.15)}
-          strokeWidth={2}
-        >
-          <Rect x="14" y="14" width="330" height="230" rx="16" />
-          <Path d="M179 14v230M104 14v230M254 14v230M64 14v230M294 14v230" />
-        </Svg>
         {children}
       </View>
     </View>
@@ -205,7 +198,9 @@ export function CountTile({ label, value, color }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.countTile, { backgroundColor: colors.surface }]}>
-      <AppText variant="label" tone="muted">
+      {/* The label wraps rather than pushing the number off the tile on a narrow
+          screen ("All outs inflicted" beside a two-digit count). */}
+      <AppText variant="label" tone="muted" style={styles.countLabel}>
         {label}
       </AppText>
       <AppText display weight="bold" style={[styles.countValue, { color: color ?? colors.brandStrong }]}>
@@ -331,7 +326,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SPACING.sm,
   },
+  countLabel: { flexShrink: 1 },
   countValue: { fontSize: 24, lineHeight: 28 },
   numberRow: { flexDirection: 'row', gap: SPACING.sm },
   numberValue: { fontSize: 26, lineHeight: 30 },

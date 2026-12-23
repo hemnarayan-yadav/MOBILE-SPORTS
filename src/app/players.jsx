@@ -34,7 +34,7 @@ function PlayerRow({ player }) {
     <Pressable onPress={() => router.push(`/player/${player.id}`)} accessibilityRole="button">
       <Card style={styles.row}>
         <Avatar src={player.photoUrl} name={player.name} size="lg" />
-        <View style={styles.flex}>
+        <View style={[styles.flex, styles.details]}>
           <AppText weight="semibold" numberOfLines={1}>
             {player.name}
           </AppText>
@@ -138,6 +138,8 @@ const styles = StyleSheet.create({
   header: { gap: SPACING.sm, marginBottom: SPACING.xs },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  // Name, team and role each on their own line, with room between them.
+  details: { gap: SPACING.xs },
   team: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   points: { alignItems: 'flex-end' },
 });

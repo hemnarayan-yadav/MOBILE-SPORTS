@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import AppText from '../common/AppText.jsx';
 import Avatar from '../common/Avatar.jsx';
 import { SPACING } from '../../theme/tokens.js';
+import { PLAYING_ROLES } from '../../utils/constants.js';
 
 // The people at the top of the home screen, so somebody opening KhelScore for
 // the first time recognises a name.
@@ -16,7 +18,13 @@ const CARD_WIDTH = 96;
 
 function FeaturedCard({ person }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const openable = Boolean(person.playerId);
+  // With no title typed, the server falls back to a linked player's role, which
+  // arrives as its key ("all_rounder"): show that one in words.
+  const title = PLAYING_ROLES.includes(person.title)
+    ? t(`playingRole.${person.title}`)
+    : person.title;
 
   const body = (
     <View style={styles.card}>
@@ -24,9 +32,9 @@ function FeaturedCard({ person }) {
       <AppText variant="small" weight="semibold" numberOfLines={1} style={styles.center}>
         {person.name}
       </AppText>
-      {person.title ? (
+      {title ? (
         <AppText variant="small" tone="muted" numberOfLines={1} style={styles.center}>
-          {person.title}
+          {title}
         </AppText>
       ) : null}
     </View>

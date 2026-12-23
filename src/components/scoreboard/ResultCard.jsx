@@ -11,6 +11,7 @@
 import { forwardRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Logo from '../common/Logo.jsx';
+import { typeSize } from './boardTheme.js';
 
 const SIZE = 1080;
 const PAD = 84;
@@ -32,6 +33,8 @@ const ResultCard = forwardRef(function ResultCard(
   const margin = a.score - b.score;
   const winner = margin > 0 ? a : margin < 0 ? b : null;
   const px = (value) => Math.round(value * scale);
+  // Text sizes, kept positive however small the card is drawn (boardTheme.js).
+  const type = (value) => typeSize(px(value));
 
   return (
     <View
@@ -44,7 +47,7 @@ const ResultCard = forwardRef(function ResultCard(
     >
       <View style={styles.head}>
         <Logo height={px(76)} color={palette.text} background={palette.bg} title="KhelScore" />
-        <Text style={[face(), { fontSize: px(42), color: palette.accent, letterSpacing: px(3) }]}>
+        <Text style={[face(), { fontSize: type(42), color: palette.accent, letterSpacing: px(3) }]}>
           {title.toUpperCase()}
         </Text>
       </View>
@@ -53,25 +56,25 @@ const ResultCard = forwardRef(function ResultCard(
         <View style={styles.team}>
           <Text
             numberOfLines={2}
-            style={[face(), styles.centre, { fontSize: px(58), lineHeight: px(62), color: palette.text }]}
+            style={[face(), styles.centre, { fontSize: type(58), lineHeight: px(62), color: palette.text }]}
           >
             {(a.name || 'A').toUpperCase()}
           </Text>
-          <Text style={[face(), styles.number, { fontSize: px(230), lineHeight: px(226), color: palette.text }]}>
+          <Text style={[face(), styles.number, { fontSize: type(230), lineHeight: px(226), color: palette.text }]}>
             {a.score}
           </Text>
         </View>
 
-        <Text style={[face(), { fontSize: px(96), color: palette.muted, marginBottom: px(40) }]}>–</Text>
+        <Text style={[face(), { fontSize: type(96), color: palette.muted, marginBottom: px(40) }]}>–</Text>
 
         <View style={styles.team}>
           <Text
             numberOfLines={2}
-            style={[face(), styles.centre, { fontSize: px(58), lineHeight: px(62), color: palette.text }]}
+            style={[face(), styles.centre, { fontSize: type(58), lineHeight: px(62), color: palette.text }]}
           >
             {(b.name || 'B').toUpperCase()}
           </Text>
-          <Text style={[face(), styles.number, { fontSize: px(230), lineHeight: px(226), color: palette.text }]}>
+          <Text style={[face(), styles.number, { fontSize: type(230), lineHeight: px(226), color: palette.text }]}>
             {b.score}
           </Text>
         </View>
@@ -80,11 +83,11 @@ const ResultCard = forwardRef(function ResultCard(
       <View style={[styles.verdict, { borderTopColor: palette.line, paddingTop: px(34) }]}>
         <Text
           numberOfLines={1}
-          style={[face(), { fontSize: px(52), color: palette.text, letterSpacing: px(1) }]}
+          style={[face(), { fontSize: type(52), color: palette.text, letterSpacing: px(1) }]}
         >
           {winner ? wonBy(winner.name || (winner === a ? 'A' : 'B'), Math.abs(margin)) : drawLabel}
         </Text>
-        <Text style={[{ fontFamily: 'Inter_600SemiBold', fontSize: px(30), color: palette.muted }]}>
+        <Text style={[{ fontFamily: 'Inter_600SemiBold', fontSize: type(30), color: palette.muted }]}>
           {dateText}
         </Text>
       </View>

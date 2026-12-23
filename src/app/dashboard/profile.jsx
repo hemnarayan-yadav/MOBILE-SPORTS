@@ -38,7 +38,7 @@ import { RADII, SPACING } from '../../theme/tokens.js';
 import { useTheme } from '../../theme/useTheme.js';
 import { apiErrorText } from '../../utils/apiErrors.js';
 import { isoYearsAgo } from '../../utils/dates.js';
-import { JERSEY_MAX_LENGTH, ORGANISER_ROLES, OTP_CHANNELS, ROLES } from '../../utils/constants.js';
+import { JERSEY_MAX_LENGTH, ORGANISER_ROLES, OTP_CHANNELS } from '../../utils/constants.js';
 import { formatPhone, splitPhone } from '../../utils/countries.js';
 import {
   changePhoneSchema,
@@ -719,90 +719,23 @@ function PushState() {
   );
 }
 
-// Deleting the account. Google Play requires the app itself to offer it, so the
-// whole flow lives here: what goes, what stays, the public page on the website,
-// and a fresh OTP to the number on the account before it runs. The screen is
-// left before the session ends, so the signed-out redirect above never flashes.
-// Mobile is OTP-only, so password confirmation is not offered here.
-function DeleteAccountSection({ profile }) {
+// Deleting the account. The app does not delete accounts (owner decision,
+// 2026-12-23): a WhatsApp code filled in by itself turned one tap into a
+// deleted account. A quiet link at the very bottom opens the website's
+// deletion page, which Google Play asks every app to offer; the deletion
+// itself happens on the website.
+function DeleteAccountLink() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const clearSession = useAuthStore((s) => s.clear);
-  const phoneVerification = usePhoneVerification();
-  const [open, setOpen] = useState(false);
-
-  const remove = useMutation({
-    mutationFn: usersApi.deleteAccount,
-    onSuccess: () => {
-      setOpen(false);
-      router.dismissTo('/');
-      notify.success(t('profile.deleteDone'));
-      clearSession();
-      queryClient.clear();
-    },
-    onError: (error) => notify.error(apiErrorText(t, error)),
-  });
-
-  const byOtp = async () => {
-    const otpToken = await phoneVerification.verify(profile.phone).catch((error) => {
-      notify.error(apiErrorText(t, error));
-      return null;
-    });
-    if (otpToken) remove.mutate({ otpToken });
-  };
-  const canUseOtp =
-    Boolean(profile.phone) && profile.phoneVerified && phoneVerification.isAvailable;
-
   return (
-    <Section title={t('profile.deleteTitle')}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => WebBrowser.openBrowserAsync(`${env.SITE_URL}/legal/deletion`)}
+      style={styles.deleteLink}
+    >
       <AppText variant="small" tone="muted">
-        {t('profile.deleteIntro')}
+        {t('profile.deleteTitle')}
       </AppText>
-      <View style={styles.stack}>
-        <AppText variant="small" tone="muted">
-          {`• ${t('profile.deleteErased')}`}
-        </AppText>
-        <AppText variant="small" tone="muted">
-          {`• ${t('profile.deleteKept')}`}
-        </AppText>
-        <AppText variant="small" tone="muted">
-          {`• ${t('profile.deleteFinal')}`}
-        </AppText>
-      </View>
-      <Button
-        variant="ghost"
-        onPress={() => WebBrowser.openBrowserAsync(`${env.SITE_URL}/legal/deletion`)}
-      >
-        {t('profile.deleteLearnMore')}
-      </Button>
-      <Button variant="danger" onPress={() => setOpen(true)}>
-        {t('profile.deleteAction')}
-      </Button>
-
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('profile.deleteTitle')}>
-        <View style={styles.stack}>
-          <AppText>{t('profile.deleteConfirm')}</AppText>
-          {profile.role === ROLES.CAPTAIN ? (
-            <AppText variant="small" tone="warning">
-              {t('profile.deleteCaptainNote')}
-            </AppText>
-          ) : null}
-          <AppText variant="small" tone="muted">
-            {t('app.deleteOtpHint')}
-          </AppText>
-          <Button
-            variant="danger"
-            disabled={!canUseOtp}
-            loading={remove.isPending}
-            onPress={byOtp}
-          >
-            {t('app.deleteWithOtpMobile')}
-          </Button>
-        </View>
-      </Sheet>
-      {phoneVerification.dialog}
-    </Section>
+    </Pressable>
   );
 }
 
@@ -811,9 +744,8 @@ export default function Profile() {
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
   const { logout } = useAuth();
-  // The button sits right below Delete account and wears the same danger
-  // colour, so it asks first — signing back in costs a password, or an OTP
-  // when that password has been forgotten.
+  // The button wears the danger colour and asks first — signing back in costs
+  // a password, or an OTP when that password has been forgotten.
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   // Back to the home screen first, then end the session, so this screen never
   // flashes its signed-out redirect.
@@ -863,7 +795,6 @@ export default function Profile() {
               <ThemeToggle />
             </View>
           </Section>
-          <DeleteAccountSection profile={profile} />
         </>
       ) : null}
       {status === AUTH_STATUS.AUTHENTICATED ? (
@@ -884,6 +815,7 @@ export default function Profile() {
             onCancel={() => setConfirmingLogout(false)}
             onConfirm={signOut}
           />
+          <DeleteAccountLink />
         </>
       ) : null}
     </Screen>
@@ -896,6 +828,7 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   pushBlocked: { gap: SPACING.xs, marginTop: SPACING.xs },
   flex: { flex: 1 },
+  deleteLink: { alignSelf: 'center', paddingVertical: SPACING.sm },
   teamItem: { gap: SPACING.xs },
   teamRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   teamJersey: { width: 72 },

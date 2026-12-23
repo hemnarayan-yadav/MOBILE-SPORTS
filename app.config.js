@@ -26,7 +26,7 @@ const APPS = Object.freeze({
     name: 'KhelScore',
     scheme: 'khelscore',
     slug: 'khelscore',
-    version: '1.9.1',
+    version: '1.10.0',
     easProjectId: '8bbc3694-92f8-48c7-97e5-f65c72352c81',
     // expo-router's default (src/app).
     routerRoot: null,
@@ -96,6 +96,9 @@ const PUBLIC_ONLY_MODULES = [
   'expo-sharing',
   'expo-screen-orientation',
   'expo-web-browser',
+  // modules/whatsapp-otp: WhatsApp hands sign-in codes to the app. Organisers
+  // sign in with email and password, so Control has no use for it.
+  'whatsapp-otp',
 ];
 
 // Two permissions other libraries still bring into the control build (found in
